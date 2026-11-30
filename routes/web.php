@@ -219,6 +219,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         Route::get('/parametres', [SuperAdminController::class, 'parametres'])->name('parametres');
         Route::get('/parametres/commission-physique', [SuperAdminParametresController::class, 'index'])->name('parametres.commission-physique');
         Route::put('/parametres/commission-physique', [SuperAdminParametresController::class, 'updateCommissionPhysique'])->name('parametres.commission-physique.update');
+        Route::put('/parametres/commission-defaut', [SuperAdminParametresController::class, 'updateCommissionDefaut'])->name('parametres.commission-defaut.update');
         Route::put('/parametres/profil', [SuperAdminController::class, 'updateParametresProfil'])->name('parametres.profil.update');
         Route::put('/parametres/reseaux', [SuperAdminController::class, 'updateParametresReseaux'])->name('parametres.reseaux.update');
         Route::put('/parametres/suivi', [SuperAdminController::class, 'updateParametresSuivi'])->name('parametres.suivi.update');

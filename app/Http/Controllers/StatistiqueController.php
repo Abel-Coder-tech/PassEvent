@@ -225,9 +225,16 @@ class StatistiqueController extends Controller
         $revenusBruts = $tickets->sum('montant');
         $gratuits = $tickets->where('montant', '<', 100)->count();
         $evenements = Evenement::whereIn('id', $evenementsIds)->with('user')->get()->keyBy('id');
+        // Taux réellement appliqués aux événements qui ont des ventes
+        $taux = $tickets->pluck('evenement_id')->unique()
+            ->map(fn ($id) => $evenements->get($id)?->commissionEffective())
+            ->filter(fn ($t) => $t !== null)
+            ->unique()
+            ->values();
+
         $commission = $tickets->groupBy('evenement_id')->sum(function ($group) use ($evenements) {
             $evenement = $evenements->get($group->first()->evenement_id);
-            $taux = $evenement ? $evenement->commissionEffective() : 10;
+            $taux = $evenement ? $evenement->commissionEffective() : \App\Models\Setting::commissionParDefaut();
             return $group->sum('montant') * $taux / 100;
         });
         $remboursements = Ticket::whereIn('evenement_id', $evenementsIds)
@@ -240,6 +247,9 @@ class StatistiqueController extends Controller
             'revenus_bruts' => $revenusBruts,
             'gratuits' => $gratuits,
             'commission' => $commission,
+            // Un seul taux : affiché tel quel ; plusieurs : « taux par événement »
+            'commission_taux' => $taux->count() === 1 ? (float) $taux->first() : null,
+            'commission_taux_multiples' => $taux->count() > 1,
             'remboursements' => $remboursements,
             'net_reverser' => $net,
         ];

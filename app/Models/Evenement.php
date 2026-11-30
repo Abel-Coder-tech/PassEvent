@@ -941,7 +941,7 @@ class Evenement extends Model
     // Commission effective : spécifique (événement) > défaut (organisateur) > global 10 %
     public function commissionEffective(): float
     {
-        return (float) ($this->commission_pourcentage ?? $this->user?->commission_pourcentage ?? 10);
+        return (float) ($this->commission_pourcentage ?? $this->user?->commission_pourcentage ?? Setting::commissionParDefaut());
     }
 
     public function ventesEspecesActivees(): bool

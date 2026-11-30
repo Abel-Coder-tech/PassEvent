@@ -247,7 +247,7 @@ class LotPhysique extends Model
             return (float) $this->commission_pourcentage;
         }
 
-        return $this->evenement?->commissionEffective() ?? 10;
+        return $this->evenement?->commissionEffective() ?? Setting::commissionParDefaut();
     }
 
     public function user(): BelongsTo

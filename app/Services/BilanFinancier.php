@@ -63,7 +63,7 @@ class BilanFinancier
             if ($lot && $lot->reference_paiement !== null) {
                 continue;
             }
-            $commissionPhysiqueAttendue += (float) $ticket->montant * ($lot?->commissionEffective() ?? 10) / 100;
+            $commissionPhysiqueAttendue += (float) $ticket->montant * ($lot?->commissionEffective() ?? \App\Models\Setting::commissionParDefaut()) / 100;
         }
 
         $commissionPhysiquePayee = (float) $lots

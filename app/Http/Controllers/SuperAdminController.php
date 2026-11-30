@@ -226,7 +226,7 @@ class SuperAdminController extends Controller
             ->get()
             ->keyBy('id');
         $commissionPlateforme = round($commissionParEvenement->sum(function ($groupe) use ($evenementsCommission) {
-            return $groupe->total * ($evenementsCommission->get($groupe->evenement_id)?->commissionEffective() ?? 10) / 100;
+            return $groupe->total * ($evenementsCommission->get($groupe->evenement_id)?->commissionEffective() ?? \App\Models\Setting::commissionParDefaut()) / 100;
         }), 2); // Commission effective par événement
         $commissionPct = $recettesGlobales > 0 ? round($commissionPlateforme / $recettesGlobales * 100, 1) : 10;
 

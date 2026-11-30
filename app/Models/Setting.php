@@ -23,6 +23,20 @@ class Setting extends Model
         Cache::forget("setting.{$key}");
     }
 
+    // Taux de commission PaxEvent appliqué quand ni l'événement ni
+    // l'organisateur n'ont de taux propre. Réglable par le super admin.
+    public const COMMISSION_DEFAUT_INITIALE = 10.0;
+
+    public static function commissionParDefaut(): float
+    {
+        // Table des réglages indisponible (migration, base de test réduite) : taux initial
+        return rescue(
+            fn () => static::getFloat('commission_defaut', self::COMMISSION_DEFAUT_INITIALE),
+            self::COMMISSION_DEFAUT_INITIALE,
+            false,
+        );
+    }
+
     public static function getFloat(string $key, float $default = 0): float
     {
         $value = static::get($key, $default);

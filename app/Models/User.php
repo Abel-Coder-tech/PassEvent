@@ -363,7 +363,7 @@ class User extends Authenticatable
     // Commission par défaut de l'organisateur (null = 10 % global)
     public function commissionPourcentage(): float
     {
-        return (float) ($this->commission_pourcentage ?? 10);
+        return (float) ($this->commission_pourcentage ?? Setting::commissionParDefaut());
     }
 
     public function commissionPhysiquePourcentage(): float
@@ -504,7 +504,7 @@ class User extends Authenticatable
                 continue;
             }
 
-            $taux = $lot?->commissionEffective() ?? 10;
+            $taux = $lot?->commissionEffective() ?? Setting::commissionParDefaut();
             $commissionAttendue += (float) $ticket->montant * $taux / 100;
         }
 

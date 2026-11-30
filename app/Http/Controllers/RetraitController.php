@@ -22,8 +22,6 @@ use Illuminate\Support\Facades\Mail;
 
 class RetraitController extends Controller
 {
-    const COMMISSION_PERCENTAGE = 10;
-
     const RESEAUX_CONFIG = [
         'mtn' => ['label' => 'MTN MoMo', 'icon' => 'bi-phone'],
         'moov' => ['label' => 'Moov Money', 'icon' => 'bi-phone'],

@@ -229,7 +229,18 @@
                         <span class="fw-bold">{{ $resumeFinancier['gratuits'] }}</span>
                     </div>
                     <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
-                        <span class="text-muted">Commission PaxEvent : {{ $commissionPct }}%</span>
+                        @php
+                            $taux = $resumeFinancier['commission_taux'] ?? null;
+                            $fmtTaux = fn ($t) => rtrim(rtrim(number_format((float) $t, 2, ',', ''), '0'), ',');
+                        @endphp
+                        <span class="text-muted">
+                            Commission PaxEvent :
+                            @if($resumeFinancier['commission_taux_multiples'] ?? false)
+                                taux par événement
+                            @else
+                                {{ $fmtTaux($taux ?? $commissionPct) }} %
+                            @endif
+                        </span>
                         <span class="fw-bold" style="color: var(--vert);">{{ number_format($resumeFinancier['commission'], 0, ',', ' ') }} FCFA</span>
                     </div>
                     <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
