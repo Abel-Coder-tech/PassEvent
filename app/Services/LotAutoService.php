@@ -6,7 +6,6 @@ use App\Mail\LotAutoConfirme;
 use App\Models\Log;
 use App\Models\LotPhysique;
 use App\Models\Message;
-use App\Models\Ticket;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -51,32 +50,12 @@ class LotAutoService
                 return false; // Déjà traité (callback + webhook simultanés)
             }
 
+            // Les billets ont déjà été réservés à la commande : on les active
+            // (les lots historiques sans réservation sont générés ici).
+            app(ReservationLotPhysiqueService::class)->confirmer($verrouilles->values(), $transactionId);
+
             foreach ($verrouilles as $lot) {
                 $tarif = $lot->tarif;
-
-                for ($i = 0; $i < $lot->quantite; $i++) {
-                    $ticket = Ticket::create([
-                        'evenement_id' => $lot->evenement_id,
-                        'tarif_id' => $lot->tarif_id,
-                        'lot_physique_id' => $lot->id,
-                        'source' => 'physique',
-                        'code_unique' => Ticket::genererCodeSecurise(),
-                        'qr_signature' => hash_hmac('sha256', Str::random(32), config('app.key') ?? 'fallback'),
-                        'email_acheteur' => null,
-                        'telephone_acheteur' => null,
-                        'nom_acheteur' => null,
-                        'nom_tarif' => $tarif?->nom,
-                        'montant' => (float) ($tarif?->prix ?? 0),
-                        'montant_reduction' => 0,
-                        'quantite' => 1,
-                        'statut_paiement' => 'payé',
-                        'methode_paiement' => 'especes',
-                        'type_paiement' => 'especes',
-                        'transaction_id' => 'PHYS-'.strtoupper(Str::random(8)),
-                        'utilise' => false,
-                        'date_achat' => now(),
-                    ]);
-                }
 
                 $lot->update([
                     'statut' => $lot->auto_genere ? LotPhysique::STATUT_TRANSMIS : LotPhysique::STATUT_PAYE,

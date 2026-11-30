@@ -90,7 +90,7 @@ class LotPhysiqueOrganisateurTest extends TestCase
             ->assertDontSee('Externe');
     }
 
-    public function test_commande_payante_redirige_vers_le_paiement_sans_creer_de_tickets(): void
+    public function test_commande_payante_reserve_les_tickets_avant_le_paiement(): void
     {
         $user = $this->organisateur();
         [$evenement, $tarif] = $this->evenement($user);
@@ -103,7 +103,11 @@ class LotPhysiqueOrganisateurTest extends TestCase
         $lot = LotPhysique::where('user_id', $user->id)->firstOrFail();
         $reponse->assertRedirect(route('admin.lots-physiques.checkout', $lot->reference_paiement));
         $this->assertSame(LotPhysique::STATUT_ATTENTE_PAIEMENT, $lot->statut);
-        $this->assertSame(0, Ticket::where('lot_physique_id', $lot->id)->count());
+        $this->assertSame(10, Ticket::where('lot_physique_id', $lot->id)->count());
+        $this->assertSame(10, Ticket::where('lot_physique_id', $lot->id)
+            ->where('statut_paiement', 'en_attente')
+            ->whereNotNull('reservation_expire_le')
+            ->count());
 
         $this->actingAs($user)->get(route('admin.lots-physiques.checkout', $lot->reference_paiement))->assertOk();
     }

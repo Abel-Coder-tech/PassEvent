@@ -61,6 +61,7 @@ class AffiliationCommissionTest extends TestCase
 
         Schema::create('ticket', function (Blueprint $table) {
             $table->id();
+            $table->boolean('compte_capacite')->default(true);
             $table->timestamp('expire_at')->nullable();
             $table->foreignId('evenement_id')->constrained('evenement')->cascadeOnDelete();
             $table->foreignId('tarif_id')->nullable();

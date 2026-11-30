@@ -42,6 +42,10 @@ class PurgerTicketsEnAttente extends Command
         $reservations = Ticket::whereNotNull('reservation_expire_le')
             ->where('reservation_expire_le', '<', now())
             ->where('statut_paiement', 'en_attente')
+            // Les réservations physiques ont leur propre cycle (confirmation FedaPay
+            // ou commande annulée) : elles ne doivent pas être purgées ici comme
+            // des achats publics, sinon les places seraient libérées à l'aveugle.
+            ->whereNull('lot_physique_id')
             ->with('evenement', 'tarif')
             ->get();
 

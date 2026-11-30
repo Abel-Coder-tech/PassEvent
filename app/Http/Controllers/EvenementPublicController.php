@@ -414,23 +414,11 @@ class EvenementPublicController extends Controller
             ->with('success', $nombreBillets > 1 ? "{$nombreBillets} places réservées. Finalisez le paiement." : 'Votre place est réservée. Finalisez le paiement.');
     }
 
-    // Places encore vendables sur le stock propre d'un tarif : stock − vendus −
-    // réservations en ligne non expirées (non encore comptées dans quantite_vendue).
+    // Places encore vendables sur le stock propre d'un tarif : billets actifs
+    // (en ligne et physiques de la plateforme) et réservations non expirées.
     private function stockRestantTarif(Tarif $tarif): int
     {
-        if ($tarif->quantite_disponible === null) {
-            return PHP_INT_MAX;
-        }
-
-        $reservees = (int) Ticket::query()
-            ->where('tarif_id', $tarif->id)
-            ->where('statut_paiement', 'en_attente')
-            ->whereNull('expire_at')
-            ->where(fn ($q) => $q->whereNull('annule')->orWhere('annule', false))
-            ->where('reservation_expire_le', '>', now())
-            ->sum('quantite');
-
-        return max(0, (int) $tarif->quantite_disponible - (int) $tarif->quantite_vendue - $reservees);
+        return $tarif->stockRestant();
     }
 
     // Liste d'attente d'un tarif complet (fenêtre de la page publique) : une

@@ -443,9 +443,7 @@ class AgentVentePanierService
         }
 
         if ($tarif->quantite_disponible !== null) {
-            $stock = (int) $tarif->quantite_disponible
-                - (int) $tarif->quantite_vendue
-                - $this->quantiteReservee($tarif);
+            $stock = $tarif->stockRestant();
 
             if ($stock < $quantite) {
                 $stock = max(0, $stock);
@@ -455,17 +453,6 @@ class AgentVentePanierService
                 ]);
             }
         }
-    }
-
-    private function quantiteReservee(Tarif $tarif): int
-    {
-        return (int) Ticket::query()
-            ->where('tarif_id', $tarif->id)
-            ->where('statut_paiement', TicketPaymentStatus::Pending->value)
-            ->whereNull('expire_at')
-            ->where(fn ($q) => $q->whereNull('annule')->orWhere('annule', false))
-            ->whereNotNull('reservation_expire_le')
-            ->sum('quantite');
     }
 
     private function empreinteDemande(array $data, array $demandes): string

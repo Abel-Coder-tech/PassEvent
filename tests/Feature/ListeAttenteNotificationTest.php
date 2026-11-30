@@ -19,7 +19,18 @@ class ListeAttenteNotificationTest extends EvenementModificationAssistantTest
         Mail::fake();
         $evenement = $this->creerMono();
         $standard = $evenement->tarifs()->where('nom', 'Standard')->firstOrFail();
-        $standard->update(['quantite_disponible' => 200, 'quantite_vendue' => 200]);
+        $standard->update(['quantite_disponible' => 200]);
+        \Illuminate\Support\Facades\DB::table('ticket')->insert(array_map(
+            fn () => [
+                'evenement_id' => $evenement->id,
+                'tarif_id' => $standard->id,
+                'quantite' => 1,
+                'statut_paiement' => 'payé',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            range(1, 200)
+        ));
 
         foreach (['a@example.test' => 3, 'b@example.test' => 5] as $email => $places) {
             $this->postJson(route('evenements.liste-attente', $evenement), [

@@ -57,6 +57,7 @@ class CompteursCapaciteTest extends TestCase
         });
         Schema::create('ticket', function (Blueprint $table) {
             $table->id();
+            $table->boolean('compte_capacite')->default(true);
             $table->unsignedBigInteger('evenement_id');
             $table->unsignedBigInteger('tarif_id')->nullable();
             $table->unsignedBigInteger('evenement_date_id')->nullable();
@@ -76,15 +77,16 @@ class CompteursCapaciteTest extends TestCase
         $this->mock(AffiliationService::class);
     }
 
-    public function test_les_billets_physiques_sont_exclus_du_filtre_de_capacite(): void
+    public function test_les_billets_physiques_de_la_plateforme_comptent_dans_la_capacite(): void
     {
         [$evenement, $tarif] = $this->creerEvenement();
 
         $this->creerBillet($evenement->id, $tarif->id, 2);
         $this->creerBillet($evenement->id, $tarif->id, 5, ['lot_physique_id' => 9]);
         $this->creerBillet($evenement->id, $tarif->id, 4, ['source' => 'physique']);
+        $this->creerBillet($evenement->id, $tarif->id, 6, ['source' => 'physique', 'compte_capacite' => false]);
 
-        $this->assertSame(2, (int) Ticket::where('evenement_id', $evenement->id)->actifsPourCapacite()->sum('quantite'));
+        $this->assertSame(11, (int) Ticket::where('evenement_id', $evenement->id)->actifsPourCapacite()->sum('quantite'));
     }
 
     public function test_la_commande_recalcule_les_compteurs(): void
@@ -103,9 +105,10 @@ class CompteursCapaciteTest extends TestCase
 
         $this->artisan('evenements:recalculer-compteurs')->assertSuccessful();
 
-        // Quota : payé (3) + réservation en cours (2). Tarif : payés seulement (3).
-        $this->assertSame(5, (int) $evenement->fresh()->quota_vendu);
-        $this->assertSame(3, (int) $tarif->fresh()->quantite_vendue);
+        // Quota : payé (3 + 8 physiques) + réservation en cours (2).
+        // Tarif : payés seulement (3 + 8 physiques).
+        $this->assertSame(13, (int) $evenement->fresh()->quota_vendu);
+        $this->assertSame(11, (int) $tarif->fresh()->quantite_vendue);
     }
 
     private function creerEvenement(array $attributs = []): array

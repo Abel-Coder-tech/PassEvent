@@ -749,6 +749,7 @@ class ApiAuthenticationSecurityTest extends TestCase
         if (! Schema::hasTable('ticket')) {
             Schema::create('ticket', function (Blueprint $table) {
                 $table->id();
+                $table->boolean('compte_capacite')->default(true);
                 $table->unsignedBigInteger('evenement_id');
                 $table->unsignedBigInteger('evenement_date_id')->nullable();
                 $table->unsignedBigInteger('agent_vente_id')->nullable();

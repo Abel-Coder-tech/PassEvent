@@ -25,6 +25,8 @@ class Evenement extends Model
     /** @var array<int, int> */
     private array $occupationCache = [];
 
+    private ?int $occupationEvenementCache = null;
+
     // Intervalle (en heures) après l'heure de début pendant lequel le scan reste
     // valide : aligné sur la vente (un billet acheté le jour même doit passer).
     public const DUREE_SCAN_HEURES = 12;
@@ -505,6 +507,20 @@ class Evenement extends Model
             ->sum('quantite');
     }
 
+    // Places occupées sur tout l'événement (mono-jour) : les billets physiques
+    // des lots de la plateforme comptent comme les ventes en ligne.
+    public function occupationEvenement(): int
+    {
+        if ($this->occupationEvenementCache !== null) {
+            return $this->occupationEvenementCache;
+        }
+
+        return $this->occupationEvenementCache = (int) Ticket::query()
+            ->where('evenement_id', $this->id)
+            ->actifsPourCapacite()
+            ->sum('quantite');
+    }
+
     // Places promises par les tarifs sur un jour : stocks des billets du jour
     // + stocks des packs (qui occupent chaque jour). Les stocks illimités
     // (null) ne comptent pas.
@@ -516,18 +532,17 @@ class Evenement extends Model
     }
 
     // Places restantes pour un tarif : minimum sur les jours qu'il couvre.
-    // Un événement mono-jour conserve le comportement historique basé sur
-    // quota_vendu.
+    // Un événement mono-jour raisonne sur l'événement entier.
     public function placesRestantesPourTarif(?Tarif $tarif): int
     {
         if (! $this->estMultiJour()) {
-            return max(0, (int) $this->capacite - (int) $this->quota_vendu);
+            return max(0, (int) $this->capacite - $this->occupationEvenement());
         }
 
         $jours = $this->joursCouvertsParTarif($tarif);
 
         if ($jours->isEmpty()) {
-            return max(0, (int) $this->capacite - (int) $this->quota_vendu);
+            return max(0, (int) $this->capacite - $this->occupationEvenement());
         }
 
         return (int) $jours
@@ -544,7 +559,7 @@ class Evenement extends Model
         $this->resetCachesCapacite();
 
         if (! $this->estMultiJour()) {
-            return (int) $this->quota_vendu + $quantite <= (int) $this->capacite;
+            return $this->occupationEvenement() + $quantite <= (int) $this->capacite;
         }
 
         return $this->placesRestantesPourTarif($tarif) + $dejaCompte >= $quantite;
@@ -558,7 +573,7 @@ class Evenement extends Model
     public function placesRestantesTotales(): int
     {
         if (! $this->estMultiJour()) {
-            return max(0, (int) $this->capacite - (int) $this->quota_vendu);
+            return max(0, (int) $this->capacite - $this->occupationEvenement());
         }
 
         return (int) $this->placesParJour()
@@ -590,7 +605,7 @@ class Evenement extends Model
     public function estComplet(): bool
     {
         if (! $this->estMultiJour()) {
-            return (int) $this->capacite <= 0 || (int) $this->quota_vendu >= (int) $this->capacite;
+            return (int) $this->capacite <= 0 || $this->occupationEvenement() >= (int) $this->capacite;
         }
 
         if ($this->gratuit) {
@@ -611,13 +626,13 @@ class Evenement extends Model
     }
 
     // Taux de remplissage en %. Multijours : places occupées sur l'ensemble
-    // des jours rapportées à la somme des jauges (quota_vendu n'y est qu'une
-    // statistique de billets vendus).
+    // des jours rapportées à la somme des jauges. Mono-jour : places occupées
+    // par les billets actifs, physiques compris.
     public function tauxRemplissage(): float
     {
         if (! $this->estMultiJour()) {
             return (int) $this->capacite > 0
-                ? ((int) $this->quota_vendu / (int) $this->capacite) * 100
+                ? ($this->occupationEvenement() / (int) $this->capacite) * 100
                 : 0.0;
         }
 
@@ -660,6 +675,7 @@ class Evenement extends Model
     {
         $this->multiJourCache = null;
         $this->occupationCache = [];
+        $this->occupationEvenementCache = null;
     }
 
     // Dernière session de l'événement (pour expiration des ventes et scans)

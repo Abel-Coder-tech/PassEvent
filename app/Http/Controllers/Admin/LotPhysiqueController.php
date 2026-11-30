@@ -12,6 +12,7 @@ use App\Services\LotAutoService;
 use App\Services\PaymentMonitoringService;
 use App\Services\LotPhysiquePdfService;
 use App\Services\LotPhysiqueTemplatePdfService;
+use App\Services\ReservationLotPhysiqueService;
 use App\Support\PerPage;
 use App\Support\UploadError;
 use Illuminate\Http\Request;
@@ -136,11 +137,17 @@ class LotPhysiqueController extends Controller
             return back()->with('error', 'Indiquez au moins une quantité.');
         }
 
-        // Purge des commandes abandonnées (> 24 h sans transaction FedaPay)
-        LotPhysique::where('statut', 'en_attente_paiement')
+        // Purge des commandes abandonnées (> 24 h sans transaction FedaPay) :
+        // les places réservées sont rendues immédiatement.
+        $abandonnes = LotPhysique::where('statut', 'en_attente_paiement')
             ->whereNull('fedapay_transaction_id')
             ->where('created_at', '<', now()->subDay())
-            ->delete();
+            ->get();
+
+        if ($abandonnes->isNotEmpty()) {
+            app(ReservationLotPhysiqueService::class)->liberer($abandonnes);
+            LotPhysique::whereIn('id', $abandonnes->pluck('id'))->delete();
+        }
 
         $reference = 'LOTAUTO-'.strtoupper(Str::random(10));
         $emailReception = trim($data['email_reception'] ?? '') !== '' ? $data['email_reception'] : $user->email;
@@ -148,8 +155,10 @@ class LotPhysiqueController extends Controller
         $tauxAuto = $user->commissionPhysiquePourcentage();
 
         DB::transaction(function () use ($lignes, $evenement, $user, $reference, $emailReception, $tauxAuto) {
+            $lots = collect();
+
             foreach ($lignes as $ligne) {
-                LotPhysique::create([
+                $lots->push(LotPhysique::create([
                     'user_id' => $user->id,
                     'evenement_id' => $evenement->id,
                     'tarif_id' => $ligne['tarif']->id,
@@ -161,8 +170,10 @@ class LotPhysiqueController extends Controller
                     'montant_commission' => round((float) $ligne['tarif']->prix * ($tauxAuto / 100) * $ligne['quantite'], 2),
                     'email_reception' => $emailReception,
                     'reference_paiement' => $reference,
-                ]);
+                ]));
             }
+
+            app(ReservationLotPhysiqueService::class)->reserver($evenement, $lots);
         });
 
         $total = round(collect($lignes)->sum(fn ($l) => (float) $l['tarif']->prix * ($tauxAuto / 100) * $l['quantite']), 2);

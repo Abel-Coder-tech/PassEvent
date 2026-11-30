@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Log as FacadesLog;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class LotPhysiqueController extends Controller
 {
@@ -218,6 +219,30 @@ class LotPhysiqueController extends Controller
                         'download_count' => 0,
                     ]);
 
+                    // Le lot compte sur la capacité de l'événement, comme une vente.
+                    $verrou = Evenement::whereKey($evenement->id)->lockForUpdate()->firstOrFail();
+                    $tarifVerrouille = Tarif::whereKey($tarif->id)->lockForUpdate()->firstOrFail();
+                    $verrou->resetCachesCapacite();
+
+                    $quantite = (int) $validated['quantite'];
+                    $places = $verrou->placesRestantesPourTarif($tarifVerrouille);
+
+                    if ($places < $quantite) {
+                        throw ValidationException::withMessages([
+                            'quantite' => "Places insuffisantes pour « {$tarifVerrouille->nom} ». Il ne reste que {$places} place(s).",
+                        ]);
+                    }
+
+                    if ($tarifVerrouille->quantite_disponible !== null) {
+                        $stock = $tarifVerrouille->stockRestant();
+
+                        if ($stock < $quantite) {
+                            throw ValidationException::withMessages([
+                                'quantite' => "Quantité restante insuffisante pour « {$tarifVerrouille->nom} ». Il n'en reste que {$stock}.",
+                            ]);
+                        }
+                    }
+
                     $codes = [];
                     $lignes = [];
                     for ($i = 0; $i < $validated['quantite']; $i++) {
@@ -229,8 +254,10 @@ class LotPhysiqueController extends Controller
                         $lignes[] = [
                             'evenement_id' => $evenement->id,
                             'tarif_id' => $tarif->id,
+                            'evenement_date_id' => $tarifVerrouille->evenement_date_id,
                             'lot_physique_id' => $lot->id,
                             'source' => 'physique',
+                            'compte_capacite' => true,
                             'code_unique' => $code,
                             'qr_signature' => hash_hmac('sha256', Str::random(32), config('app.key') ?? 'fallback'),
                             'email_acheteur' => null,

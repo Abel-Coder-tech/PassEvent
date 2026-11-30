@@ -14,6 +14,7 @@ use App\Services\WaitlistPromotionService;
 use App\Services\LotAutoService;
 use App\Services\PaiementMapper;
 use App\Services\PaymentMonitoringService;
+use App\Services\ReservationLotPhysiqueService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log as FacadesLog;
@@ -647,7 +648,12 @@ class PaiementController extends Controller
             ]);
 
             if ($definitif) {
-                LotPhysique::where('reference_paiement', $reference)->where('statut', 'en_attente_paiement')->delete();
+                $lotsEchoues = LotPhysique::where('reference_paiement', $reference)
+                    ->where('statut', 'en_attente_paiement')
+                    ->get();
+
+                app(ReservationLotPhysiqueService::class)->liberer($lotsEchoues);
+                LotPhysique::whereIn('id', $lotsEchoues->pluck('id'))->delete();
 
                 return redirect()->route('admin.lots-physiques.index')
                     ->with('qr_echec', 'Le paiement a été refusé ou annulé. Votre commande n\'a pas été facturée : vous pouvez relancer une génération.');

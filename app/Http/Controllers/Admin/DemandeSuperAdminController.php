@@ -7,6 +7,7 @@ use App\Models\Evenement;
 use App\Models\LotPhysique;
 use App\Models\Message;
 use App\Services\LotAutoService;
+use App\Services\ReservationLotPhysiqueService;
 use App\Support\UploadError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -161,12 +162,13 @@ class DemandeSuperAdminController extends Controller
 
         $total = DB::transaction(function () use ($lignes, $evenement, $user, $reference, $format, $templatePath, $tauxPhysique) {
             $total = 0;
+            $lots = collect();
 
             foreach ($lignes as $ligne) {
                 $commission = round((float) $ligne['tarif']->prix * ($tauxPhysique / 100) * $ligne['quantite'], 2);
                 $total += $commission;
 
-                LotPhysique::create([
+                $lots->push(LotPhysique::create([
                     'user_id' => $user->id,
                     'evenement_id' => $evenement->id,
                     'tarif_id' => $ligne['tarif']->id,
@@ -182,8 +184,10 @@ class DemandeSuperAdminController extends Controller
                     'format' => $format['format'],
                     'largeur_personnalisee' => $format['largeur_personnalisee'],
                     'hauteur_personnalisee' => $format['hauteur_personnalisee'],
-                ]);
+                ]));
             }
+
+            app(ReservationLotPhysiqueService::class)->reserver($evenement, $lots);
 
             return $total;
         });

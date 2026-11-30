@@ -38,11 +38,28 @@ class Tarif extends Model
         return $this->belongsTo(EvenementDate::class, 'evenement_date_id');
     }
 
+    // Places réellement occupées sur ce tarif : billets en ligne et billets
+    // physiques de la plateforme, y compris les réservations non expirées.
+    public function placesOccupees(): int
+    {
+        return (int) $this->tickets()->actifsPourCapacite()->sum('quantite');
+    }
+
+    // Stock encore vendable sur le tarif (illimité si null).
+    public function stockRestant(): int
+    {
+        if ($this->quantite_disponible === null) {
+            return PHP_INT_MAX;
+        }
+
+        return max(0, (int) $this->quantite_disponible - $this->placesOccupees());
+    }
+
     // Le stock propre du tarif (illimité si null) permet-il `$quantite` ventes de plus ?
     public function aStockPour(int $quantite): bool
     {
         return $this->quantite_disponible === null
-            || (int) $this->quantite_vendue + $quantite <= (int) $this->quantite_disponible;
+            || $this->placesOccupees() + $quantite <= (int) $this->quantite_disponible;
     }
 
     public function estPack(): bool

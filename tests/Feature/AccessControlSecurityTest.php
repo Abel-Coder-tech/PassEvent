@@ -284,6 +284,7 @@ class AccessControlSecurityTest extends TestCase
         if (! Schema::hasTable('ticket')) {
             Schema::create('ticket', function (Blueprint $table) {
                 $table->id();
+                $table->boolean('compte_capacite')->default(true);
                 $table->unsignedBigInteger('evenement_id');
                 $table->unsignedBigInteger('tarif_id')->nullable();
                 $table->string('code_unique')->unique();

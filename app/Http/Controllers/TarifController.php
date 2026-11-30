@@ -49,7 +49,7 @@ class TarifController extends Controller
 
         $restantes = max(0, min(
             $evenement->placesRestantesPourTarif($tarif),
-            $tarif->quantite_disponible === null ? PHP_INT_MAX : (int) $tarif->quantite_disponible - (int) $tarif->quantite_vendue
+            $tarif->stockRestant()
         ));
         if ($restantes <= 0) {
             return back()->with('error', "« {$tarif->nom} » est toujours complet : ajoutez d'abord des places (bouton Modifier), puis envoyez la notification.");

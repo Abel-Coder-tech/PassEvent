@@ -349,10 +349,11 @@ class MultiDayEvenementTest extends TestCase
         $this->assertSame(12, $jour->capaciteEffective());
     }
 
-    public function test_un_evenement_mono_jour_garde_le_comportement_historique(): void
+    public function test_un_evenement_mono_jour_compte_les_billets_actifs(): void
     {
-        $evenement = $this->creerEvenement(10, quotaVendu: 4);
+        $evenement = $this->creerEvenement(10);
         $this->creerJour($evenement->id, now(), 0, 5);
+        $this->creerBillet($evenement->id, null, null, 4);
 
         $this->assertFalse($evenement->estMultiJour());
         $this->assertSame(6, $evenement->placesRestantesPourTarif(null));
@@ -787,6 +788,7 @@ class MultiDayEvenementTest extends TestCase
 
         Schema::create('ticket', function (Blueprint $table) {
             $table->id();
+            $table->boolean('compte_capacite')->default(true);
             $table->unsignedBigInteger('evenement_id');
             $table->unsignedBigInteger('tarif_id')->nullable();
             $table->unsignedBigInteger('evenement_date_id')->nullable();

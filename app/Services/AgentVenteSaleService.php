@@ -110,13 +110,11 @@ class AgentVenteSaleService
 
     public function tarifPayload(Tarif $tarif, ?Evenement $evenement = null): array
     {
-        // Les ventes en attente n'ont pas encore de tarif comptabilisé mais
-        // bloquent déjà du stock : on les retire des places affichées.
+        // Le stock du tarif inclut les ventes en attente et les billets
+        // physiques de la plateforme.
         $restantes = $tarif->quantite_disponible === null
             ? null
-            : max(0, (int) $tarif->quantite_disponible
-                - (int) $tarif->quantite_vendue
-                - $this->quantiteReservee($tarif));
+            : $tarif->stockRestant();
 
         // Sur un événement multijours, les places réellement disponibles sont
         // limitées par la jauge des jours couverts par le tarif (un pack est
@@ -611,33 +609,14 @@ class AgentVenteSaleService
         }
 
         if ($tarif->quantite_disponible !== null) {
-            // Les ventes en attente ont réservé la capacité mais leur tarif n'est
-            // comptabilisé qu'à la confirmation : on les déduit du stock pour
-            // éviter de vendre deux fois la même unité de tarif.
-            $stock = (int) $tarif->quantite_disponible
-                - (int) $tarif->quantite_vendue
-                - $this->quantiteReservee($tarif);
+            $stock = $tarif->stockRestant();
 
             if ($stock < $quantite) {
-                $stock = max(0, $stock);
-
                 throw ValidationException::withMessages([
                     'quantite' => "Quantité restante insuffisante pour ce tarif. Il n'en reste que {$stock}.",
                 ]);
             }
         }
-    }
-
-    // Somme des places déjà réservées par des ventes en attente pour ce tarif.
-    private function quantiteReservee(Tarif $tarif): int
-    {
-        return (int) Ticket::query()
-            ->where('tarif_id', $tarif->id)
-            ->where('statut_paiement', TicketPaymentStatus::Pending->value)
-            ->whereNull('expire_at')
-            ->where(fn ($q) => $q->whereNull('annule')->orWhere('annule', false))
-            ->whereNotNull('reservation_expire_le')
-            ->sum('quantite');
     }
 
     // Libère la place réservée par une vente en attente, une seule fois.

@@ -32,6 +32,7 @@ class Ticket extends Model
         'evenement_date_id',
         'agent_vente_id',
         'source',
+        'compte_capacite',
         'code_unique',
         'qr_signature',
         'email_acheteur',
@@ -99,13 +100,13 @@ class Ticket extends Model
 
     // Billets qui occupent réellement une place : payés, ou en attente tant
     // que leur réservation n'est pas expirée. Les annulés, remboursés,
-    // échoués et expirés sont exclus. Les billets physiques (lots imprimés)
-    // sont aussi exclus : ils n'ont jamais été comptés dans la jauge en ligne.
+    // échoués et expirés sont exclus. Les billets physiques des lots de la
+    // plateforme comptent désormais ; seuls ceux des QR hors plateforme et
+    // des événements internes sont écartés par `compte_capacite = false`.
     public function scopeActifsPourCapacite(Builder $query): Builder
     {
         return $query
-            ->whereNull('lot_physique_id')
-            ->where(fn (Builder $q) => $q->whereNull('source')->orWhere('source', '!=', 'physique'))
+            ->where('compte_capacite', true)
             ->whereNull('expire_at')
             ->where(fn (Builder $q) => $q->whereNull('annule')->orWhere('annule', false))
             ->where(function (Builder $q) {
@@ -149,6 +150,7 @@ class Ticket extends Model
         return [
             'utilise' => 'boolean',
             'annule' => 'boolean',
+            'compte_capacite' => 'boolean',
             'date_achat' => 'datetime',
             'email_envoye_at' => 'datetime',
             'email_tentatives' => 'integer',

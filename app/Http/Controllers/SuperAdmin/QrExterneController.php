@@ -154,6 +154,8 @@ class QrExterneController extends Controller
             'tarif_id' => $tarif->id,
             'lot_physique_id' => $lot->id,
             'source' => 'physique',
+            // Événements internes : aucun stock en ligne, donc hors jauge.
+            'compte_capacite' => false,
             'code_unique' => $code,
             'qr_signature' => hash_hmac('sha256', Str::random(32), config('app.key') ?? 'fallback'),
             'email_acheteur' => null,

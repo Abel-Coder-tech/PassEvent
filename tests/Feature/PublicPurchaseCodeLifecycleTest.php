@@ -192,6 +192,7 @@ class PublicPurchaseCodeLifecycleTest extends TestCase
 
         Schema::create('ticket', function (Blueprint $table) {
             $table->id();
+            $table->boolean('compte_capacite')->default(true);
             $table->unsignedBigInteger('evenement_id');
             $table->unsignedBigInteger('tarif_id')->nullable();
             $table->unsignedBigInteger('evenement_date_id')->nullable();

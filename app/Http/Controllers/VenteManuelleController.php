@@ -411,7 +411,7 @@ class VenteManuelleController extends Controller
 
                     $places = $evenementVerrouille->placesRestantesPourTarif($tarifVerrouille);
                     if ($verifierStockTarif && $tarifVerrouille->quantite_disponible !== null) {
-                        $places = min($places, max(0, $tarifVerrouille->quantite_disponible - $tarifVerrouille->quantite_vendue));
+                        $places = min($places, $tarifVerrouille->stockRestant());
                     }
 
                     if ($places < $quantite) {
@@ -478,7 +478,7 @@ class VenteManuelleController extends Controller
                     'jour_date' => $tarif->jour?->date_debut?->isoFormat('ddd D MMM · HH:mm'),
                     'restantes' => max(0, min(
                         $evenement->placesRestantesPourTarif($tarif),
-                        $tarif->quantite_disponible === null ? PHP_INT_MAX : (int) $tarif->quantite_disponible - (int) $tarif->quantite_vendue
+                        $tarif->stockRestant()
                     )),
                     'nb_jours' => max(1, $evenement->dates->count()),
                 ])
