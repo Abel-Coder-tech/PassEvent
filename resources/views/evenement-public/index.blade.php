@@ -1,13 +1,13 @@
 @extends('layouts.public')
 
-@section('title', 'Tous les événements — PaxEvent')
-@section('description', 'Découvrez tous les événements disponibles sur PaxEvent : concerts, conférences, spectacles et plus au Bénin.')
-@section('og_title', 'Événements — PaxEvent')
-@section('og_description', 'Trouvez et réservez vos billets pour les meilleurs événements au Bénin sur PaxEvent.')
+@section('title', __('Tous les événements — PaxEvent'))
+@section('description', __('Découvrez tous les événements disponibles sur PaxEvent : concerts, conférences, spectacles et plus au Bénin.'))
+@section('og_title', __('Événements — PaxEvent'))
+@section('og_description', __('Trouvez et réservez vos billets pour les meilleurs événements au Bénin sur PaxEvent.'))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">Accueil</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Événements</li>
+    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">{{ __("Accueil") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __("Événements") }}</li>
 @endsection
 
 @section('content')
@@ -21,12 +21,12 @@
     <div class="container position-relative" style="z-index:2;">
         <div class="row justify-content-center text-center">
             <div class="col-lg-8">
-                <h1 class="ev-hero-title">Retrouvez vos évènements préférés</h1>
+                <h1 class="ev-hero-title">{{ __("Retrouvez vos évènements préférés") }}</h1>
                 <form action="{{ route('evenements.public') }}" method="GET" class="ev-hero-search" id="evSearchForm">
                     <div class="ev-search-wrap">
                         <i class="bi bi-search"></i>
-                        <input type="search" name="q" id="evSearchInput" class="ev-search-input" placeholder="Rechercher un événement…" aria-label="Rechercher un événement par nom, catégorie ou lieu" value="{{ $q ?? '' }}" autocomplete="off" @if($q) autofocus @endif>
-                        <button type="submit" class="ev-search-go">Rechercher</button>
+                        <input type="search" name="q" id="evSearchInput" class="ev-search-input" placeholder="{{ __('Rechercher un événement…') }}" aria-label="{{ __('Rechercher un événement par nom, catégorie ou lieu') }}" value="{{ $q ?? '' }}" autocomplete="off" @if($q) autofocus @endif>
+                        <button type="submit" class="ev-search-go">{{ __("Rechercher") }}</button>
                     </div>
                     @if($selectedCategorie)<input type="hidden" name="categorie" value="{{ $selectedCategorie }}">@endif
                 </form>
@@ -54,18 +54,18 @@
                 </script>
                 {{-- Catégories qui défilent horizontalement --}}
                 @if($categories->isNotEmpty())
-                    <nav class="ev-cats-defile" aria-label="Catégories">
-                        <a href="{{ route('evenements.public', array_filter(['q' => $q])) }}" class="ev-cat-pill {{ $selectedCategorie ? '' : 'active' }}">Toutes</a>
+                    <nav class="ev-cats-defile" aria-label="{{ __('Catégories') }}">
+                        <a href="{{ route('evenements.public', array_filter(['q' => $q])) }}" class="ev-cat-pill {{ $selectedCategorie ? '' : 'active' }}">{{ __("Toutes") }}</a>
                         @foreach($categories as $cat)
-                            <a href="{{ route('evenements.public', array_filter(['categorie' => $cat, 'q' => $q])) }}" class="ev-cat-pill {{ $selectedCategorie === $cat ? 'active' : '' }}">{{ $cat }}</a>
+                            <a href="{{ route('evenements.public', array_filter(['categorie' => $cat, 'q' => $q])) }}" class="ev-cat-pill {{ $selectedCategorie === $cat ? 'active' : '' }}">{{ __(ucfirst($cat)) }}</a>
                         @endforeach
                     </nav>
                 @endif
                 <div class="ev-hero-stats">
-                    <span><strong>{{ $evenements->total() }}</strong> événement{{ $evenements->total() > 1 ? 's' : '' }}</span>
-                    <span><strong>100%</strong> paiement sécurisé</span>
+                    <span><strong>{{ $evenements->total() }}</strong> {{ trans_choice('événement|événements', $evenements->total()) }}</span>
+                    <span><strong>100%</strong> {{ __('paiement sécurisé') }}</span>
                     @if($q || $selectedCategorie || $selectedDate)
-                        <a href="{{ route('evenements.public') }}" class="ev-effacer"><i class="bi bi-x-lg me-1"></i>Effacer les filtres</a>
+                        <a href="{{ route('evenements.public') }}" class="ev-effacer"><i class="bi bi-x-lg me-1"></i>{{ __("Effacer les filtres") }}</a>
                     @endif
                 </div>
             </div>
@@ -79,17 +79,17 @@
         @if($evenements->count() > 0)
             {{-- Affichage en cartes ou en liste (choix mémorisé dans le navigateur) --}}
             <div class="ev-vue-barre">
-                <span class="ev-vue-compte">{{ $evenements->total() }} événement{{ $evenements->total() > 1 ? 's' : '' }}</span>
-                <div class="ev-vue" role="group" aria-label="Affichage">
-                    <button type="button" class="ev-vue-btn active" data-vue="cartes" aria-pressed="true" title="Afficher en cartes"><i class="bi bi-grid-3x2-gap"></i></button>
-                    <button type="button" class="ev-vue-btn" data-vue="liste" aria-pressed="false" title="Afficher en liste"><i class="bi bi-list-ul"></i></button>
+                <span class="ev-vue-compte">{{ $evenements->total() }} {{ trans_choice('événement|événements', $evenements->total()) }}</span>
+                <div class="ev-vue" role="group" aria-label="{{ __('Affichage') }}">
+                    <button type="button" class="ev-vue-btn active" data-vue="cartes" aria-pressed="true" title="{{ __('Afficher en cartes') }}"><i class="bi bi-grid-3x2-gap"></i></button>
+                    <button type="button" class="ev-vue-btn" data-vue="liste" aria-pressed="false" title="{{ __('Afficher en liste') }}"><i class="bi bi-list-ul"></i></button>
                 </div>
             </div>
             <div class="ev-grid" id="evGrille">
                 @foreach($evenements as $evenement)
                     @php
-                        $placesRestantes = max(0, $evenement->capacite - $evenement->quota_vendu);
-                        $estComplet = $placesRestantes <= 0;
+                        $placesRestantes = $evenement->placesRestantesTotales();
+                        $estComplet = $evenement->estComplet();
                         $remplissage = (int) round($evenement->tauxRemplissage());
                         $prixDernier = $evenement->prixAPartirDe();
                         $venteCloturee = $evenement->etatVitrine() === 'cloturee';
@@ -108,16 +108,16 @@
                                     <span class="ev-card-badge">{{ ucfirst($evenement->categorie) }}</span>
                                 @endif
                                 @if($estPasse)
-                                    <span class="ev-card-badge" style="right:10px;left:auto;background:#6c757d;color:#fff;">Terminé</span>
+                                    <span class="ev-card-badge" style="right:10px;left:auto;background:#6c757d;color:#fff;">{{ __("Terminé") }}</span>
                                 @elseif($evenement->etatVitrine() === 'bientot')
-                                    <span class="ev-card-badge" style="background: rgba(107,100,116,0.92); color: #fff;">Billetterie bientôt ouverte</span>
+                                    <span class="ev-card-badge" style="background: rgba(107,100,116,0.92); color: #fff;">{{ __("Billetterie bientôt ouverte") }}</span>
                                 @elseif($venteCloturee)
                                     <span class="ev-card-badge" style="background: rgba(231,76,60,0.9); color: #fff;">{{ $textes['cloturee'] }}</span>
                                 @elseif($estComplet)
-                                    <span class="ev-card-badge ev-card-badge-complet">Complet</span>
+                                    <span class="ev-card-badge ev-card-badge-complet">{{ __("Complet") }}</span>
                                 @endif
                                 <div class="ev-card-overlay">
-                                    <span class="ev-card-overlay-btn">Voir les détails <i class="bi bi-arrow-right"></i></span>
+                                    <span class="ev-card-overlay-btn">{{ __("Voir les détails") }} <i class="bi bi-arrow-right"></i></span>
                                 </div>
                             </div>
                             <div class="ev-card-body">
@@ -129,14 +129,14 @@
                                 @if($evenement->etatVitrine() === 'bientot')
                                     {{-- Billetterie pas encore ouverte : pas de prix affiché --}}
                                 @elseif($evenement->gratuit)
-                                    <div class="ev-card-price">Entrée <strong>Gratuit</strong></div>
+                                    <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @elseif($prixDernier)
-                                    <div class="ev-card-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                    <div class="ev-card-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
                                 @elseif($prixDernier !== null)
-                                    <div class="ev-card-price">Entrée <strong>Gratuit</strong></div>
+                                    <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @endif
                                 @if($estPasse)
-                                    <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> Événement passé</div>
+                                    <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</div>
                                 @else
                                 <div class="ev-card-gauge">
                                     <div class="d-flex justify-content-between" style="font-size:0.7rem;">
@@ -147,13 +147,13 @@
                                 </div>
                                 @endif
                                 @if($estPasse)
-                                    <span class="ev-card-btn disabled"><i class="bi bi-clock-history me-1"></i> Événement passé</span>
+                                    <span class="ev-card-btn disabled"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</span>
                                 @elseif($evenement->etatVitrine() === 'bientot')
-                                    <span class="ev-card-btn disabled"><i class="bi bi-clock me-1"></i> Billetterie bientôt ouverte</span>
+                                    <span class="ev-card-btn disabled"><i class="bi bi-clock me-1"></i> {{ __("Billetterie bientôt ouverte") }}</span>
                                 @elseif($venteCloturee)
                                     <span class="ev-card-btn disabled"><i class="bi bi-lock me-1"></i> {{ $textes['cloturee'] }}</span>
                                 @elseif($estComplet)
-                                    <span class="ev-card-btn disabled"><i class="bi bi-slash-circle me-1"></i> Complet</span>
+                                    <span class="ev-card-btn disabled"><i class="bi bi-slash-circle me-1"></i> {{ __("Complet") }}</span>
                                 @else
                                     <span class="ev-card-btn">
                                         @if($evenement->gratuit)
@@ -175,23 +175,23 @@
         @else
             <div class="ev-empty">
                 <div class="ev-empty-icone"><i class="bi bi-calendar2-x"></i></div>
-                <h2 class="ev-empty-titre">Aucun événement trouvé</h2>
+                <h2 class="ev-empty-titre">{{ __("Aucun événement trouvé") }}</h2>
                 @if($q || $selectedCategorie || $selectedDate)
-                    <p class="ev-empty-texte">Rien ne correspond à ces filtres pour le moment.</p>
+                    <p class="ev-empty-texte">{{ __("Rien ne correspond à ces filtres pour le moment.") }}</p>
                     <div class="ev-empty-filtres">
                         @if($q)
                             <a href="{{ route('evenements.public', array_filter(['categorie' => $selectedCategorie, 'date' => $selectedDate])) }}" class="ev-empty-filtre">« {{ $q }} » <i class="bi bi-x"></i></a>
                         @endif
                         @if($selectedCategorie)
-                            <a href="{{ route('evenements.public', array_filter(['q' => $q, 'date' => $selectedDate])) }}" class="ev-empty-filtre">{{ ucfirst($selectedCategorie) }} <i class="bi bi-x"></i></a>
+                            <a href="{{ route('evenements.public', array_filter(['q' => $q, 'date' => $selectedDate])) }}" class="ev-empty-filtre">{{ __(ucfirst($selectedCategorie)) }} <i class="bi bi-x"></i></a>
                         @endif
                         @if($selectedDate)
-                            <a href="{{ route('evenements.public', array_filter(['q' => $q, 'categorie' => $selectedCategorie])) }}" class="ev-empty-filtre">{{ ['aujourdhui' => "Aujourd'hui", 'weekend' => 'Week-end', 'mois' => 'Ce mois'][$selectedDate] ?? $selectedDate }} <i class="bi bi-x"></i></a>
+                            <a href="{{ route('evenements.public', array_filter(['q' => $q, 'categorie' => $selectedCategorie])) }}" class="ev-empty-filtre">{{ ['aujourdhui' => __("Aujourd'hui"), 'weekend' => __('Week-end'), 'mois' => __('Ce mois')][$selectedDate] ?? $selectedDate }} <i class="bi bi-x"></i></a>
                         @endif
                     </div>
-                    <a href="{{ route('evenements.public') }}" class="ev-empty-action">Voir tous les événements</a>
+                    <a href="{{ route('evenements.public') }}" class="ev-empty-action">{{ __("Voir tous les événements") }}</a>
                 @else
-                    <p class="ev-empty-texte">Aucun événement n'est publié pour l'instant. Revenez bientôt pour découvrir les prochains.</p>
+                    <p class="ev-empty-texte">{{ __("Aucun événement n'est publié pour l'instant. Revenez bientôt pour découvrir les prochains.") }}</p>
                 @endif
             </div>
         @endif
@@ -203,15 +203,15 @@
 <section class="ev-past-section">
     <div class="container">
         <div class="ev-section-head">
-            <span class="ev-section-chip"><i class="bi bi-clock-history me-1"></i> Ils ont déjà eu lieu</span>
-            <h2 class="ev-section-title">Événements passés</h2>
-            <p class="ev-section-sub">Revivez les derniers événements organisés sur PaxEvent.</p>
+            <span class="ev-section-chip"><i class="bi bi-clock-history me-1"></i> {{ __("Ils ont déjà eu lieu") }}</span>
+            <h2 class="ev-section-title">{{ __("Événements passés") }}</h2>
+            <p class="ev-section-sub">{{ __("Revivez les derniers événements organisés sur PaxEvent.") }}</p>
         </div>
         <div class="ev-grid">
             @foreach($evenementsPasses as $evenement)
                 @php
-                    $placesRestantes = max(0, $evenement->capacite - $evenement->quota_vendu);
-                    $estComplet = $placesRestantes <= 0;
+                    $placesRestantes = $evenement->placesRestantesTotales();
+                    $estComplet = $evenement->estComplet();
                     $remplissage = (int) round($evenement->tauxRemplissage());
                     $prixDernier = $evenement->prixAPartirDe();
                     $venteCloturee = $evenement->etatVitrine() === 'cloturee';
@@ -229,9 +229,9 @@
                             @if($evenement->categorie)
                                 <span class="ev-card-badge">{{ ucfirst($evenement->categorie) }}</span>
                             @endif
-                            <span class="ev-card-badge" style="right:10px;left:auto;background:#6c757d;color:#fff;">Terminé</span>
+                            <span class="ev-card-badge" style="right:10px;left:auto;background:#6c757d;color:#fff;">{{ __("Terminé") }}</span>
                             <div class="ev-card-overlay">
-                                <span class="ev-card-overlay-btn">Voir les détails <i class="bi bi-arrow-right"></i></span>
+                                <span class="ev-card-overlay-btn">{{ __("Voir les détails") }} <i class="bi bi-arrow-right"></i></span>
                             </div>
                         </div>
                         <div class="ev-card-body">
@@ -243,14 +243,14 @@
                             @if($evenement->etatVitrine() === 'bientot')
                                 {{-- Billetterie pas encore ouverte : pas de prix affiché --}}
                             @elseif($evenement->gratuit)
-                                <div class="ev-card-price">Entrée <strong>Gratuit</strong></div>
+                                <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                             @elseif($prixDernier)
-                                <div class="ev-card-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                <div class="ev-card-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
                             @elseif($prixDernier !== null)
-                                <div class="ev-card-price">Entrée <strong>Gratuit</strong></div>
+                                <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                             @endif
-                            <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> Événement passé</div>
-                            <span class="ev-card-btn disabled"><i class="bi bi-clock-history me-1"></i> Événement passé</span>
+                            <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</div>
+                            <span class="ev-card-btn disabled"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</span>
                         </div>
                     </a>
                 </div>
@@ -265,15 +265,15 @@
     <div class="container">
         <div class="ev-cta-card">
             <div class="ev-cta-content">
-                <span class="ev-cta-chip">Organisateur</span>
-                <h2 class="ev-cta-title">Envie de devenir organisateur ?</h2>
-                <p class="ev-cta-text">Créez vos événements, vendez vos billets en ligne et gérez votre billetterie en toute simplicité.</p>
+                <span class="ev-cta-chip">{{ __("Organisateur") }}</span>
+                <h2 class="ev-cta-title">{{ __("Envie de devenir organisateur ?") }}</h2>
+                <p class="ev-cta-text">{{ __("Créez vos événements, vendez vos billets en ligne et gérez votre billetterie en toute simplicité.") }}</p>
                 <div class="ev-cta-actions">
                     <a href="{{ route('inscriptions.organisateur') }}" class="ev-cta-btn-primary">
-                        Créer un compte gratuit <i class="bi bi-arrow-right ms-1"></i>
+                        {{ __("Créer un compte gratuit") }} <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                     <a href="{{ route('login') }}" class="ev-cta-btn-outline">
-                        Déjà inscrit ? Se connecter
+                        {{ __("Déjà inscrit ? Se connecter") }}
                     </a>
                 </div>
             </div>

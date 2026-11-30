@@ -1,12 +1,12 @@
 @extends('layouts.public')
 
-@section('title', 'Paiement confirmé — PaxEvent')
-@section('description', 'Votre paiement a été confirmé. Votre ticket vous sera envoyé par email.')
+@section('title', __('Paiement confirmé — PaxEvent'))
+@section('description', __('Votre paiement a été confirmé. Votre ticket vous sera envoyé par email.'))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">Accueil</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('evenements.public') }}">Evenements</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Confirmation</li>
+    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">{{ __("Accueil") }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('evenements.public') }}">{{ __("Evenements") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __("Confirmation") }}</li>
 @endsection
 
 @section('content')
@@ -21,10 +21,10 @@
                                 <i class="bi bi-check-circle-fill" style="font-size: 2.5rem; color: var(--violet);"></i>
                             </div>
                             @php $quantite = $groupTickets->count(); $textes = $ticket->evenement->getTextes(); @endphp
-                            <h4 class="fw-bold mb-2">{{ $ticket->montant <= 0 ? ($textes['type'] === 'spectacle' ? 'Réservation confirmée !' : 'Inscription confirmée !') : 'Paiement confirmé !' }}</h4>
+                            <h4 class="fw-bold mb-2">{{ $ticket->montant <= 0 ? ($textes['type'] === 'spectacle' ? __('Réservation confirmée !') : __('Inscription confirmée !')) : __('Paiement confirmé !') }}</h4>
                             <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                                {{ $quantite > 1 ? "Vos {$quantite} " . mb_strtolower($textes['billet_pluriel']) . ' ont été générés avec succès.' : 'Votre ' . mb_strtolower($textes['billet']) . ' a été réservé avec succès.' }}<br>
-                                {{ $quantite > 1 ? 'Ils ont été envoyés par email à' : 'Il a été envoyé par email à' }} <strong>{{ $ticket->email_acheteur }}</strong>
+                                {{ $quantite > 1 ? __('Vos :n :billets ont été générés avec succès.', ['n' => $quantite, 'billets' => mb_strtolower($textes['billet_pluriel'])]) : __('Votre :billet a été réservé avec succès.', ['billet' => mb_strtolower($textes['billet'])]) }}<br>
+                                {{ $quantite > 1 ? __('Ils ont été envoyés par email à') : __('Il a été envoyé par email à') }} <strong>{{ $ticket->email_acheteur }}</strong>
                             </p>
                         </div>
 
@@ -32,17 +32,17 @@
                         <div class="p-3 rounded mb-4 text-start" style="background: var(--blanc-casse);">
                             <div class="row g-2" style="font-size: 0.88rem;">
                                 <div class="col-6">
-                                    <span class="text-muted">Evenement</span><br>
+                                    <span class="text-muted">{{ __("Evenement") }}</span><br>
                                     <strong>{{ $ticket->evenement->titre }}</strong>
                                 </div>
                                 @if($ticket->montant > 0)
                                 <div class="col-6">
-                                    <span class="text-muted">Type</span><br>
+                                    <span class="text-muted">{{ __("Type") }}</span><br>
                                     <strong>{{ $ticket->nom_tarif }}</strong>
                                 </div>
                                 @endif
                                 <div class="col-6">
-                                    <span class="text-muted">Date</span><br>
+                                    <span class="text-muted">{{ __("Date") }}</span><br>
                                     <strong>
                                         @forelse($ticket->evenement->datesDebut() as $date)
                                             {{ $date->format('d/m/Y') }}{{ !$loop->last ? ' · ' : '' }}
@@ -53,7 +53,7 @@
                                 </div>
                                 @if($ticket->montant > 0)
                                 <div class="col-6">
-                                    <span class="text-muted">Total paye</span><br>
+                                    <span class="text-muted">{{ __('Total payé') }}</span><br>
                                     @if($quantite > 1)
                                         <strong style="color: var(--violet);">{{ number_format($groupTickets->sum('montant'), 0, ',', ' ') }} F</strong>
                                         <small class="d-block text-muted" style="font-size: 0.72rem;">{{ number_format($ticket->montant, 0, ',', ' ') }} F × {{ $quantite }}</small>
@@ -68,7 +68,7 @@
                             <div class="mt-3 pt-2" style="border-top: 1px solid #eee;">
                                 <span class="text-muted" style="font-size: 0.82rem;">{{ $textes['billet_pluriel'] }} ({{ $quantite }}) :</span><br>
                                 @foreach($groupTickets as $gt)
-                                    <span style="font-size: 0.78rem; display: block; margin-top: 2px;">{{ $textes['billet'] }} n&deg;{{ $loop->iteration }}</span>
+                                    <span style="font-size: 0.78rem; display: block; margin-top: 2px;">{{ $textes['billet'] }} {{ __('n°') }}{{ $loop->iteration }}</span>
                                 @endforeach
                             </div>
                             @endif
@@ -78,30 +78,30 @@
                         <div class="d-grid gap-2">
                             @if($quantite > 1)
                                 <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger-tous', ['ticket' => $ticket->id]) }}" class="btn btn-violet py-3" style="border-radius: 8px;">
-                                    <i class="bi bi-file-earmark-zip me-1"></i> Telecharger tous mes {{ $textes['billet_pluriel'] }} (ZIP)
+                                    <i class="bi bi-file-earmark-zip me-1"></i> {{ __('Télécharger tous mes :billets (ZIP)', ['billets' => mb_strtolower($textes['billet_pluriel'])]) }}
                                 </a>
                                 <hr class="my-1">
                                 @foreach($groupTickets as $gt)
                                     <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $gt->id]) }}" class="btn btn-outline-secondary py-2" style="border-radius: 8px;">
-                                        <i class="bi bi-file-earmark-pdf me-1"></i> Telecharger {{ mb_strtolower($textes['billet']) }} {{ $loop->iteration }}
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> {{ __('Télécharger :billet :n', ['billet' => mb_strtolower($textes['billet']), 'n' => $loop->iteration]) }}
                                     </a>
                                 @endforeach
                             @else
                                 <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $ticket->id]) }}" class="btn btn-violet py-3" style="border-radius: 8px;">
-                                    <i class="bi bi-file-earmark-pdf me-1"></i> Telecharger {{ mb_strtolower($textes['billet']) }} PDF
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> {{ __('Télécharger le :billet PDF', ['billet' => mb_strtolower($textes['billet'])]) }}
                                 </a>
                             @endif
                             <a href="{{ route('accueil') }}" class="btn btn-accent py-2" style="border-radius: 8px;">
-                                <i class="bi bi-house me-1"></i> Retour a l'accueil
+                                <i class="bi bi-house me-1"></i> {{ __("Retour à l'accueil") }}
                             </a>
                             <a href="{{ route('evenements.public') }}" class="btn btn-outline-secondary py-2" style="border-radius: 8px;">
-                                <i class="bi bi-calendar-event me-1"></i> Voir d'autres evenements
+                                <i class="bi bi-calendar-event me-1"></i> {{ __("Voir d'autres événements") }}
                             </a>
                         </div>
 
                         <p class="text-muted mt-3 mb-0" style="font-size: 0.78rem;">
                             <i class="bi bi-info-circle me-1"></i>
-                            Presentez votre {{ mb_strtolower($textes['billet']) }} (impression ou ecran) a l'entrée de l'evenement
+                            {{ __("Présentez votre :billet (imprimé ou sur écran) à l'entrée de l'événement", ['billet' => mb_strtolower($textes['billet'])]) }}
                         </p>
                     </div>
                 </div>

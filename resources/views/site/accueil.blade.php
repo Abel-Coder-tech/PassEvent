@@ -7,10 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@1,800&family=Merienda:wght@800&display=swap&text=PaxAgent" rel="stylesheet">
 @endpush
 
-@section('title', 'PaxEvent - Billeterie en ligne au Bénin')
-@section('description', 'PaxEvent, Billeterie Intélligente 100% Bénin — La solution simple et rapide pour gérer vos événements, acheter et vendre vos tickets en ligne. Festival, Concert, Conférence, Soirée...')
-@section('og_title', 'PaxEvent - Billeterie en ligne au Bénin')
-@section('og_description', 'PaxEvent, Billeterie Intélligente 100% Bénin — La solution simple et rapide pour gérer vos événements, acheter et vendre vos tickets en ligne. Festival, Concert, Conférence, Soirée...')
+@section('title', __('PaxEvent - Billetterie en ligne au Bénin'))
+@section('description', __('PaxEvent, billetterie intelligente 100% Bénin — La solution simple et rapide pour gérer vos événements, acheter et vendre vos tickets en ligne. Festival, Concert, Conférence, Soirée...'))
+@section('og_title', __('PaxEvent - Billetterie en ligne au Bénin'))
+@section('og_description', __('PaxEvent, billetterie intelligente 100% Bénin — La solution simple et rapide pour gérer vos événements, acheter et vendre vos tickets en ligne. Festival, Concert, Conférence, Soirée...'))
 @php
     $categories = ['Festival', 'Concert', 'Conférence', 'Soirée'];
     $heroImages = [
@@ -29,7 +29,7 @@
 @section('og_image', asset('images/og-image.png'))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">{{ __("Accueil") }}</a></li>
 @endsection
 
 @section('content')
@@ -45,29 +45,29 @@
     <div class="container position-relative" style="z-index:2;">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center text-lg-start">
-                <span class="hero-chip">Billetterie en ligne 100% Bénin</span>
-                <h1 class="hero-title align-items-center justify-content-center text-center text-center">Achetez et vendez <span style="color: #542680; display: block;"> rapidement vos tickets </span></h1>
-                <p class="hero-subtitle align-items-center justify-content-center text-center">La solution simple et rapide pour gérer vos événements et vendre vos billets en ligne.</p>
+                <span class="hero-chip">{{ __("Billetterie en ligne 100% Bénin") }}</span>
+                <h1 class="hero-title align-items-center justify-content-center text-center text-center">{{ __("Achetez et vendez") }} <span style="color: #542680; display: block;"> {{ __("rapidement vos tickets") }} </span></h1>
+                <p class="hero-subtitle align-items-center justify-content-center text-center">{{ __("La solution simple et rapide pour gérer vos événements et vendre vos billets en ligne.") }}</p>
                 <div class="hero-actions">
                     <a href="{{ route('evenements.public') }}" class="btn-hero-primary">
-                        Acheter un ticket <i class="bi bi-arrow-right ms-1"></i>
+                        {{ __("Acheter un ticket") }} <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                     <a href="{{ route('inscriptions.organisateur') }}" class="btn-hero-outline">
-                        Devenir organisateur
+                        {{ __("Devenir organisateur") }}
                     </a>
                 </div>
                 <div class="hero-stats">
                     <div class="hero-stat text-center">
                         <span class="hero-stat-value">500+</span>
-                        <span class="hero-stat-label">Événements</span>
+                        <span class="hero-stat-label">{{ __("Événements") }}</span>
                     </div>
                     <div class="hero-stat text-center">
                         <span class="hero-stat-value">10k+</span>
-                        <span class="hero-stat-label">Billets vendus</span>
+                        <span class="hero-stat-label">{{ __("Billets vendus") }}</span>
                     </div>
                     <div class="hero-stat text-center">
                         <span class="hero-stat-value">50+</span>
-                        <span class="hero-stat-label">Organisateurs</span>
+                        <span class="hero-stat-label">{{ __("Organisateurs") }}</span>
                     </div>
                 </div>
             </div>
@@ -432,16 +432,16 @@
 <section class="section-une">
     <div class="container">
         <div class="section-header">
-            <span class="section-tag">À la une</span>
-            <h2>Nos événements phares</h2>
-            <p>Découvrez les événements mis en avant par PaxEvent</p>
+            <span class="section-tag">{{ __("À la une") }}</span>
+            <h2>{{ __("Nos événements phares") }}</h2>
+            <p>{{ __("Découvrez les événements mis en avant par PaxEvent") }}</p>
         </div>
         <div id="carouselALaUne" class="carousel slide carousel-fade" data-bs-ride="true" data-bs-interval="5000">
             <div class="carousel-inner">
                 @foreach($evenementsUne as $index => $evenement)
                     @php
-                        $placesRestantes = max(0, $evenement->capacite - $evenement->quota_vendu);
-                        $estComplet = $placesRestantes <= 0;
+                        $placesRestantes = $evenement->placesRestantesTotales();
+                        $estComplet = $evenement->estComplet();
                         $prixDernier = $evenement->prixAPartirDe();
                         $textes = $evenement->getTextes();
                         $venteCloturee = $evenement->etatVitrine() === 'cloturee';
@@ -462,17 +462,17 @@
                                         <span class="une-badge">{{ ucfirst($evenement->categorie) }}</span>
                                     @endif
                                     @if($evenement->etatVitrine() === 'bientot')
-                                        <span class="une-badge" style="background:#6b6474;color:#fff;">Billetterie bientôt ouverte</span>
+                                        <span class="une-badge" style="background:#6b6474;color:#fff;">{{ __("Billetterie bientôt ouverte") }}</span>
                                     @elseif($venteCloturee)
                                         <span class="une-badge une-badge-danger">{{ $textes['cloturee'] }}</span>
                                     @elseif($estComplet)
-                                        <span class="une-badge une-badge-danger">Complet</span>
+                                        <span class="une-badge une-badge-danger">{{ __("Complet") }}</span>
                                     @endif
                                 </div>
                                 <div class="une-content">
                                     <h3 class="une-title">{{ $evenement->titre }}</h3>
                                     <p class="une-meta">
-                                        <i class="bi bi-calendar3"></i> {{ $evenement->date_event->isoFormat('dddd D MMMM YYYY à HH:mm') }}
+                                        <i class="bi bi-calendar3"></i> {{ $evenement->date_event->isoFormat(__('dddd D MMMM YYYY [à] HH:mm')) }}
                                         <span class="une-sep">•</span>
                                         <i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}
                                     </p>
@@ -480,17 +480,17 @@
                                         @if($evenement->etatVitrine() === 'bientot')
                                             {{-- Billetterie pas encore ouverte : pas de prix affiché --}}
                                         @elseif($evenement->gratuit)
-                                            <span class="une-price">Entrée <strong>Gratuit</strong></span>
+                                            <span class="une-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></span>
                                         @elseif($prixDernier)
-                                            <span class="une-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></span>
+                                            <span class="une-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></span>
                                         @elseif($prixDernier !== null)
-                                            <span class="une-price">Entrée <strong>Gratuit</strong></span>
+                                            <span class="une-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></span>
                                         @else
-                                            <span class="une-price text-muted">Tarifs non configurés</span>
+                                            <span class="une-price text-muted">{{ __("Tarifs non configurés") }}</span>
                                         @endif
                                         @if($evenement->etatVitrine() === 'bientot')
                                             <span class="une-cta" style="background:#e6e3eb;color:#6b6474;">
-                                                <i class="bi bi-clock me-1"></i> Billetterie bientôt ouverte
+                                                <i class="bi bi-clock me-1"></i> {{ __("Billetterie bientôt ouverte") }}
                                             </span>
                                         @elseif(!$venteCloturee && !$estComplet)
                                             <span class="une-cta">
@@ -508,11 +508,11 @@
             @if($evenementsUne->count() > 1)
                 <button class="carousel-control-prev" type="button" data-bs-target="#carouselALaUne" data-bs-slide="prev">
                     <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Précédent</span>
+                    <span class="visually-hidden">{{ __("Précédent") }}</span>
                 </button>
                 <button class="carousel-control-next" type="button" data-bs-target="#carouselALaUne" data-bs-slide="next">
                     <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Suivant</span>
+                    <span class="visually-hidden">{{ __("Suivant") }}</span>
                 </button>
                 <div class="carousel-indicators">
                     @foreach($evenementsUne as $index => $evenement)
@@ -676,8 +676,8 @@
         <form action="{{ route('accueil') }}#evenements" method="GET" class="filter-search" id="evenements">
             <div class="search-wrap">
                 <i class="bi bi-search search-icon"></i>
-                <input type="search" name="q" id="accueilSearchInput" class="search-input" placeholder="Nom, catégorie, lieu..." value="{{ $q ?? '' }}" autocomplete="off" @if($q) autofocus @endif>
-                <button type="submit" class="search-go">Rechercher</button>
+                <input type="search" name="q" id="accueilSearchInput" class="search-input" placeholder="{{ __('Nom, catégorie, lieu...') }}" value="{{ $q ?? '' }}" autocomplete="off" @if($q) autofocus @endif>
+                <button type="submit" class="search-go">{{ __("Rechercher") }}</button>
             </div>
             @if($selectedCategorie)
                 <input type="hidden" name="categorie" value="{{ $selectedCategorie }}">
@@ -685,16 +685,16 @@
         </form>
         <div class="filtres-barre">
             @if($categoriesFiltre->isNotEmpty())
-                <nav class="cats-defile" aria-label="Catégories">
-                    <a href="{{ route('accueil', array_filter(['q' => $q])) }}#evenements" class="cat-pill {{ $selectedCategorie ? '' : 'active' }}">Toutes</a>
+                <nav class="cats-defile" aria-label="{{ __('Catégories') }}">
+                    <a href="{{ route('accueil', array_filter(['q' => $q])) }}#evenements" class="cat-pill {{ $selectedCategorie ? '' : 'active' }}">{{ __("Toutes") }}</a>
                     @foreach($categoriesFiltre as $cat)
-                        <a href="{{ route('accueil', array_filter(['categorie' => $cat, 'q' => $q])) }}#evenements" class="cat-pill {{ $selectedCategorie === $cat ? 'active' : '' }}">{{ $cat }}</a>
+                        <a href="{{ route('accueil', array_filter(['categorie' => $cat, 'q' => $q])) }}#evenements" class="cat-pill {{ $selectedCategorie === $cat ? 'active' : '' }}">{{ __($cat) }}</a>
                     @endforeach
                 </nav>
             @endif
-            <div class="vue-choix" role="group" aria-label="Affichage">
-                <button type="button" class="vue-btn active" data-vue="cartes" aria-pressed="true" title="Afficher en cartes"><i class="bi bi-grid-3x2-gap"></i></button>
-                <button type="button" class="vue-btn" data-vue="liste" aria-pressed="false" title="Afficher en liste"><i class="bi bi-list-ul"></i></button>
+            <div class="vue-choix" role="group" aria-label="{{ __('Affichage') }}">
+                <button type="button" class="vue-btn active" data-vue="cartes" aria-pressed="true" title="{{ __('Afficher en cartes') }}"><i class="bi bi-grid-3x2-gap"></i></button>
+                <button type="button" class="vue-btn" data-vue="liste" aria-pressed="false" title="{{ __('Afficher en liste') }}"><i class="bi bi-list-ul"></i></button>
             </div>
         </div>
         </div>
@@ -724,8 +724,8 @@
             <div class="events-grid" id="eventsGrid">
                 @foreach($evenementsVedettes as $evenement)
                     @php
-                        $placesRestantes = max(0, $evenement->capacite - $evenement->quota_vendu);
-                        $estComplet = $placesRestantes <= 0;
+                        $placesRestantes = $evenement->placesRestantesTotales();
+                        $estComplet = $evenement->estComplet();
                         $remplissage = (int) round($evenement->tauxRemplissage());
                         $prixDernier = $evenement->prixAPartirDe();
                         $textes = $evenement->getTextes();
@@ -745,14 +745,14 @@
                                     <span class="ev-badge">{{ ucfirst($evenement->categorie) }}</span>
                                 @endif
                                 @if($evenement->etatVitrine() === 'bientot')
-                                    <span class="ev-badge" style="background: rgba(107,100,116,0.92); color: #fff;">Billetterie bientôt ouverte</span>
+                                    <span class="ev-badge" style="background: rgba(107,100,116,0.92); color: #fff;">{{ __("Billetterie bientôt ouverte") }}</span>
                                 @elseif($venteCloturee)
                                     <span class="ev-badge" style="background: rgba(231,76,60,0.9); color: #fff;">{{ $textes['cloturee'] }}</span>
                                 @elseif($estComplet)
-                                    <span class="ev-badge ev-badge-complet">Complet</span>
+                                    <span class="ev-badge ev-badge-complet">{{ __("Complet") }}</span>
                                 @endif
                                 <div class="ev-img-overlay">
-                                    <span class="ev-img-btn">Voir les détails <i class="bi bi-arrow-right"></i></span>
+                                    <span class="ev-img-btn">{{ __("Voir les détails") }} <i class="bi bi-arrow-right"></i></span>
                                 </div>
                             </div>
                             <div class="ev-body">
@@ -764,13 +764,13 @@
                                 @if($evenement->etatVitrine() === 'bientot')
                                     {{-- Billetterie pas encore ouverte : pas de prix affiché --}}
                                 @elseif($evenement->gratuit)
-                                    <div class="ev-price">Entrée <strong>Gratuit</strong></div>
+                                    <div class="ev-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @elseif($prixDernier)
-                                    <div class="ev-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                    <div class="ev-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
                                 @elseif($prixDernier !== null)
-                                    <div class="ev-price">Entrée <strong>Gratuit</strong></div>
+                                    <div class="ev-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @else
-                                    <div class="ev-price"><span class="text-muted">Tarifs non configurés</span></div>
+                                    <div class="ev-price"><span class="text-muted">{{ __("Tarifs non configurés") }}</span></div>
                                 @endif
                                 <div class="ev-gauge">
                                     <div class="d-flex justify-content-between" style="font-size:0.68rem;">
@@ -780,11 +780,11 @@
                                     <div class="gauge-track"><div class="gauge-fill" style="width:{{ min($remplissage,100) }}%"></div></div>
                                 </div>
                                 @if($evenement->etatVitrine() === 'bientot')
-                                    <span class="ev-btn disabled"><i class="bi bi-clock me-1"></i> Billetterie bientôt ouverte</span>
+                                    <span class="ev-btn disabled"><i class="bi bi-clock me-1"></i> {{ __("Billetterie bientôt ouverte") }}</span>
                                 @elseif($venteCloturee)
                                     <span class="ev-btn disabled"><i class="bi bi-lock me-1"></i> {{ $textes['cloturee'] }}</span>
                                 @elseif($estComplet)
-                                    <span class="ev-btn disabled">Complet</span>
+                                    <span class="ev-btn disabled">{{ __("Complet") }}</span>
                                 @else
                                     <span class="ev-btn">
                                         @if($evenement->gratuit)
@@ -802,26 +802,26 @@
         @else
             <div class="empty-state">
                 <i class="bi bi-calendar-x"></i>
-                <h5>Aucun événement disponible</h5>
-                <p>Revenez plus tard pour découvrir nos prochains événements.</p>
+                <h5>{{ __("Aucun événement disponible") }}</h5>
+                <p>{{ __("Revenez plus tard pour découvrir nos prochains événements.") }}</p>
                 @if($q || $selectedCategorie || $selectedDate)
-                    <a href="{{ route('accueil') }}" class="btn-outline"><i class="bi bi-arrow-left me-1"></i> Voir tous les événements</a>
+                    <a href="{{ route('accueil') }}" class="btn-outline"><i class="bi bi-arrow-left me-1"></i> {{ __("Voir tous les événements") }}</a>
                 @endif
             </div>
         @endif
 
         @if($evenementsVedettes->isNotEmpty())
             <div class="text-center mt-5">
-                <a href="{{ route('evenements.public') }}" class="btn-outline btn-outline-lg">Voir tous les événements <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('evenements.public') }}" class="btn-outline btn-outline-lg">{{ __("Voir tous les événements") }} <i class="bi bi-arrow-right ms-1"></i></a>
         
         @endif
 
         {{-- Événements passés : mêmes cartes, grisées, sans achat --}}
         @if($evenementsPasses->isNotEmpty())
             <div class="section-header mt-5 pt-4" id="evenements-passes">
-                <span class="section-tag"><i class="bi bi-clock-history me-1"></i> Ils ont déjà eu lieu</span>
-                <h2>Événements passés</h2>
-                <p>Revivez les derniers événements organisés sur PaxEvent</p>
+                <span class="section-tag"><i class="bi bi-clock-history me-1"></i> {{ __("Ils ont déjà eu lieu") }}</span>
+                <h2>{{ __("Événements passés") }}</h2>
+                <p>{{ __("Revivez les derniers événements organisés sur PaxEvent") }}</p>
             </div>
             <div class="events-grid events-passes">
                 @foreach($evenementsPasses as $evenement)
@@ -837,9 +837,9 @@
                                 @if($evenement->categorie)
                                     <span class="ev-badge">{{ ucfirst($evenement->categorie) }}</span>
                                 @endif
-                                <span class="ev-badge ev-badge-termine">Terminé</span>
+                                <span class="ev-badge ev-badge-termine">{{ __("Terminé") }}</span>
                                 <div class="ev-img-overlay">
-                                    <span class="ev-img-btn">Voir les détails <i class="bi bi-arrow-right"></i></span>
+                                    <span class="ev-img-btn">{{ __("Voir les détails") }} <i class="bi bi-arrow-right"></i></span>
                                 </div>
                             </div>
                             <div class="ev-body">
@@ -849,11 +849,11 @@
                                     <i class="bi bi-geo-alt"></i> {{ Str::limit($evenement->lieu, 25) }}
                                 </p>
                                 @if($evenement->gratuit || $prixDernier === 0.0 || $prixDernier === 0)
-                                    <div class="ev-price">Entrée <strong>Gratuit</strong></div>
+                                    <div class="ev-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @elseif($prixDernier)
-                                    <div class="ev-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                    <div class="ev-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
                                 @endif
-                                <span class="ev-btn disabled"><i class="bi bi-clock-history me-1"></i> Événement passé</span>
+                                <span class="ev-btn disabled"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</span>
                             </div>
                         </a>
                     </div>
@@ -891,17 +891,17 @@
     <div class="container">
         <div class="app-band">
             <div class="app-texte app-reveal">
-                <span class="app-chip"><i class="bi bi-phone me-1"></i> Nouveau</span>
+                <span class="app-chip"><i class="bi bi-phone me-1"></i> {{ __("Nouveau") }}</span>
                 <h2 class="app-titre"><span class="app-titre-pax">Pax</span><span class="app-titre-agent"><span class="app-titre-a">A</span>gent</span></h2>
-                <p class="app-sous-titre" id="appSousTitre">L'application mobile dédiée à vos agents de vente et de scan sur le terrain.</p>
+                <p class="app-sous-titre" id="appSousTitre">{{ __("L'application mobile dédiée à vos agents de vente et de scan sur le terrain.") }}</p>
                 <div class="app-acces">
                     <a href="{{ route('inscriptions.organisateur') }}" class="app-acces-btn">
-                        <span class="app-acces-point"></span><span class="app-acces-texte">Disponible dans <br class="app-acces-br">votre tableau de bord</span> <i class="bi bi-arrow-right"></i>
+                        <span class="app-acces-point"></span><span class="app-acces-texte">{{ __('Disponible dans') }} <br class="app-acces-br">{{ __('votre tableau de bord') }}</span> <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
             <div class="app-visuel app-reveal">
-                <div class="app-scene" role="img" aria-label="Deux écrans de l'application mobile PaxAgent">
+                <div class="app-scene" role="img" aria-label="{{ __("Deux écrans de l'application mobile PaxAgent") }}">
                     <img class="app-cercle" src="{{ asset('images/paxagent-cercle.webp') }}" alt="" width="900" height="900" loading="lazy">
                     <img class="app-tel app-tel-arriere" src="{{ asset('images/paxagent-interface2.webp') }}" alt="" width="520" height="1310" loading="lazy">
                     <img class="app-tel app-tel-avant" src="{{ asset('images/paxagent-interface1.webp') }}" alt="" width="520" height="1198" loading="lazy">
@@ -1439,9 +1439,9 @@
 <section class="section-steps">
     <div class="container">
         <div class="section-header">
-            <span class="section-tag section-tag-light">Fonctionnement</span>
-            <h2 style="color: #211C31;">Comment ça marche ?</h2>
-            <p style="color: rgba(33,28,49,0.6);">4 étapes simples pour obtenir votre billet</p>
+            <span class="section-tag section-tag-light">{{ __("Fonctionnement") }}</span>
+            <h2 style="color: #211C31;">{{ __("Comment ça marche ?") }}</h2>
+            <p style="color: rgba(33,28,49,0.6);">{{ __("4 étapes simples pour obtenir votre billet") }}</p>
         </div>
         <div class="steps-grid" id="steps-grid">
             <div class="step-item" data-step="1">
@@ -1449,32 +1449,32 @@
                     <div class="step-num">1</div>
                     <i class="bi bi-search"></i>
                 </div>
-                <h6>Choisir</h6>
-                <p>Trouvez l'événement qui vous intéresse</p>
+                <h6>{{ __("Choisir") }}</h6>
+                <p>{{ __("Trouvez l'événement qui vous intéresse") }}</p>
             </div>
             <div class="step-item" data-step="2">
                 <div class="step-icon-wrap">
                     <div class="step-num">2</div>
                     <i class="bi bi-pencil-square"></i>
                 </div>
-                <h6>Remplir</h6>
-                <p>Entrez vos informations et choisissez votre tarif</p>
+                <h6>{{ __("Remplir") }}</h6>
+                <p>{{ __("Entrez vos informations et choisissez votre tarif") }}</p>
             </div>
             <div class="step-item" data-step="3">
                 <div class="step-icon-wrap">
                     <div class="step-num">3</div>
                     <i class="bi bi-credit-card"></i>
                 </div>
-                <h6>Payer</h6>
-                <p>Paiement sécurisé via FedaPay (Mobile Money)</p>
+                <h6>{{ __("Payer") }}</h6>
+                <p>{{ __("Paiement sécurisé via FedaPay (Mobile Money)") }}</p>
             </div>
             <div class="step-item" data-step="4">
                 <div class="step-icon-wrap">
                     <div class="step-num">4</div>
                     <i class="bi bi-envelope-check"></i>
                 </div>
-                <h6>Recevoir</h6>
-                <p>Recevez votre ticket PDF par email</p>
+                <h6>{{ __("Recevoir") }}</h6>
+                <p>{{ __("Recevez votre ticket PDF par email") }}</p>
             </div>
         </div>
     </div>
@@ -1588,11 +1588,11 @@
     <div class="container">
         <div class="cta-card">
             <div class="cta-content">
-                <span class="cta-tag">Vous avez perdu votre ticket ?</span>
-                <h3>Pas de panique !</h3>
-                <p>Rendez-vous sur la page de récupération avec vos informations pour retrouver votre billet en un clin d'œil.</p>
+                <span class="cta-tag">{{ __("Vous avez perdu votre ticket ?") }}</span>
+                <h3>{{ __("Pas de panique !") }}</h3>
+                <p>{{ __("Rendez-vous sur la page de récupération avec vos informations pour retrouver votre billet en un clin d'œil.") }}</p>
                 <a href="{{ route('tickets.recuperer') }}" class="btn-cta">
-                    <i class="bi bi-ticket-perforated me-1"></i> Récupérer mon ticket
+                    <i class="bi bi-ticket-perforated me-1"></i> {{ __("Récupérer mon ticket") }}
                 </a>
             </div>
             <div class="cta-graphic">

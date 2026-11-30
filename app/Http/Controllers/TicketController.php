@@ -223,13 +223,13 @@ class TicketController extends Controller
         $this->authoriserOrganisateur($ticket); // Contrôle de propriété
 
         if (! $ticket->estDelivrable()) {
-            return back()->with('error', 'Le billet n\'est pas disponible tant que le paiement n\'est pas confirmé.');
+            return back()->with('error', __('Le billet n\'est pas disponible tant que le paiement n\'est pas confirmé.'));
         }
 
         $max = config('app.max_downloads');
 
         if ($ticket->download_count >= $max) {
-            return back()->with('error', 'Limite de téléchargements atteinte ('.$max.' maximum).'); // Anti-abus
+            return back()->with('error', __('Limite de téléchargements atteinte (:max maximum).', ['max' => $max])); // Anti-abus
         }
 
         $qrCodeDataUri = QrCodeService::generateDataUri($ticket->code_unique, 170, 'H');
@@ -255,13 +255,13 @@ class TicketController extends Controller
         $ticket = Ticket::with('evenement.dates', 'tarif')->findOrFail($id);
 
         if (! $ticket->estDelivrable()) {
-            return back()->with('error', 'Le ticket n\'est pas disponible tant que le paiement n\'est pas confirmé.'); // Paiement requis
+            return back()->with('error', __('Le ticket n\'est pas disponible tant que le paiement n\'est pas confirmé.')); // Paiement requis
         }
 
         $max = config('app.max_downloads');
 
         if ($ticket->download_count >= $max) {
-            return back()->with('error', 'Limite de téléchargements atteinte ('.$max.' maximum).');
+            return back()->with('error', __('Limite de téléchargements atteinte (:max maximum).', ['max' => $max]));
         }
 
         $qrCodeDataUri = QrCodeService::generateDataUri($ticket->code_unique, 170, 'H');
@@ -287,7 +287,7 @@ class TicketController extends Controller
         $ticket = Ticket::with('evenement.dates', 'tarif')->findOrFail($ticketId);
 
         if (! $ticket->estDelivrable()) {
-            return back()->with('error', 'Le ticket n\'est pas disponible tant que le paiement n\'est pas confirmé.');
+            return back()->with('error', __('Le ticket n\'est pas disponible tant que le paiement n\'est pas confirmé.'));
         }
 
         $groupTickets = Ticket::with('evenement.dates', 'tarif')
@@ -302,7 +302,7 @@ class TicketController extends Controller
         $max = config('app.max_downloads');
 
         if ($groupTickets->contains(fn($gt) => $gt->download_count >= $max)) {
-            return back()->with('error', 'Limite de téléchargements atteinte ('.$max.' maximum par billet).');
+            return back()->with('error', __('Limite de téléchargements atteinte (:max maximum par billet).', ['max' => $max]));
         }
 
         $zip = new \ZipArchive();
@@ -349,12 +349,12 @@ class TicketController extends Controller
             'telephone' => 'required|string|max:30',
             'email' => 'required|email',
         ], [
-            'transaction_id.required' => 'L\'ID de transaction est requis.',
-            'transaction_id.string' => 'L\'ID de transaction doit être une chaîne de caractères.',
-            'transaction_id.max' => 'L\'ID de transaction ne peut pas dépasser 255 caractères.',
-            'telephone.required' => 'Le numéro de téléphone utilisé lors de l\'achat est requis.',
-            'email.required' => 'L\'email où recevoir vos billets est requis.',
-            'email.email' => 'L\'email doit être une adresse email valide.',
+            'transaction_id.required' => __('L\'ID de transaction est requis.'),
+            'transaction_id.string' => __('L\'ID de transaction doit être une chaîne de caractères.'),
+            'transaction_id.max' => __('L\'ID de transaction ne peut pas dépasser 255 caractères.'),
+            'telephone.required' => __('Le numéro de téléphone utilisé lors de l\'achat est requis.'),
+            'email.required' => __('L\'email où recevoir vos billets est requis.'),
+            'email.email' => __('L\'email doit être une adresse email valide.'),
         ]);
 
         $transactionId = trim((string) $request->transaction_id);
@@ -365,7 +365,7 @@ class TicketController extends Controller
         // téléphone perdu). L'ID seul ne suffit pas : les ID FedaPay sont des
         // numéros qui se suivent, donc devinables. Il faut aussi le numéro de
         // téléphone de l'acheteur (WhatsApp saisi à l'achat ou numéro Mobile Money).
-        $refus = 'Aucun billet ne correspond à cet ID de transaction et à ce numéro de téléphone.';
+        $refus = __('Aucun billet ne correspond à cet ID de transaction et à ce numéro de téléphone.');
 
         $telephone = substr(preg_replace('/\D/', '', (string) $request->telephone), -8);
         if (strlen($telephone) < 8) {

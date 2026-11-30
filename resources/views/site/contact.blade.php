@@ -1,13 +1,13 @@
 @extends('layouts.public')
 
-@section('title', 'Contact — PaxEvent')
-@section('description', 'Contactez l\'équipe PaxEvent pour toute question, suggestion ou assistance. Nous sommes à votre écoute.')
-@section('og_title', 'Contact — PaxEvent')
-@section('og_description', 'Besoin d\'aide ? Contactez l\'équipe PaxEvent. Nous vous répondrons dans les plus brefs délais.')
+@section('title', __('Contact — PaxEvent'))
+@section('description', __("Contactez l'équipe PaxEvent pour toute question, suggestion ou assistance. Nous sommes à votre écoute."))
+@section('og_title', __('Contact — PaxEvent'))
+@section('og_description', __("Besoin d'aide ? Contactez l'équipe PaxEvent. Nous vous répondrons dans les plus brefs délais."))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">Accueil</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Contact</li>
+    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">{{ __("Accueil") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __("Contact") }}</li>
 @endsection
 
 @section('content')
@@ -21,9 +21,9 @@
     <div class="container position-relative" style="z-index:2;">
         <div class="row justify-content-center text-center">
             <div class="col-lg-8">
-                <span class="contact-hero-chip">Contact</span>
-                <h1 class="contact-hero-title">Contactez-nous</h1>
-                <p class="contact-hero-sub" style="color:var(--accent);">Une question ou un problème ? Nous sommes là pour vous aider.</p>
+                <span class="contact-hero-chip">{{ __("Contact") }}</span>
+                <h1 class="contact-hero-title">{{ __("Contactez-nous") }}</h1>
+                <p class="contact-hero-sub" style="color:var(--accent);">{{ __("Une question ou un problème ? Nous sommes là pour vous aider.") }}</p>
             </div>
         </div>
     </div>
@@ -37,32 +37,32 @@
                 <div class="contact-form-card">
                     <h4 class="contact-form-title">
                         <i class="bi bi-envelope me-2" style="color: var(--violet);"></i>
-                        Envoyez-nous un message
+                        {{ __("Envoyez-nous un message") }}
                     </h4>
 
                     <form action="{{ route('contact.store') }}" method="POST">
                         @csrf
 
                         <div class="mb-3">
-                            <label for="nom_complet" class="contact-label">Nom et prénoms <span class="text-danger">*</span></label>
+                            <label for="nom_complet" class="contact-label">{{ __('Nom et prénoms') }} <span class="text-danger">*</span></label>
                             <div class="contact-input-wrap">
                                 <i class="bi bi-person"></i>
-                                <input type="text" class="contact-input @error('nom_complet') is-invalid @enderror" id="nom_complet" name="nom_complet" value="{{ old('nom_complet') }}" placeholder="Ex: Kofi Mensah" required>
+                                <input type="text" class="contact-input @error('nom_complet') is-invalid @enderror" id="nom_complet" name="nom_complet" value="{{ old('nom_complet') }}" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
                             </div>
                             @error('nom_complet')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="mb-3">
-                            <label for="email" class="contact-label">Adresse email <span class="text-danger">*</span></label>
+                            <label for="email" class="contact-label">{{ __('Adresse email') }} <span class="text-danger">*</span></label>
                             <div class="contact-input-wrap">
                                 <i class="bi bi-envelope"></i>
-                                <input type="email" class="contact-input @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="votre@email.com" required>
+                                <input type="email" class="contact-input @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="{{ __('votre@email.com') }}" required>
                             </div>
                             @error('email')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="mb-3">
-                            <label for="telephone" class="contact-label">Téléphone <span class="text-muted" style="font-weight:400;">(facultatif)</span></label>
+                            <label for="telephone" class="contact-label">{{ __('Téléphone') }} <span class="text-muted" style="font-weight:400;">({{ __('facultatif') }})</span></label>
                             <div class="contact-input-wrap">
                                 <i class="bi bi-telephone"></i>
                                 <input type="text" class="contact-input @error('telephone') is-invalid @enderror" id="telephone" name="telephone" value="{{ old('telephone') }}" placeholder="Ex: +229 90 00 00 00">
@@ -71,13 +71,13 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="motif" class="contact-label">Motif <span class="text-muted" style="font-weight:400;">(facultatif)</span></label>
+                            <label for="motif" class="contact-label">{{ __('Motif') }} <span class="text-muted" style="font-weight:400;">({{ __('facultatif') }})</span></label>
                             <select class="contact-input @error('motif') is-invalid @enderror" id="motif" name="motif" style="padding-left:1rem;background:#fafafa;">
-                                <option value="">— Choisissez un motif (facultatif) —</option>
-                                <option value="ticket_non_recu" @selected(old('motif') === 'ticket_non_recu')>Problème de paiement : je n'ai pas reçu mon ticket</option>
-                                <option value="debit_sans_confirmation" @selected(old('motif') === 'debit_sans_confirmation')>J'ai été débité mais sans confirmation</option>
-                                <option value="erreur_montant" @selected(old('motif') === 'erreur_montant')>Erreur de montant ou doublon de paiement</option>
-                                <option value="autre" @selected(old('motif') === 'autre')>Autre question</option>
+                                <option value="">{{ __("— Choisissez un motif (facultatif) —") }}</option>
+                                <option value="ticket_non_recu" @selected(old('motif') === 'ticket_non_recu')>{{ __("Problème de paiement : je n'ai pas reçu mon ticket") }}</option>
+                                <option value="debit_sans_confirmation" @selected(old('motif') === 'debit_sans_confirmation')>{{ __("J'ai été débité mais sans confirmation") }}</option>
+                                <option value="erreur_montant" @selected(old('motif') === 'erreur_montant')>{{ __("Erreur de montant ou doublon de paiement") }}</option>
+                                <option value="autre" @selected(old('motif') === 'autre')>{{ __("Autre question") }}</option>
                             </select>
                             @error('motif')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                         </div>
@@ -86,47 +86,47 @@
                             <div class="mb-3 p-3 rounded-3" style="background:rgba(231,76,60,0.05);border:1px solid rgba(231,76,60,0.15);">
                                 <div style="font-size:0.78rem;color:#e74c3c;margin-bottom:0.6rem;">
                                     <i class="bi bi-exclamation-triangle me-1"></i>
-                                    Pour retrouver votre commande, renseignez les informations ci-dessous.
+                                    {{ __("Pour retrouver votre commande, renseignez les informations ci-dessous.") }}
                                 </div>
                                 <div class="mb-3">
-                                    <label for="email_achat" class="contact-label">Email utilisé lors de l'achat <span class="text-danger">*</span></label>
+                                    <label for="email_achat" class="contact-label">{{ __("Email utilisé lors de l'achat") }} <span class="text-danger">*</span></label>
                                     <div class="contact-input-wrap">
                                         <i class="bi bi-bag-check"></i>
-                                        <input type="email" class="contact-input @error('email_achat') is-invalid @enderror" id="email_achat" name="email_achat" value="{{ old('email_achat') }}" placeholder="L'email de votre confirmation d'achat">
+                                        <input type="email" class="contact-input @error('email_achat') is-invalid @enderror" id="email_achat" name="email_achat" value="{{ old('email_achat') }}" placeholder="{{ __("L'email de votre confirmation d'achat") }}">
                                     </div>
                                     @error('email_achat')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                                 </div>
                                 <div>
-                                    <label for="transaction_id" class="contact-label">ID de transaction FedaPay <span class="text-muted" style="font-weight:400;">(facultatif mais recommandé)</span></label>
+                                    <label for="transaction_id" class="contact-label">{{ __('ID de transaction FedaPay') }} <span class="text-muted" style="font-weight:400;">({{ __('facultatif mais recommandé') }})</span></label>
                                     <div class="contact-input-wrap">
                                         <i class="bi bi-hash"></i>
-                                        <input type="text" class="contact-input @error('transaction_id') is-invalid @enderror" id="transaction_id" name="transaction_id" value="{{ old('transaction_id') }}" placeholder="ex : 2847331 (voir SMS/reçu FedaPay)">
+                                        <input type="text" class="contact-input @error('transaction_id') is-invalid @enderror" id="transaction_id" name="transaction_id" value="{{ old('transaction_id') }}" placeholder="{{ __('ex : 2847331 (voir SMS/reçu FedaPay)') }}">
                                     </div>
-                                    <small class="text-muted">Il figure sur le SMS ou le reçu de paiement FedaPay.</small>
+                                    <small class="text-muted">{{ __("Il figure sur le SMS ou le reçu de paiement FedaPay.") }}</small>
                                     @error('transaction_id')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="objet" class="contact-label">Objet <span class="text-danger">*</span></label>
+                            <label for="objet" class="contact-label">{{ __('Objet') }} <span class="text-danger">*</span></label>
                             <div class="contact-input-wrap">
                                 <i class="bi bi-chat-dots"></i>
-                                <input type="text" class="contact-input @error('objet') is-invalid @enderror" id="objet" name="objet" value="{{ old('objet') }}" placeholder="Ex: Question sur un événement..." required>
+                                <input type="text" class="contact-input @error('objet') is-invalid @enderror" id="objet" name="objet" value="{{ old('objet') }}" placeholder="{{ __('Ex : Question sur un événement...') }}" required>
                             </div>
-                            <small class="text-muted">Pour les problèmes de paiement, l'objet est défini automatiquement.</small>
+                            <small class="text-muted">{{ __("Pour les problèmes de paiement, l'objet est défini automatiquement.") }}</small>
                             @error('objet')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="mb-4">
-                            <label for="message" class="contact-label">Message <span class="text-danger">*</span></label>
-                            <textarea class="contact-textarea @error('message') is-invalid @enderror" id="message" name="message" rows="5" placeholder="Décrivez votre demande en détail..." required>{{ old('message') }}</textarea>
-                            <small class="text-muted">Minimum 10 caractères, maximum 2000 caractères</small>
+                            <label for="message" class="contact-label">{{ __('Message') }} <span class="text-danger">*</span></label>
+                            <textarea class="contact-textarea @error('message') is-invalid @enderror" id="message" name="message" rows="5" placeholder="{{ __('Décrivez votre demande en détail...') }}" required>{{ old('message') }}</textarea>
+                            <small class="text-muted">{{ __("Minimum 10 caractères, maximum 2000 caractères") }}</small>
                             @error('message')<div class="text-danger mt-1" style="font-size:0.82rem;">{{ $message }}</div>@enderror
                         </div>
 
                         <button type="submit" class="contact-submit">
-                            <i class="bi bi-send me-2"></i> Envoyer le message
+                            <i class="bi bi-send me-2"></i> {{ __('Envoyer le message') }}
                         </button>
                     </form>
 
@@ -165,7 +165,7 @@
             <!-- Infos -->
             <div class="col-12 col-lg-5">
                 <div class="contact-info-card">
-                    <h5 class="contact-info-title">Nos coordonnées</h5>
+                    <h5 class="contact-info-title">{{ __("Nos coordonnées") }}</h5>
 
                     <a href="https://wa.me/22943704513" class="contact-info-item">
                         <div class="contact-info-icon" style="background: rgba(84,38,128,0.12); color: var(--violet);">
@@ -174,7 +174,7 @@
                         <div>
                             <h6>WhatsApp</h6>
                             <span>+229 62 83 66 29</span>
-                            <small>Réponse rapide garantie</small>
+                            <small>{{ __("Réponse rapide garantie") }}</small>
                         </div>
                     </a>
 
@@ -185,7 +185,7 @@
                         <div>
                             <h6>Email</h6>
                             <span>contact@paxevent.com</span>
-                            <small>Réponse sous 24h</small>
+                            <small>{{ __("Réponse sous 24h") }}</small>
                         </div>
                     </a>
 
@@ -194,9 +194,9 @@
                             <i class="bi bi-phone"></i>
                         </div>
                         <div>
-                            <h6>Téléphone</h6>
+                            <h6>{{ __("Téléphone") }}</h6>
                             <span>+229 62 83 66 29</span>
-                            <small>Lun-Ven, 8h-18h</small>
+                            <small>{{ __("Lun-Ven, 8h-18h") }}</small>
                         </div>
                     </a>
                 </div>
@@ -215,7 +215,7 @@
                     </div>
                     <div class="contact-map-footer">
                         <i class="bi bi-geo-alt-fill" style="color: var(--violet);"></i>
-                        <strong>Porto-Novo, Bénin</strong>
+                        <strong>{{ __('Porto-Novo, Bénin') }}</strong>
                     </div>
                 </div>
             </div>

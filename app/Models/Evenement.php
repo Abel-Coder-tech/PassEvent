@@ -244,6 +244,12 @@ class Evenement extends Model
 
     public function getTextes(): array
     {
+        // Traduits sur les pages publiques (lang/en.json) ; inchangés en français
+        return array_map(fn ($texte) => __($texte), $this->textesBruts());
+    }
+
+    private function textesBruts(): array
+    {
         return match ($this->type_evenement) {
             'formation' => [
                 'type' => 'formation',

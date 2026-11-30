@@ -22,9 +22,9 @@ class NewsletterController extends Controller
             if (!$existing->actif) { // Réactivation d'un désabonnement
                 $existing->update(['actif' => true, 'desabonne_le' => null]);
                 Mail::to($validated['email'])->send(new NewsletterConfirmation($validated['email']));
-                return response()->json(['success' => true, 'message' => 'Vous êtes de nouveau abonné !']);
+                return response()->json(['success' => true, 'message' => __('Vous êtes de nouveau abonné !')]);
             }
-            return response()->json(['success' => true, 'message' => 'Vous êtes déjà abonné.']);
+            return response()->json(['success' => true, 'message' => __('Vous êtes déjà abonné.')]);
         }
 
         Newsletter::create([
@@ -34,7 +34,7 @@ class NewsletterController extends Controller
 
         Mail::to($validated['email'])->send(new NewsletterConfirmation($validated['email']));
 
-        return response()->json(['success' => true, 'message' => 'Merci pour votre inscription ! Un email de confirmation vous a été envoyé.']);
+        return response()->json(['success' => true, 'message' => __('Merci pour votre inscription ! Un email de confirmation vous a été envoyé.')]);
     }
 
     // Désinscrit un email de la newsletter
@@ -53,6 +53,6 @@ class NewsletterController extends Controller
             ]);
         }
 
-        return response()->json(['success' => true, 'message' => 'Vous êtes désabonné.']);
+        return response()->json(['success' => true, 'message' => __('Vous êtes désabonné.')]);
     }
 }

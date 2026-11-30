@@ -73,6 +73,6 @@ class EvenementDate extends Model
     // Libellé affiché pour ce jour (ex. « Jour 2 »).
     public function libelle(): string
     {
-        return 'Jour '.($this->ordre + 1);
+        return __('Jour :n', ['n' => $this->ordre + 1]);
     }
 }

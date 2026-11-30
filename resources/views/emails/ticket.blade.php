@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Votre ticket PaxEvent</title>
+    <title>{{ __("Votre ticket PaxEvent") }}</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -188,9 +188,9 @@
 
         <div class="content">
             @php $first = $tickets->first(); $quantite = $tickets->count(); @endphp
-            <p class="greeting">Bonjour <strong>{{ $first->nom_acheteur }}</strong>,</p>
+            <p class="greeting">{{ __('Bonjour') }} <strong>{{ $first->nom_acheteur }}</strong>,</p>
             @php $textes = $first->evenement->getTextes(); @endphp
-            <p class="intro">Votre paiement a été confirmé. {{ $quantite > 1 ? "Vos {$quantite} tickets sont prêts !" : 'Votre ticket est prêt !' }}</p>
+            <p class="intro">{{ __('Votre paiement a été confirmé.') }} {{ $quantite > 1 ? __('Vos :n tickets sont prêts !', ['n' => $quantite]) : __('Votre ticket est prêt !') }}</p>
 
             @foreach($tickets as $ticket)
             <div class="event-card">
@@ -199,13 +199,13 @@
                 </div>
                 <table cellpadding="0" cellspacing="0">
                     <tr>
-                        <td>Date et heure</td>
+                        <td>{{ __("Date et heure") }}</td>
                         <td>
                             @if($ticket->evenement_date_id && $ticket->jour)
-                                {{ $ticket->jour->date_debut->format('d/m/Y \a H:i') }}
+                                {{ $ticket->jour->date_debut->format(__('d/m/Y \à H:i')) }}
                             @else
                                 @forelse($ticket->evenement->datesDebut() as $date)
-                                    {{ $date->format('d/m/Y \a H:i') }}{{ !$loop->last ? ' · ' : '' }}
+                                    {{ $date->format(__('d/m/Y \à H:i')) }}{{ !$loop->last ? ' · ' : '' }}
                                 @empty
                                     —
                                 @endforelse
@@ -213,7 +213,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td>Lieu</td>
+                        <td>{{ __("Lieu") }}</td>
                         <td>{{ $ticket->evenement->lieu }}</td>
                     </tr>
                     <tr>
@@ -229,14 +229,14 @@
             @endforeach
 
             <div class="info-box">
-                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#7B3FA0" viewBox="0 0 16 16" style="vertical-align:-2px;"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg> {{ $quantite > 1 ? "{$quantite} " . mb_strtolower($textes['billet_pluriel']) . ' PDF joints' : $textes['billet'] . ' PDF joint' }}</h3>
-                <p>Imprimez-les ou pr&eacute;sentez-les sur votre t&eacute;l&eacute;phone le jour de l&rsquo;&eacute;v&eacute;nement. Le QR code sera scann&eacute; pour valider votre acc&egrave;s.</p>
+                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#7B3FA0" viewBox="0 0 16 16" style="vertical-align:-2px;"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg> {{ $quantite > 1 ? __(':n :billets PDF joints', ['n' => $quantite, 'billets' => mb_strtolower($textes['billet_pluriel'])]) : __(':billet PDF joint', ['billet' => $textes['billet']]) }}</h3>
+                <p>{{ __("Imprimez-les ou présentez-les sur votre téléphone le jour de l'événement. Le QR code sera scanné pour valider votre accès.") }}</p>
             </div>
 
             @if($quantite > 1)
             <div class="info-box" style="background:#fff;border:1px solid #e3d5ec;">
-                <h3 style="color:#542680;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#7B3FA0" viewBox="0 0 16 16" style="vertical-align:-2px;"><path d="M4.5 1h7A1.5 1.5 0 0 1 13 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-11A1.5 1.5 0 0 1 4.5 1zM3 6v1h4V6H3zm0 3v1h4V9H3zm5-3v1h3V6H8zm0 3v1h3V9H8z"/></svg> Partager chaque billet</h3>
-                <p style="font-size:13px;color:#5a5a5a;margin-bottom:10px;">Transf&eacute;rez &agrave; chaque personne le lien de <strong>son</strong> billet ci-dessous. Chaque lien ne t&eacute;l&eacute;charge que le billet correspondant.</p>
+                <h3 style="color:#542680;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#7B3FA0" viewBox="0 0 16 16" style="vertical-align:-2px;"><path d="M4.5 1h7A1.5 1.5 0 0 1 13 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-11A1.5 1.5 0 0 1 4.5 1zM3 6v1h4V6H3zm0 3v1h4V9H3zm5-3v1h3V6H8zm0 3v1h3V9H8z"/></svg> {{ __('Partager chaque billet') }}</h3>
+                <p style="font-size:13px;color:#5a5a5a;margin-bottom:10px;">{{ __('Transférez à chaque personne le lien de son billet ci-dessous. Chaque lien ne télécharge que le billet correspondant.') }}</p>
                 @foreach($tickets as $gt)
                     <p style="margin:6px 0;font-size:13px;line-height:1.5;">
                         {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }} — {{ $textes['billet'] }} <strong>{{ $gt->code_unique }}</strong><br>
@@ -248,22 +248,22 @@
 
             <div class="btn-wrap">
                 @if($quantite > 1)
-                    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger-tous', ['ticket' => $first->id]) }}" class="btn">Télécharger tous mes tickets (ZIP)</a>
-                    <p style="text-align:center;margin:6px 0 0;"><a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $first->id]) }}" style="font-size:12px;color:#7B3FA0;">Télécharger un seul ticket</a></p>
+                    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger-tous', ['ticket' => $first->id]) }}" class="btn">{{ __("Télécharger tous mes tickets (ZIP)") }}</a>
+                    <p style="text-align:center;margin:6px 0 0;"><a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $first->id]) }}" style="font-size:12px;color:#7B3FA0;">{{ __('Télécharger un seul ticket') }}</a></p>
                 @else
-                    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $first->id]) }}" class="btn">Télécharger ticket</a>
+                    <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $first->id]) }}" class="btn">{{ __("Télécharger ticket") }}</a>
                 @endif
             </div>
 
             <p class="help-text">
-                En cas de probl&egrave;me, contactez <a href="mailto:contact@paxevent.com">contact@paxevent.com</a><br>
-                <span class="ref">R&eacute;f&eacute;rence : {{ $first->transaction_id }}</span>
+                {{ __('En cas de problème, contactez') }} <a href="mailto:contact@paxevent.com">contact@paxevent.com</a><br>
+                <span class="ref">{{ __('Référence') }} : {{ $first->transaction_id }}</span>
             </p>
         </div>
 
         <div class="footer">
-            <p>PaxEvent &mdash; Billetterie Intelligente 100% Bénin</p>
-            <p style="margin-top: 4px;"><a href="{{ url('/aide') }}">Centre d'aide</a></p>
+            <p>PaxEvent &mdash; {{ __('Billetterie Intelligente 100% Bénin') }}</p>
+            <p style="margin-top: 4px;"><a href="{{ url('/aide') }}">{{ __("Centre d'aide") }}</a></p>
         </div>
     </div>
 </body>

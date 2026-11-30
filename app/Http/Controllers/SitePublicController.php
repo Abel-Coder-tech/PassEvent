@@ -77,7 +77,7 @@ class SitePublicController extends Controller
     // Page d'aide / FAQ
     public function aide()
     {
-        return view('site.aide');
+        return $this->vue('aide');
     }
 
     // Formulaire de contact public
@@ -114,24 +114,24 @@ class SitePublicController extends Controller
         }
 
         $messages = [
-            'nom_complet.required' => 'Le nom et prenom est obligatoire.',
-            'nom_complet.min' => 'Le nom doit contenir au moins 3 caracteres.',
-            'nom_complet.max' => 'Le nom ne doit pas depasser 255 caracteres.',
+            'nom_complet.required' => __('Le nom et prenom est obligatoire.'),
+            'nom_complet.min' => __('Le nom doit contenir au moins 3 caracteres.'),
+            'nom_complet.max' => __('Le nom ne doit pas depasser 255 caracteres.'),
             'email.required' => 'L\'email est obligatoire.',
-            'email.email' => 'Le format de l\'email est invalide.',
+            'email.email' => __('Le format de l\'email est invalide.'),
             'email.max' => 'L\'email ne doit pas depasser 255 caracteres.',
-            'motif.in' => 'Le motif sélectionné est invalide.',
-            'telephone.max' => 'Le téléphone ne doit pas dépasser 30 caracteres.',
-            'email_achat.required' => 'Indiquez l\'email utilisé lors de l\'achat : il nous permet de retrouver votre commande.',
-            'email_achat.email' => 'Le format de l\'email d\'achat est invalide.',
+            'motif.in' => __('Le motif sélectionné est invalide.'),
+            'telephone.max' => __('Le téléphone ne doit pas dépasser 30 caracteres.'),
+            'email_achat.required' => __('Indiquez l\'email utilisé lors de l\'achat : il nous permet de retrouver votre commande.'),
+            'email_achat.email' => __('Le format de l\'email d\'achat est invalide.'),
             'email_achat.max' => 'L\'email d\'achat ne doit pas dépasser 255 caracteres.',
             'transaction_id.max' => 'L\'ID de transaction ne doit pas dépasser 100 caracteres.',
             'objet.required' => 'L\'objet est obligatoire.',
             'objet.min' => 'L\'objet doit contenir au moins 5 caracteres.',
             'objet.max' => 'L\'objet ne doit pas dépasser 255 caracteres.',
-            'message.required' => 'Le message est obligatoire.',
-            'message.min' => 'Le message doit contenir au moins 10 caracteres.',
-            'message.max' => 'Le message ne doit pas dépasser 2000 caracteres.',
+            'message.required' => __('Le message est obligatoire.'),
+            'message.min' => __('Le message doit contenir au moins 10 caracteres.'),
+            'message.max' => __('Le message ne doit pas dépasser 2000 caracteres.'),
         ];
 
         $validated = $request->validate($rules, $messages);
@@ -173,7 +173,7 @@ class SitePublicController extends Controller
         }
 
         return redirect()->route('contact')
-            ->with('success', 'Votre message a ete envoye avec succes. Nous vous repondrons dans les plus brefs delais.');
+            ->with('success', __('Votre message a ete envoye avec succes. Nous vous repondrons dans les plus brefs delais.'));
     }
 
     // Enregistre la décision de consentement cookies d'un visiteur
@@ -206,7 +206,7 @@ class SitePublicController extends Controller
             ? date('F Y', filemtime($file)) // Date de dernière modification du fichier
             : now()->isoFormat('MMMM YYYY');
 
-        return view('site.confidentialite', compact('derniereMiseAJour'));
+        return $this->vue('confidentialite', compact('derniereMiseAJour'));
     }
 
     // Page des conditions générales d'utilisation
@@ -217,7 +217,7 @@ class SitePublicController extends Controller
             ? date('F Y', filemtime($file))
             : now()->isoFormat('MMMM YYYY');
 
-        return view('site.cgu', compact('derniereMiseAJour'));
+        return $this->vue('cgu', compact('derniereMiseAJour'));
     }
 
     // Page des mentions légales
@@ -228,7 +228,7 @@ class SitePublicController extends Controller
             ? date('F Y', filemtime($file))
             : now()->isoFormat('MMMM YYYY');
 
-        return view('site.mentions-legales', compact('derniereMiseAJour'));
+        return $this->vue('mentions-legales', compact('derniereMiseAJour'));
     }
 
     // Page de politique de remboursement
@@ -239,7 +239,7 @@ class SitePublicController extends Controller
             ? date('F Y', filemtime($file))
             : now()->isoFormat('MMMM YYYY');
 
-        return view('site.politique-remboursement', compact('derniereMiseAJour'));
+        return $this->vue('politique-remboursement', compact('derniereMiseAJour'));
     }
 
     // Page des conditions générales de vente
@@ -250,7 +250,7 @@ class SitePublicController extends Controller
             ? date('F Y', filemtime($file))
             : now()->isoFormat('MMMM YYYY');
 
-        return view('site.cgv', compact('derniereMiseAJour'));
+        return $this->vue('cgv', compact('derniereMiseAJour'));
     }
 
     // Page du programme d'affiliation
@@ -273,5 +273,16 @@ class SitePublicController extends Controller
             : now()->isoFormat('MMMM YYYY');
 
         return view('site.contrat-prestation', compact('derniereMiseAJour'));
+    }
+
+    /**
+     * Page longue (aide, textes légaux) : sa version anglaise, si elle existe,
+     * est un fichier séparé dans site/en/.
+     */
+    private function vue(string $nom, array $donnees = [])
+    {
+        $anglais = 'site.en.'.$nom;
+
+        return view(app()->getLocale() === 'en' && view()->exists($anglais) ? $anglais : 'site.'.$nom, $donnees);
     }
 }

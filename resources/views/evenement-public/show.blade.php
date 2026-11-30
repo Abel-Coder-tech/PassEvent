@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $evenement->titre . ' — PaxEvent')
-@section('description', Str::limit($evenement->description ?? 'Consultez les détails de cet événement sur PaxEvent.', 160))
+@section('description', Str::limit($evenement->description ?? __('Consultez les détails de cet événement sur PaxEvent.'), 160))
 @section('og_title', $evenement->titre)
 @php
     $datesPartage = $evenement->dates->isNotEmpty()
@@ -14,13 +14,13 @@
         $evenement->description ? Str::squish(strip_tags($evenement->description)) : null,
     ])), 160);
 @endphp
-@section('og_description', $descriptionPartage ?: (Str::ucfirst($evenement->getTextes()['acheter']) . ' pour ' . $evenement->titre . ' sur PaxEvent.'))
+@section('og_description', $descriptionPartage ?: __(':action pour :titre sur PaxEvent.', ['action' => Str::ucfirst($evenement->getTextes()['acheter']), 'titre' => $evenement->titre]))
 @section('og_url', route('evenements.public.show', $evenement))
 @section('og_image', $evenement->image ? asset('storage/' . $evenement->image) : asset('images/og-image.png'))
 @section('og_image_alt', $evenement->titre)
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('evenements.public') }}">Événements</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('evenements.public') }}">{{ __("Événements") }}</a></li>
     <li class="breadcrumb-item active" aria-current="page">{{ Str::limit($evenement->titre, 40) }}</li>
 @endsection
 
@@ -33,7 +33,7 @@
     $textes = $evenement->getTextes();
     $multiJour = $evenement->estMultiJour();
     $nbJours = max(1, $evenement->dates->count());
-    $fmtPrix = fn ($prix) => (float) $prix <= 0 ? 'Gratuit' : number_format((float) $prix, 0, ',', ' ').' F';
+    $fmtPrix = fn ($prix) => (float) $prix <= 0 ? __('Gratuit') : number_format((float) $prix, 0, ',', ' ').' F';
 
     // Lignes du formulaire d'achat : un tarif par jour (multijours) ou les
     // tarifs de l'événement (un jour), puis les packs valables tous les jours.
@@ -50,7 +50,7 @@
             'heure' => $tarif->jour?->date_debut?->format('H:i'),
             'prix' => (float) $tarif->prix,
             'prixLabel' => $fmtPrix($tarif->prix),
-            'duree' => $pack ? $nbJours.' jours' : null,
+            'duree' => $pack ? __(':n jours', ['n' => $nbJours]) : null,
             'restantes' => max(0, min($evenement->placesRestantesPourTarif($tarif), $stock)),
             'pack' => $pack,
             'vip' => $pack && \App\Models\Evenement::estPackVip($tarif),
@@ -82,19 +82,19 @@
             <div class="row align-items-center g-4">
                 <div class="col-lg-7">
                     @if($evenement->categorie)
-                        <span class="show-badge">{{ ucfirst($evenement->categorie) }}</span>
+                        <span class="show-badge">{{ __(ucfirst($evenement->categorie)) }}</span>
                     @endif
                     <h1 class="show-title">{{ $evenement->titre }}</h1>
                     <div class="show-meta">
                         @if($evenement->dates && $evenement->dates->count() > 1)
-                            <span><i class="bi bi-calendar3"></i> {{ $evenement->dates->map(fn($d) => $d->date_debut->isoFormat('D MMM') . ' à ' . $d->date_debut->format('H:i'))->implode(' · ') }}</span>
+                            <span><i class="bi bi-calendar3"></i> {{ $evenement->dates->map(fn($d) => $d->date_debut->isoFormat('D MMM') . ' '.__('à').' ' . $d->date_debut->format('H:i'))->implode(' · ') }}</span>
                         @else
                             <span><i class="bi bi-calendar3"></i> {{ $evenement->date_event->isoFormat('D MMM YYYY') }}</span>
                             <span><i class="bi bi-clock"></i> {{ $evenement->date_event->format('H:i') }}</span>
                         @endif
                         <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
                         @if(!$estComplet)
-                            <span><i class="bi bi-people"></i> {{ number_format($placesRestantesTotales, 0, ',', ' ') }} places</span>
+                            <span><i class="bi bi-people"></i> {{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ __('places') }}</span>
                         @endif
                     </div>
                 </div>
@@ -122,23 +122,23 @@
                         <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">
                             <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;"><i class="bi bi-share-fill"></i></div>
                             <div style="min-width:0;">
-                                <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">Co-parrainage activé</div>
-                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / billet</div>
+                                <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">{{ __("Co-parrainage activé") }}</div>
+                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
                             </div>
                         </div>
                         <a href="{{ auth('affiliate')->check() ? route('affiliate.liens') : route('affiliate.register') }}" style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.38rem 0.6rem;border-radius:8px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;text-decoration:none;font-weight:700;font-size:0.72rem;white-space:nowrap;flex-shrink:0;">
-                            <i class="bi bi-person-plus-fill"></i> Devenir affilié
+                            <i class="bi bi-person-plus-fill"></i> {{ __("Devenir affilié") }}
                         </a>
                     </div>
                 @endif
 
                 <!-- Description -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-info-circle"></i> Description</h5>
+                    <h5 class="show-card-title"><i class="bi bi-info-circle"></i> {{ __("Description") }}</h5>
                     @if($evenement->description)
                         <p class="show-card-text">{{ $evenement->description }}</p>
                     @else
-                        <p class="show-card-text text-muted">Aucune description disponible.</p>
+                        <p class="show-card-text text-muted">{{ __("Aucune description disponible.") }}</p>
                     @endif
                 </div>
 
@@ -150,9 +150,9 @@
                             <h5 style="color:var(--danger); font-weight:700; margin-bottom:0.25rem;">{{ $textes['cloturee'] }}</h5>
                             <p class="show-card-text mb-0">
                                 @if($evenementPasse ?? false)
-                                    Cet événement a déjà eu lieu.
+                                    {{ __("Cet événement a déjà eu lieu.") }}
                                 @else
-                                    {{ $textes['type'] === 'spectacle' ? 'Les ventes sont clôturées pour cet événement.' : 'Les inscriptions sont clôturées pour cet événement.' }}
+                                    {{ $textes['type'] === 'spectacle' ? __('Les ventes sont clôturées pour cet événement.') : __('Les inscriptions sont clôturées pour cet événement.') }}
                                 @endif
                             </p>
                         </div>
@@ -160,25 +160,25 @@
                         <div class="show-card">
                             <div class="text-center py-2">
                                 <div class="show-lock-icon" style="color:#8a8493;"><i class="bi bi-clock"></i></div>
-                                <h5 style="color:#6b6474; font-weight:700; margin-bottom:0.25rem;">Billetterie bientôt ouverte</h5>
+                                <h5 style="color:#6b6474; font-weight:700; margin-bottom:0.25rem;">{{ __("Billetterie bientôt ouverte") }}</h5>
                                 <p class="show-card-text mb-0">
-                                    {{ $textes['type'] === 'spectacle' ? 'Les billets ne sont pas encore en vente.' : 'Les inscriptions ne sont pas encore ouvertes.' }}
+                                    {{ $textes['type'] === 'spectacle' ? __('Les billets ne sont pas encore en vente.') : __('Les inscriptions ne sont pas encore ouvertes.') }}
                                     @if($evenement->billetterie_ouvre_le)
-                                        Revenez le {{ $evenement->billetterie_ouvre_le->format('d/m/Y') }}.
+                                        {{ __('Revenez le :date.', ['date' => $evenement->billetterie_ouvre_le->format('d/m/Y')]) }}
                                     @else
-                                        Revenez bientôt.
+                                        {{ __("Revenez bientôt.") }}
                                     @endif
                                 </p>
                             </div>
                             {{-- Me prévenir : un email suffit, envoi automatique à l'ouverture --}}
                             <div class="alerte-ouverture" id="alerteOuverture">
                                 <button type="button" class="show-btn show-btn-primary" id="btnMePrevenir">
-                                    <i class="bi bi-bell me-2"></i> Me prévenir à l'ouverture
+                                    <i class="bi bi-bell me-2"></i> {{ __("Me prévenir à l'ouverture") }}
                                 </button>
                                 <form class="alerte-form" id="formMePrevenir" action="{{ route('evenements.me-prevenir', $evenement) }}" method="POST" hidden>
                                     @csrf
-                                    <input type="email" name="email" class="show-input" placeholder="votre@email.com" required autocomplete="email" aria-label="Votre email">
-                                    <button type="submit" class="show-btn show-btn-primary">Valider</button>
+                                    <input type="email" name="email" class="show-input" placeholder="{{ __('votre@email.com') }}" required autocomplete="email" aria-label="{{ __('Votre email') }}">
+                                    <button type="submit" class="show-btn show-btn-primary">{{ __("Valider") }}</button>
                                 </form>
                                 <p class="alerte-retour" id="retourMePrevenir" role="status" hidden></p>
                             </div>
@@ -190,7 +190,7 @@
                             <div class="show-ticket-icon"><i class="bi bi-ticket-perforated"></i></div>
                             <div>
                                 <h5 class="fw-bold mb-0">{{ $textes['participer_gratuit'] }}</h5>
-                                <small class="text-muted">{{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ $textes['places'] }}@if($multiJour) · valable tous les jours @endif</small>
+                                <small class="text-muted">{{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ $textes['places'] }}@if($multiJour) · {{ __('valable tous les jours') }} @endif</small>
                             </div>
                         </div>
                         <hr class="my-3">
@@ -199,7 +199,7 @@
                             <input type="hidden" name="gratuit" value="1">
                             <input type="hidden" name="quantite" id="hiddenQuantiteG" value="1">
                             <div class="mb-3">
-                                <label class="show-label">Nombre de places</label>
+                                <label class="show-label">{{ __("Nombre de places") }}</label>
                                 <div class="show-qty">
                                     <button type="button" id="qtyMinusG">-</button>
                                     <input type="number" id="quantiteInputG" value="1" min="1" max="{{ max(1, $placesRestantes) }}" readonly>
@@ -208,25 +208,25 @@
                             </div>
                             <hr>
                             <div class="mb-3">
-                                <label class="show-label">Prénom et Nom <span class="text-danger">*</span></label>
-                                <input type="text" class="show-input" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="Ex: Kofi Mensah" required>
+                                <label class="show-label">{{ __('Prénom et Nom') }} <span class="text-danger">*</span></label>
+                                <input type="text" class="show-input" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
                             </div>
                             <div class="mb-3">
                                 <label class="show-label">Email <span class="text-danger">*</span></label>
-                                <input type="email" class="show-input" name="email_acheteur" value="{{ old('email_acheteur') }}" placeholder="votre@email.com" required>
+                                <input type="email" class="show-input" name="email_acheteur" value="{{ old('email_acheteur') }}" placeholder="{{ __('votre@email.com') }}" required>
                             </div>
                             <div class="mb-3">
-                                <label class="show-label">N° WhatsApp <span class="text-danger">*</span></label>
+                                <label class="show-label">{{ __('N° WhatsApp') }} <span class="text-danger">*</span></label>
                                 <input type="tel" class="show-input" name="whatsapp_acheteur" value="{{ old('whatsapp_acheteur') }}" placeholder="+229 XX XX XX XX" required>
                             </div>
                             <div class="show-total">
                                 <span class="fw-bold">{{ $textes['billet_pluriel'] }}</span>
-                                <span class="show-total-price">Gratuit</span>
+                                <span class="show-total-price">{{ __("Gratuit") }}</span>
                             </div>
                             <button type="submit" class="show-btn show-btn-primary" {{ $estComplet ? 'disabled' : '' }}>
                                 <i class="bi bi-check-circle me-2"></i> {{ $textes['acheter'] }}
                             </button>
-                            <p class="show-secure"><i class="bi bi-check-circle me-1" style="color:var(--violet);"></i> Réservation gratuite — Ticket PDF reçu par email</p>
+                            <p class="show-secure"><i class="bi bi-check-circle me-1" style="color:var(--violet);"></i> {{ __('Réservation gratuite — Ticket PDF reçu par email') }}</p>
                         </form>
                         @else
                         <form action="{{ route('evenements.achat', $evenement) }}" method="POST" id="formAchat" novalidate>
@@ -241,14 +241,14 @@
                             </div>
                             <hr class="my-3">
 
-                            <label class="show-label">Choisissez vos billets</label>
+                            <label class="show-label">{{ __("Choisissez vos billets") }}</label>
                             @if($lignesAchat->isEmpty())
-                                <div class="alert alert-danger py-2" style="font-size:0.85rem;">Aucun tarif disponible</div>
+                                <div class="alert alert-danger py-2" style="font-size:0.85rem;">{{ __("Aucun tarif disponible") }}</div>
                             @endif
 
                             @foreach(['' => $lignesJours, 'Packs' => $lignesPacks, 'Complets' => $lignesComplets] as $titreGroupe => $groupe)
                                 @if($groupe->isNotEmpty() && $titreGroupe !== '')
-                                    <div class="achat-section" @if($lignesJours->isEmpty() && ($titreGroupe === 'Packs' || $lignesPacks->isEmpty())) style="margin-top:0;" @endif>{{ $titreGroupe }}</div>
+                                    <div class="achat-section" @if($lignesJours->isEmpty() && ($titreGroupe === 'Packs' || $lignesPacks->isEmpty())) style="margin-top:0;" @endif>{{ __($titreGroupe) }}</div>
                                 @endif
                                 @foreach($groupe as $ligne)
                                     <div class="achat-ligne {{ $ligne['pack'] ? 'achat-pack' : '' }} {{ $ligne['vip'] ? 'achat-vip' : '' }}"
@@ -259,19 +259,19 @@
                                                 <div class="achat-l2">
                                                     @if($ligne['duree'])<span class="achat-duree">{{ $ligne['duree'] }}</span>@endif
                                                     @if($ligne['duree'] && $ligne['economie'])<span class="achat-sep">·</span>@endif
-                                                    @if($ligne['economie'])<span class="achat-eco" style="margin:0 .2rem 0 0;">Économisez {{ number_format($ligne['economie'], 0, ',', ' ') }} F</span>@endif
-                                                    @if($ligne['restantes'] <= 0)<span class="achat-complet">Épuisé</span>@endif
+                                                    @if($ligne['economie'])<span class="achat-eco" style="margin:0 .2rem 0 0;">{{ __('Économisez :montant F', ['montant' => number_format($ligne['economie'], 0, ',', ' ')]) }}</span>@endif
+                                                    @if($ligne['restantes'] <= 0)<span class="achat-complet">{{ __("Épuisé") }}</span>@endif
                                                 </div>
                                             @endif
                                         </div>
                                         @if($ligne['restantes'] > 0)
                                             <div class="achat-step">
-                                                <button type="button" data-moins aria-label="Retirer un billet {{ $ligne['nom'] }}">−</button>
+                                                <button type="button" data-moins aria-label="{{ __('Retirer un billet :nom', ['nom' => $ligne['nom']]) }}">−</button>
                                                 <span data-qte aria-live="polite">0</span>
-                                                <button type="button" data-plus aria-label="Ajouter un billet {{ $ligne['nom'] }}">+</button>
+                                                <button type="button" data-plus aria-label="{{ __('Ajouter un billet :nom', ['nom' => $ligne['nom']]) }}">+</button>
                                             </div>
                                         @else
-                                            <button type="button" class="achat-attente" data-attente data-bs-toggle="modal" data-bs-target="#modalListeAttente">Liste d'attente</button>
+                                            <button type="button" class="achat-attente" data-attente data-bs-toggle="modal" data-bs-target="#modalListeAttente">{{ __("Liste d'attente") }}</button>
                                         @endif
                                         <input type="hidden" name="lignes[{{ $ligne['id'] }}]" value="0" data-input>
                                     </div>
@@ -280,39 +280,39 @@
 
                             <hr>
                             <div class="mb-3">
-                                <label class="show-label" for="nom_acheteur">Prénom et Nom <span class="text-danger">*</span></label>
-                                <input type="text" class="show-input" id="nom_acheteur" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="Ex: Kofi Mensah" required>
+                                <label class="show-label" for="nom_acheteur">{{ __('Prénom et Nom') }} <span class="text-danger">*</span></label>
+                                <input type="text" class="show-input" id="nom_acheteur" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
                             </div>
                             <div class="mb-3">
                                 <label class="show-label" for="email_acheteur">Email <span class="text-danger">*</span></label>
-                                <input type="email" class="show-input" id="email_acheteur" name="email_acheteur" value="{{ old('email_acheteur') }}" placeholder="votre@email.com" required>
+                                <input type="email" class="show-input" id="email_acheteur" name="email_acheteur" value="{{ old('email_acheteur') }}" placeholder="{{ __('votre@email.com') }}" required>
                             </div>
                             <div class="mb-3">
-                                <label class="show-label" for="whatsapp_acheteur">N° WhatsApp <span class="text-danger">*</span></label>
+                                <label class="show-label" for="whatsapp_acheteur">{{ __('N° WhatsApp') }} <span class="text-danger">*</span></label>
                                 <input type="tel" class="show-input" id="whatsapp_acheteur" name="whatsapp_acheteur" value="{{ old('whatsapp_acheteur') }}" placeholder="+229 XX XX XX XX" required>
                             </div>
                             <div class="mb-3" id="blocPromo">
-                                <label class="show-label" for="code_promo">Code promo <span class="text-muted fw-normal">(optionnel)</span></label>
+                                <label class="show-label" for="code_promo">{{ __('Code promo') }} <span class="text-muted fw-normal">({{ __('optionnel') }})</span></label>
                                 <input type="text" class="show-input" id="code_promo" name="code_promo" value="{{ old('code_promo') }}" placeholder="PROMO-XXXXXX" style="text-transform:uppercase;">
                             </div>
                             <div class="show-total" id="blocTotal">
-                                <span class="fw-bold" data-nombre>Aucun billet choisi</span>
+                                <span class="fw-bold" data-nombre>{{ __("Aucun billet choisi") }}</span>
                                 <span class="show-total-price" data-total>0 FCFA</span>
                             </div>
                             <button type="submit" class="show-btn show-btn-primary" id="btnPayer" {{ $lignesAchat->isEmpty() ? 'disabled' : '' }}>
-                                <i class="bi bi-shield-lock me-2"></i> <span data-libelle>Payer avec Mobile Money</span>
+                                <i class="bi bi-shield-lock me-2"></i> <span data-libelle>{{ __("Payer avec Mobile Money") }}</span>
                             </button>
-                            <p class="show-secure"><i class="bi bi-shield-check me-1" style="color:var(--violet);"></i> Paiement 100% sécurisé — Ticket PDF envoyé par email</p>
+                            <p class="show-secure"><i class="bi bi-shield-check me-1" style="color:var(--violet);"></i> {{ __('Paiement 100% sécurisé — Ticket PDF envoyé par email') }}</p>
                         </form>
 
                         {{-- Barre du panier, fixée en bas de l'écran sur téléphone --}}
                         <div class="achat-barre" id="barrePanier"
                              data-libelle-depart="{{ $evenement->gratuit ? $evenement->getTextes()['participer_gratuit'] : $evenement->getTextes()['acheter'] }}">
                             <div>
-                                <div class="achat-barre-n" data-nombre>Aucun billet choisi</div>
+                                <div class="achat-barre-n" data-nombre>{{ __("Aucun billet choisi") }}</div>
                                 <div class="achat-barre-t" data-total>0 FCFA</div>
                             </div>
-                            <button type="button" class="show-btn show-btn-primary" id="btnContinuerBarre" style="width:auto;"><span data-barre-libelle>Continuer</span> <i class="bi bi-arrow-down ms-1" data-barre-icone></i></button>
+                            <button type="button" class="show-btn show-btn-primary" id="btnContinuerBarre" style="width:auto;"><span data-barre-libelle>{{ __("Continuer") }}</span> <i class="bi bi-arrow-down ms-1" data-barre-icone></i></button>
                         </div>
                         @endif
                     </div>
@@ -329,12 +329,12 @@
                         <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">
                             <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;"><i class="bi bi-share-fill"></i></div>
                             <div style="min-width:0;">
-                                <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">Co-parrainage activé</div>
-                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / billet</div>
+                                <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">{{ __("Co-parrainage activé") }}</div>
+                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
                             </div>
                         </div>
                         <a href="{{ auth('affiliate')->check() ? route('affiliate.liens') : route('affiliate.register') }}" style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.38rem 0.6rem;border-radius:8px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;text-decoration:none;font-weight:700;font-size:0.72rem;white-space:nowrap;flex-shrink:0;">
-                            <i class="bi bi-person-plus-fill"></i> Devenir affilié
+                            <i class="bi bi-person-plus-fill"></i> {{ __("Devenir affilié") }}
                         </a>
                     </div>
                 @endif
@@ -342,14 +342,14 @@
                 @if($evenement->dates->count() > 1 && ! ($billetteriePasOuverte ?? false))
                     <!-- Programme -->
                     <div class="show-card show-card-left">
-                        <h5 class="show-card-title"><i class="bi bi-calendar3"></i> Programme</h5>
+                        <h5 class="show-card-title"><i class="bi bi-calendar3"></i> {{ __("Programme") }}</h5>
                         <ul class="list-unstyled mb-0">
                             @foreach($evenement->dates as $jour)
                                 @php $tarifDuJour = $tarifs->firstWhere('evenement_date_id', $jour->id); @endphp
                                 <li class="d-flex justify-content-between align-items-center gap-2 py-2 {{ $loop->last ? '' : 'border-bottom' }}" style="font-size:0.9rem;">
                                     <span><strong style="color:var(--violet);">{{ $jour->libelle() }}</strong> {{ $jour->date_debut->isoFormat('ddd D MMM · HH:mm') }}</span>
                                     @if($tarifDuJour && (float) $tarifDuJour->prix <= 0)
-                                        <span class="badge" style="background:#b2e0d6;color:#1d4a3f;">Gratuit</span>
+                                        <span class="badge" style="background:#b2e0d6;color:#1d4a3f;">{{ __("Gratuit") }}</span>
                                     @endif
                                 </li>
                             @endforeach
@@ -359,20 +359,20 @@
 
                 <!-- Partager -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-share"></i> Partager</h5>
+                    <h5 class="show-card-title"><i class="bi bi-share"></i> {{ __("Partager") }}</h5>
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="show-share-btn" onclick="copyLink()" title="Copier le lien">
+                        <button type="button" class="show-share-btn" onclick="copyLink()" title="{{ __('Copier le lien') }}">
                             <i class="bi bi-link-45deg"></i>
                         </button>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="show-share-btn" title="Partager sur Facebook">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="show-share-btn" title="{{ __('Partager sur :reseau', ['reseau' => 'Facebook']) }}">
                             <i class="bi bi-facebook"></i>
                         </a>
-                        <a href="https://wa.me/?text={{ urlencode($evenement->titre . ' - ' . url()->current()) }}" target="_blank" class="show-share-btn" title="Partager sur WhatsApp">
+                        <a href="https://wa.me/?text={{ urlencode($evenement->titre . ' - ' . url()->current()) }}" target="_blank" class="show-share-btn" title="{{ __('Partager sur :reseau', ['reseau' => 'WhatsApp']) }}">
                             <i class="bi bi-whatsapp"></i>
                         </a>
                         {{-- Instagram n'a pas de lien de partage web :
                              on copie le lien de l'événement puis on ouvre l'application --}}
-                        <button type="button" class="show-share-btn" onclick="partagerVia('https://www.instagram.com/', 'Instagram', 'votre story ou votre bio')" title="Partager sur Instagram">
+                        <button type="button" class="show-share-btn" onclick="partagerVia('https://www.instagram.com/', 'Instagram', @js(__('votre story ou votre bio')))" title="{{ __('Partager sur :reseau', ['reseau' => 'Instagram']) }}">
                             <i class="bi bi-instagram"></i>
                         </button>
                     </div>
@@ -380,13 +380,13 @@
                     <div class="show-qr">
                         {{-- Correction d'erreur « H » : le logo au centre ne gêne pas la lecture, comme sur les billets --}}
                         <div class="show-qr-cadre">
-                            <img id="qrEvenement" src="{{ \App\Services\QrCodeService::generateDataUri($lienEvenement, 300, 'H') }}" alt="QR code vers la page de l'événement {{ $evenement->titre }}" width="96" height="96">
+                            <img id="qrEvenement" src="{{ \App\Services\QrCodeService::generateDataUri($lienEvenement, 300, 'H') }}" alt="{{ __("QR code vers la page de l'événement :titre", ['titre' => $evenement->titre]) }}" width="96" height="96">
                             <img id="qrLogo" class="show-qr-logo" src="{{ asset('images/paxevent_icone1.png') }}" alt="">
                         </div>
                         <div>
-                            <p>Partager votre QR code</p>
+                            <p>{{ __("Partager votre QR code") }}</p>
                             <button type="button" class="show-btn" id="btnTelechargerQr" style="width:auto;padding:.4rem .8rem;font-size:.8rem;" data-nom="qr-{{ $evenement->slug ?? $evenement->id }}.png">
-                                <i class="bi bi-download me-1"></i> Télécharger
+                                <i class="bi bi-download me-1"></i> {{ __("Télécharger") }}
                             </button>
                         </div>
                     </div>
@@ -394,38 +394,38 @@
 
                 <!-- Lieu -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-pin-map"></i> Lieu</h5>
+                    <h5 class="show-card-title"><i class="bi bi-pin-map"></i> {{ __("Lieu") }}</h5>
                     <div class="show-map">
                         <a class="show-map-ouvrir" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($evenement->lieu) }}" target="_blank" rel="noopener" aria-label="Ouvrir l'itinéraire vers {{ $evenement->lieu }} dans Google Maps">
-                            <span><i class="bi bi-cursor-fill me-1"></i> Suivre l'itinéraire</span>
+                            <span><i class="bi bi-cursor-fill me-1"></i> {{ __("Suivre l'itinéraire") }}</span>
                         </a>
                         <iframe id="carteLieu" src="https://www.google.com/maps?q={{ urlencode($evenement->lieu) }}&output=embed" width="100%" height="220" style="border:0;" allowfullscreen="" loading="lazy" title="Carte : {{ $evenement->lieu }}"></iframe>
                     </div>
                     <p class="show-card-text mt-2 mb-2" style="font-size:0.85rem;" id="lieuTexte">{{ $evenement->lieu }}</p>
                     <button type="button" class="show-btn show-btn-primary" id="btnItineraire" data-lieu="{{ $evenement->lieu }}">
-                        <i class="bi bi-sign-turn-right me-2"></i> Itinéraire
+                        <i class="bi bi-sign-turn-right me-2"></i> {{ __("Itinéraire") }}
                     </button>
                     <div id="itineraireActions" class="gap-2" style="display:none;">
                         <a id="lienNavigation" class="show-btn show-btn-primary" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($evenement->lieu) }}" target="_blank" rel="noopener">
-                            <i class="bi bi-cursor me-2"></i> Lancer la navigation
+                            <i class="bi bi-cursor me-2"></i> {{ __("Lancer la navigation") }}
                         </a>
-                        <button type="button" class="show-btn" id="btnMasquerItineraire" style="width:auto;">Masquer</button>
+                        <button type="button" class="show-btn" id="btnMasquerItineraire" style="width:auto;">{{ __("Masquer") }}</button>
                     </div>
                 </div>
 
                 <!-- Contacter -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-envelope"></i> Une question ?</h5>
-                    <p class="show-card-text" style="margin-bottom:1rem;">Vous avez une question spécifique sur cet événement ? Contactez directement l'organisateur.</p>
+                    <h5 class="show-card-title"><i class="bi bi-envelope"></i> {{ __("Une question ?") }}</h5>
+                    <p class="show-card-text" style="margin-bottom:1rem;">{{ __("Vous avez une question spécifique sur cet événement ? Contactez directement l'organisateur.") }}</p>
                     <button type="button" class="show-btn show-btn-primary" data-bs-toggle="modal" data-bs-target="#contactOrganisateurModal">
-                        <i class="bi bi-envelope me-2"></i> Contacter l'organisateur
+                        <i class="bi bi-envelope me-2"></i> {{ __("Contacter l'organisateur") }}
                     </button>
                 </div>
 
                 <!-- Autres événements -->
                 @if($autresEvenements->isNotEmpty())
                     <div class="show-card show-card-left">
-                        <h6 class="fw-bold mb-3" style="color:#211C31;"><i class="bi bi-calendar-event me-2" style="color:var(--violet);"></i>Autres événements</h6>
+                        <h6 class="fw-bold mb-3" style="color:#211C31;"><i class="bi bi-calendar-event me-2" style="color:var(--violet);"></i>{{ __("Autres événements") }}</h6>
                         <div class="d-flex flex-column gap-3">
                             @foreach($autresEvenements as $autre)
                                 <a href="{{ route('evenements.public.show', $autre) }}" class="show-other-card">
@@ -455,34 +455,34 @@
             <form class="modal-content" id="formListeAttente" style="border-radius:16px;" novalidate>
                 <div class="modal-header border-0 pb-0">
                     <div>
-                        <h5 class="modal-title fw-bold" id="titreListeAttente">Liste d'attente</h5>
+                        <h5 class="modal-title fw-bold" id="titreListeAttente">{{ __("Liste d'attente") }}</h5>
                         <small class="text-muted" data-attente-tarif></small>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Fermer') }}"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="small text-muted mb-3">Ce billet est complet. Laissez votre email : vous serez prévenu(e) dès que des places seront ajoutées.</p>
+                    <p class="small text-muted mb-3">{{ __("Ce billet est complet. Laissez votre email : vous serez prévenu(e) dès que des places seront ajoutées.") }}</p>
                     <input type="hidden" name="tarif_id">
                     <div class="mb-3">
                         <label class="show-label" for="attente_email">Email <span class="text-danger">*</span></label>
-                        <input type="email" class="show-input" id="attente_email" name="email" placeholder="votre@email.com" required>
+                        <input type="email" class="show-input" id="attente_email" name="email" placeholder="{{ __('votre@email.com') }}" required>
                     </div>
                     <div class="mb-3">
-                        <label class="show-label" for="attente_quantite">Nombre de places souhaitées <span class="text-danger">*</span></label>
+                        <label class="show-label" for="attente_quantite">{{ __('Nombre de places souhaitées') }} <span class="text-danger">*</span></label>
                         <input type="number" class="show-input" id="attente_quantite" name="quantite" value="1" min="1" required>
                     </div>
                     <div class="mb-3">
-                        <label class="show-label" for="attente_nom">Prénom et Nom <span class="text-muted fw-normal">(facultatif)</span></label>
-                        <input type="text" class="show-input" id="attente_nom" name="nom" placeholder="Ex: Kofi Mensah">
+                        <label class="show-label" for="attente_nom">{{ __('Prénom et Nom') }} <span class="text-muted fw-normal">({{ __('facultatif') }})</span></label>
+                        <input type="text" class="show-input" id="attente_nom" name="nom" placeholder="{{ __('Ex : Kofi Mensah') }}">
                     </div>
                     <div class="mb-1">
-                        <label class="show-label" for="attente_whatsapp">N° WhatsApp <span class="text-muted fw-normal">(facultatif)</span></label>
+                        <label class="show-label" for="attente_whatsapp">{{ __('N° WhatsApp') }} <span class="text-muted fw-normal">({{ __('facultatif') }})</span></label>
                         <input type="tel" class="show-input" id="attente_whatsapp" name="whatsapp" placeholder="+229 XX XX XX XX">
                     </div>
                     <div class="text-danger small mt-2 d-none" data-attente-erreur role="alert"></div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="submit" class="show-btn show-btn-primary" data-attente-envoyer>Envoyer</button>
+                    <button type="submit" class="show-btn show-btn-primary" data-attente-envoyer>{{ __("Envoyer") }}</button>
                 </div>
             </form>
         </div>
@@ -543,29 +543,29 @@
     <div class="modal-dialog">
         <div class="modal-content" style="border-radius:14px; border:none;">
             <div class="modal-header border-0 pb-0">
-                <h5 class="fw-bold" style="color:#211C31;"><i class="bi bi-envelope me-2" style="color:var(--violet);"></i> Contacter l'organisateur</h5>
+                <h5 class="fw-bold" style="color:#211C31;"><i class="bi bi-envelope me-2" style="color:var(--violet);"></i> {{ __("Contacter l'organisateur") }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p style="color:#6c757d; font-size:0.85rem; margin-bottom:1rem;">
-                    Votre message sera envoyé à <strong>{{ $evenement->user->nom }}</strong> (organisateur de <strong>{{ $evenement->titre }}</strong>).
+                    {{ __('Votre message sera envoyé à') }} <strong>{{ $evenement->user->nom }}</strong> ({{ __('organisateur de') }} <strong>{{ $evenement->titre }}</strong>).
                 </p>
                 <form action="{{ route('evenements.contacter-organisateur', $evenement) }}" method="POST">
                     @csrf
                     <div class="mb-3">
-                        <label class="show-label">Votre nom <span class="text-danger">*</span></label>
-                        <input type="text" name="nom" class="show-input" placeholder="Ex: Kofi Mensah" required>
+                        <label class="show-label">{{ __('Votre nom') }} <span class="text-danger">*</span></label>
+                        <input type="text" name="nom" class="show-input" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
                     </div>
                     <div class="mb-3">
-                        <label class="show-label">Votre email <span class="text-danger">*</span></label>
-                        <input type="email" name="email" class="show-input" placeholder="votre@email.com" required>
+                        <label class="show-label">{{ __('Votre email') }} <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="show-input" placeholder="{{ __('votre@email.com') }}" required>
                     </div>
                     <div class="mb-3">
-                        <label class="show-label">Message <span class="text-danger">*</span></label>
-                        <textarea name="message" class="show-input" rows="4" placeholder="Écrivez votre message ici..." required minlength="10"></textarea>
+                        <label class="show-label">{{ __('Message') }} <span class="text-danger">*</span></label>
+                        <textarea name="message" class="show-input" rows="4" placeholder="{{ __('Écrivez votre message ici...') }}" required minlength="10"></textarea>
                     </div>
                     <button type="submit" class="show-btn show-btn-primary" style="background:var(--violet);">
-                        <i class="bi bi-send me-2"></i> Envoyer le message
+                        <i class="bi bi-send me-2"></i> {{ __("Envoyer le message") }}
                     </button>
                 </form>
             </div>
@@ -1074,9 +1074,9 @@
 <script>
 function copyLink() {
     navigator.clipboard.writeText(window.location.href).then(() => {
-        showToast('Lien copié dans le presse-papier !', 'success');
+        showToast(@json(__('Lien copié dans le presse-papier !')), 'success');
     }).catch(() => {
-        showToast('Impossible de copier le lien', 'danger');
+        showToast(@json(__('Impossible de copier le lien')), 'danger');
     });
 }
 
@@ -1084,10 +1084,10 @@ function copyLink() {
 function partagerVia(url, reseau, ou) {
     const ouvrir = () => window.open(url, '_blank', 'noopener');
     navigator.clipboard.writeText(window.location.href).then(() => {
-        showToast('Lien copié ! Collez-le dans ' + ou + ' sur ' + reseau + '.', 'success');
+        showToast(@json(__('Lien copié ! Collez-le dans :ou sur :reseau.')).replace(':ou', ou).replace(':reseau', reseau), 'success');
         setTimeout(ouvrir, 900);
     }).catch(() => {
-        showToast('Copiez le lien de la page, puis collez-le sur ' + reseau + '.', 'danger');
+        showToast(@json(__('Copiez le lien de la page, puis collez-le sur :reseau.')).replace(':reseau', reseau), 'danger');
         ouvrir();
     });
 }
@@ -1143,14 +1143,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (r.ok) {
                 form.hidden = true;
                 retour.classList.remove('erreur');
-                retour.textContent = d.message || 'C\'est noté !';
+                retour.textContent = d.message || @json(__("C'est noté !"));
             } else {
                 retour.classList.add('erreur');
-                retour.textContent = (d.errors && d.errors.email && d.errors.email[0]) || d.message || 'Une erreur est survenue. Réessayez.';
+                retour.textContent = (d.errors && d.errors.email && d.errors.email[0]) || d.message || @json(__('Une erreur est survenue. Réessayez.'));
             }
         } catch (err) {
             retour.classList.add('erreur');
-            retour.textContent = 'Connexion impossible. Réessayez.';
+            retour.textContent = @json(__('Connexion impossible. Réessayez.'));
         }
         retour.hidden = false;
         valider.disabled = false;
@@ -1280,17 +1280,17 @@ document.addEventListener('DOMContentLoaded', function () {
     function rendre() {
         const nombre = lignes.reduce((s, l) => s + quantite(l), 0);
         const total = lignes.reduce((s, l) => s + quantite(l) * parseFloat(l.dataset.prix), 0);
-        const texteNombre = nombre === 0 ? 'Aucun billet choisi' : nombre + (nombre > 1 ? ' billets' : ' billet');
+        const texteNombre = nombre === 0 ? @json(__('Aucun billet choisi')) : nombre + ' ' + (nombre > 1 ? @json(__('billets')) : @json(__('billet')));
         document.querySelectorAll('[data-nombre]').forEach((el) => { el.textContent = texteNombre; });
         document.querySelectorAll('[data-total]').forEach((el) => { el.textContent = nombre === 0 ? '0 FCFA' : fmt(total); });
 
         // Barre mobile : avant tout choix, elle affiche le prix de départ et invite à prendre un billet
         if (nombre === 0) {
-            barre.querySelector('[data-nombre]').textContent = 'À partir de';
-            barre.querySelector('[data-total]').textContent = prixDepart > 0 ? fmt(prixDepart) : 'Gratuit';
+            barre.querySelector('[data-nombre]').textContent = @json(__('À partir de'));
+            barre.querySelector('[data-total]').textContent = prixDepart > 0 ? fmt(prixDepart) : @json(__('Gratuit'));
         }
 
-        libelle.textContent = nombre > 0 && total <= 0 ? 'Réserver gratuitement' : 'Payer avec Mobile Money';
+        libelle.textContent = nombre > 0 && total <= 0 ? @json(__('Réserver gratuitement')) : @json(__('Payer avec Mobile Money'));
 
         barre.classList.add('is-visible');
         document.body.classList.add('achat-barre-ouverte');
@@ -1331,12 +1331,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function majBoutonBarre() {
         if (barre.classList.contains('est-vide')) {
-            libelleBarre.textContent = barre.dataset.libelleDepart || 'Acheter';
+            libelleBarre.textContent = barre.dataset.libelleDepart || @json(__('Acheter'));
             iconeBarre.className = 'bi bi-ticket-perforated ms-1';
             return;
         }
         const pret = !premierChampManquant();
-        libelleBarre.textContent = pret ? libelle.textContent : 'Continuer';
+        libelleBarre.textContent = pret ? libelle.textContent : @json(__('Continuer'));
         iconeBarre.className = pret ? 'bi bi-arrow-right ms-1' : 'bi bi-arrow-down ms-1';
     }
     form.addEventListener('input', majBoutonBarre);
@@ -1371,12 +1371,12 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (e) {
         if (lignes.every((l) => quantite(l) === 0)) {
             e.preventDefault();
-            alert('Choisissez au moins un billet.');
+            alert(@json(__('Choisissez au moins un billet.')));
             return;
         }
         if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
         btnPayer.disabled = true;
-        libelle.textContent = 'Traitement…';
+        libelle.textContent = @json(__('Traitement…'));
     });
 
     // État initial : quantités restaurées après une erreur serveur.
@@ -1429,8 +1429,8 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             const donnees = await reponse.json().catch(() => ({}));
             if (!reponse.ok) {
-                const premiere = donnees.errors ? Object.values(donnees.errors)[0][0] : (donnees.message || 'Envoi impossible, réessayez.');
-                throw new Error(reponse.status === 429 ? 'Trop de demandes, réessayez dans une minute.' : premiere);
+                const premiere = donnees.errors ? Object.values(donnees.errors)[0][0] : (donnees.message || @json(__('Envoi impossible, réessayez.')));
+                throw new Error(reponse.status === 429 ? @json(__('Trop de demandes, réessayez dans une minute.')) : premiere);
             }
             const tarifId = formAttente.querySelector('[name="tarif_id"]').value;
             try { localStorage.setItem(CLE(tarifId), '1'); } catch (err) { /* rien */ }

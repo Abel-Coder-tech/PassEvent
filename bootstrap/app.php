@@ -51,12 +51,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\CheckInactivite::class, // Deconnexion aphe 30 min d'inactivite
+            \App\Http\Middleware\DefinirLangue::class, // Français / anglais sur les pages publiques
         ]);
 
         $middleware->validateCsrfTokens(except: [
             'paiement/webhook',
             'consentement',
         ]);
+
+        // Le cookie de langue n'a rien de secret : lisible sans chiffrement
+        $middleware->encryptCookies(except: ['pax_langue']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Session expirée / token CSRF invalide (419) : on redirige au lieu de

@@ -186,12 +186,12 @@ class EvenementPublicController extends Controller
         }
 
         if ($evenement->billetteriePasOuverte()) {
-            return back()->with('error', 'La billetterie de cet événement n\'est pas encore ouverte.');
+            return back()->with('error', __('La billetterie de cet événement n\'est pas encore ouverte.'));
         }
 
         // Vente ouverte jusqu'à 12 h après le début de la dernière session
         if ($evenement->evenementPasse()) {
-            return back()->with('error', 'La vente est clôturée pour cet événement.'); // Vente expirée
+            return back()->with('error', __('La vente est clôturée pour cet événement.')); // Vente expirée
         }
 
         $validated = $request->validate([
@@ -204,12 +204,12 @@ class EvenementPublicController extends Controller
             'lignes' => 'nullable|array',
             'lignes.*' => 'nullable|integer|min:0|max:50',
         ], [
-            'nom_acheteur.required' => 'Le nom est obligatoire.',
+            'nom_acheteur.required' => __('Le nom est obligatoire.'),
             'email_acheteur.required' => 'L\'email est obligatoire.',
-            'email_acheteur.email' => 'Le format de l\'email est invalide.',
-            'whatsapp_acheteur.required' => 'Le numéro WhatsApp est obligatoire.',
-            'whatsapp_acheteur.min' => 'Le numéro WhatsApp doit contenir au moins 10 caractères.',
-            'lignes.*.max' => 'Pas plus de 50 billets par tarif et par commande.',
+            'email_acheteur.email' => __('Le format de l\'email est invalide.'),
+            'whatsapp_acheteur.required' => __('Le numéro WhatsApp est obligatoire.'),
+            'whatsapp_acheteur.min' => __('Le numéro WhatsApp doit contenir au moins 10 caractères.'),
+            'lignes.*.max' => __('Pas plus de 50 billets par tarif et par commande.'),
         ]);
 
         // Panier demandé : tarif_id => quantité
@@ -235,7 +235,7 @@ class EvenementPublicController extends Controller
         }
 
         if ($demandes === []) {
-            return back()->with('error', 'Choisissez au moins un billet.')->withInput();
+            return back()->with('error', __('Choisissez au moins un billet.'))->withInput();
         }
 
         $tarifs = Tarif::query()
@@ -247,12 +247,12 @@ class EvenementPublicController extends Controller
             ->keyBy('id');
 
         if ($tarifs->count() !== count($demandes)) {
-            return back()->with('error', 'Un des billets choisis n\'est plus disponible.')->withInput();
+            return back()->with('error', __('Un des billets choisis n\'est plus disponible.'))->withInput();
         }
 
         foreach ($tarifs as $tarif) {
             if (! $tarif->estEncoreVendable()) {
-                return back()->with('error', "« {$tarif->nom} » n'est plus en vente : la date associée est passée.")->withInput();
+                return back()->with('error', __("« :nom » n'est plus en vente : la date associée est passée.", ['nom' => $tarif->nom]))->withInput();
             }
         }
 
@@ -264,11 +264,11 @@ class EvenementPublicController extends Controller
                 ->first();
 
             $erreurPromo = match (true) {
-                ! $codePromo => 'Ce code promo n\'est pas valide pour cet événement.',
-                ! $codePromo->actif => 'Ce code promo a été désactivé.',
-                $codePromo->date_expiration && $codePromo->date_expiration < now() => 'Ce code promo a expiré.',
-                $codePromo->max_utilisations && $codePromo->nb_utilisations >= $codePromo->max_utilisations => 'Ce code promo a atteint son nombre maximum d\'utilisations.',
-                ! $tarifs->has($codePromo->tarif_id) => 'Ce code promo ne s\'applique à aucun des billets choisis.',
+                ! $codePromo => __('Ce code promo n\'est pas valide pour cet événement.'),
+                ! $codePromo->actif => __('Ce code promo a été désactivé.'),
+                $codePromo->date_expiration && $codePromo->date_expiration < now() => __('Ce code promo a expiré.'),
+                $codePromo->max_utilisations && $codePromo->nb_utilisations >= $codePromo->max_utilisations => __('Ce code promo a atteint son nombre maximum d\'utilisations.'),
+                ! $tarifs->has($codePromo->tarif_id) => __('Ce code promo ne s\'applique à aucun des billets choisis.'),
                 default => null,
             };
 
@@ -359,8 +359,8 @@ class EvenementPublicController extends Controller
         } catch (PlacesInsuffisantesException $e) {
             $reste = $e->placesRestantes;
             $message = $reste > 0
-                ? "Il ne reste que {$reste} place(s) pour « {$e->tarif->nom} ». Ajustez votre panier."
-                : "« {$e->tarif->nom} » est complet. Retirez-le de votre panier ou inscrivez-vous sur sa liste d'attente.";
+                ? __("Il ne reste que :n place(s) pour « :nom ». Ajustez votre panier.", ['n' => $reste, 'nom' => $e->tarif->nom])
+                : __("« :nom » est complet. Retirez-le de votre panier ou inscrivez-vous sur sa liste d'attente.", ['nom' => $e->tarif->nom]);
 
             return back()->with('error', $message)->withInput();
         }
@@ -392,7 +392,7 @@ class EvenementPublicController extends Controller
             SendTicketEmailJob::dispatchAfterResponse(collect($tickets)->pluck('id')->all(), $tickets[0]->email_acheteur);
 
             return redirect()->route('confirmation.show', $tickets[0]->id)
-                ->with('success', $nombreBillets > 1 ? "{$nombreBillets} places réservées." : 'Votre place est réservée.');
+                ->with('success', $nombreBillets > 1 ? __(':n places réservées.', ['n' => $nombreBillets]) : __('Votre place est réservée.'));
         }
 
         $paymentMonitoring->record(
@@ -411,7 +411,7 @@ class EvenementPublicController extends Controller
         );
 
         return redirect()->route('paiement.show', $tickets[0]->id)
-            ->with('success', $nombreBillets > 1 ? "{$nombreBillets} places réservées. Finalisez le paiement." : 'Votre place est réservée. Finalisez le paiement.');
+            ->with('success', $nombreBillets > 1 ? __(':n places réservées. Finalisez le paiement.', ['n' => $nombreBillets]) : __('Votre place est réservée. Finalisez le paiement.'));
     }
 
     // Places encore vendables sur le stock propre d'un tarif : billets actifs
@@ -434,8 +434,8 @@ class EvenementPublicController extends Controller
         $validated = $request->validate([
             'email' => 'required|email|max:255',
         ], [
-            'email.required' => 'Indiquez votre email.',
-            'email.email' => 'Le format de l\'email est invalide.',
+            'email.required' => __('Indiquez votre email.'),
+            'email.email' => __('Le format de l\'email est invalide.'),
         ]);
 
         if ($evenement->billetteriePasOuverte()) {
@@ -443,9 +443,9 @@ class EvenementPublicController extends Controller
                 'evenement_id' => $evenement->id,
                 'email' => strtolower(trim($validated['email'])),
             ]);
-            $message = 'C\'est noté ! Vous recevrez un email dès l\'ouverture de la billetterie.';
+            $message = __('C\'est noté ! Vous recevrez un email dès l\'ouverture de la billetterie.');
         } else {
-            $message = 'La billetterie est déjà ouverte : vous pouvez réserver dès maintenant.';
+            $message = __('La billetterie est déjà ouverte : vous pouvez réserver dès maintenant.');
         }
 
         if ($request->expectsJson()) {
@@ -462,7 +462,7 @@ class EvenementPublicController extends Controller
         abort_if($evenement->statut !== 'publié', 404);
 
         if ($evenement->billetteriePasOuverte()) {
-            return back()->with('error', 'La billetterie de cet événement n\'est pas encore ouverte.');
+            return back()->with('error', __('La billetterie de cet événement n\'est pas encore ouverte.'));
         }
 
         $validated = $request->validate([
@@ -472,17 +472,17 @@ class EvenementPublicController extends Controller
             'whatsapp' => 'nullable|string|max:30',
             'quantite' => 'required|integer|min:1|max:100000',
         ], [
-            'email.required' => 'Indiquez votre email.',
-            'email.email' => 'Le format de l\'email est invalide.',
-            'quantite.required' => 'Indiquez le nombre de places souhaitées.',
-            'quantite.min' => 'Demandez au moins une place.',
+            'email.required' => __('Indiquez votre email.'),
+            'email.email' => __('Le format de l\'email est invalide.'),
+            'quantite.required' => __('Indiquez le nombre de places souhaitées.'),
+            'quantite.min' => __('Demandez au moins une place.'),
         ]);
 
         $tarif = Tarif::where('evenement_id', $evenement->id)
             ->where('statut', 'actif')
             ->find($validated['tarif_id']);
         if (! $tarif) {
-            throw ValidationException::withMessages(['tarif_id' => 'Ce billet n\'est pas disponible.']);
+            throw ValidationException::withMessages(['tarif_id' => __('Ce billet n\'est pas disponible.')]);
         }
 
         $email = strtolower(trim($validated['email']));
@@ -515,7 +515,7 @@ class EvenementPublicController extends Controller
 
         return response()->json([
             'ok' => true,
-            'message' => 'Vous êtes inscrit(e). Nous vous préviendrons par email dès que des places seront disponibles.',
+            'message' => __('Vous êtes inscrit(e). Nous vous préviendrons par email dès que des places seront disponibles.'),
         ]);
     }
 
@@ -596,7 +596,7 @@ class EvenementPublicController extends Controller
             }
         );
 
-        return back()->with('success', 'Votre message a été envoyé à l\'organisateur. Vous recevrez une réponse sous peu.');
+        return back()->with('success', __('Votre message a été envoyé à l\'organisateur. Vous recevrez une réponse sous peu.'));
     }
 
     // Capture un éventuel lien de co-parrainage (?ref=CODE) sur la page de l'événement.

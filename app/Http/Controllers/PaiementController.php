@@ -178,7 +178,7 @@ class PaiementController extends Controller
             SendTicketEmailJob::dispatchAfterResponse($freeTickets->pluck('id')->all(), $ticket->email_acheteur);
 
             return redirect()->route('confirmation.show', $ticket->id)
-                ->with('success', 'Participation confirmée ! Votre billet a été envoyé par email.');
+                ->with('success', __('Participation confirmée ! Votre billet a été envoyé par email.'));
         }
 
         // Calcule le montant total pour les transactions groupées
@@ -266,7 +266,7 @@ class PaiementController extends Controller
             };
 
             return redirect()->to($fallback)
-                ->with('error', 'Aucune transaction retournee par FedaPay.'); // Pas de transaction
+                ->with('error', __('Aucune transaction retournee par FedaPay.')); // Pas de transaction
         }
 
         // Commande de QR codes auto-générés : flux dédié (pas de ticket existant avant paiement)
@@ -336,7 +336,7 @@ class PaiementController extends Controller
             };
 
             return redirect()->to($fallback)
-                ->with('error', 'Cette commande ne peut plus être confirmée.');
+                ->with('error', __('Cette commande ne peut plus être confirmée.'));
         }
 
         // Sécurité : vérifier le statut réel via l'API FedaPay (ne JAMAIS faire confiance aux query params)
@@ -435,7 +435,7 @@ class PaiementController extends Controller
             };
 
             return redirect()->to($fallback)
-                ->with('error', 'Le paiement n\'a pas pu etre verifie. Veuillez reessayer.');
+                ->with('error', __('Le paiement n\'a pas pu etre verifie. Veuillez reessayer.'));
         }
 
         // Paiement vérifié via API — traitement
@@ -468,7 +468,7 @@ class PaiementController extends Controller
             };
 
             return redirect()->to($fallback)
-                ->with('error', 'Impossible de rattacher cette transaction à votre commande. Contactez le support.');
+                ->with('error', __('Impossible de rattacher cette transaction à votre commande. Contactez le support.'));
         }
 
         $paymentMethod = $request->query('payment_method', 'mobile_money');
@@ -509,7 +509,7 @@ class PaiementController extends Controller
             };
 
             return redirect()->to($fallback)
-                ->with('error', 'Le montant de la transaction ne correspond pas à votre commande.');
+                ->with('error', __('Le montant de la transaction ne correspond pas à votre commande.'));
         }
 
         // Normalise l'opérateur depuis les données API (mode FedaPay en priorité, puis payment_method)
@@ -545,16 +545,16 @@ class PaiementController extends Controller
             session()->flash('ticket_created', $ticket->id);
 
             return redirect()->route('agent-vente.dashboard')
-                ->with('success', 'Paiement confirmé ! Ticket vendu avec succès.');
+                ->with('success', __('Paiement confirmé ! Ticket vendu avec succès.'));
         }
 
         if ($source === 'vente_manuelle') {
             return redirect()->route('ventes-manuelles.create')
-                ->with('success', 'Paiement confirmé ! Ticket vendu avec succès.');
+                ->with('success', __('Paiement confirmé ! Ticket vendu avec succès.'));
         }
 
         return redirect()->route('confirmation.show', $ticket->id)
-            ->with('success', 'Paiement confirme avec succes!');
+            ->with('success', __('Paiement confirme avec succes!'));
     }
 
     // Callback FedaPay d'une commande de QR codes auto-générés.
@@ -582,7 +582,7 @@ class PaiementController extends Controller
             );
 
             return redirect()->route('admin.lots-physiques.index')
-                ->with('error', 'Commande introuvable.');
+                ->with('error', __('Commande introuvable.'));
         }
 
         $estDemande = $lots->first()->estUneDemande();
@@ -723,7 +723,7 @@ class PaiementController extends Controller
             ]);
 
             return redirect()->route('admin.lots-physiques.checkout', $reference)
-                ->with('error', 'Le montant de la transaction ne correspond pas à votre commande.');
+                ->with('error', __('Le montant de la transaction ne correspond pas à votre commande.'));
         }
 
         // Paiement vérifié : génération des tickets (idempotent)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -981,6 +981,8 @@
             left: 11px;
             color: #ffffff;
         }
+        :lang(en) .pax-toggle-track::before { content: "No"; }
+        :lang(en) .pax-toggle input:checked + .pax-toggle-track::before { content: "Yes"; }
         .pax-toggle input:checked + .pax-toggle-track::after {
             transform: translateX(44px);
         }
@@ -993,6 +995,13 @@
                 padding: 20px 18px 18px;
             }
         }
+    </style>
+    <style>
+        .footer-langues { display: inline-flex; gap: .5rem; }
+        .footer-langues a { display: inline-flex; padding: 3px; border: 2px solid transparent; border-radius: 6px; opacity: .6; transition: opacity .15s, border-color .15s; }
+        .footer-langues a:hover { opacity: 1; }
+        .footer-langues a.active { opacity: 1; border-color: #e74c3c; }
+        .footer-langues svg { width: 28px; height: 19px; display: block; border-radius: 2px; }
     </style>
     @yield('styles')
 </head>
@@ -1011,19 +1020,19 @@
 
             {{-- Sur mobile : « Se connecter » reste visible à côté du menu --}}
             <div class="mobile-actions">
-                <a href="{{ route('login') }}" class="mobile-login">Se connecter</a>
-                <button class="mobile-toggle" id="navToggle" aria-label="Menu">
+                <a href="{{ route('login') }}" class="mobile-login">{{ __("Se connecter") }}</a>
+                <button class="mobile-toggle" id="navToggle" aria-label="{{ __('Menu') }}">
                     <i class="bi bi-list"></i>
                 </button>
             </div>
 
             <ul class="public-nav" id="publicNav">
-                <li><a href="{{ route('accueil') }}" class="{{ request()->routeIs('accueil') ? 'active' : '' }}">Accueil</a></li>
-                <li><a href="{{ route('evenements.public') }}" class="{{ request()->routeIs('evenements.public*') ? 'active' : '' }}">Evenements</a></li>
-                <li><a href="{{ route('aide') }}" class="{{ request()->routeIs('aide') ? 'active' : '' }}">Comment ça marche</a></li>
-                <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">Contact</a></li>
-                <li><a href="{{ route('tickets.recuperer') }}" class="nav-recuperer {{ request()->routeIs('tickets.recuperer', 'tickets.rechercher') ? 'active' : '' }}">Récupérer un ticket</a></li>
-                <li class="nav-login"><a href="{{ route('login') }}" style="display:inline-block;font-size:0.85rem;font-weight:600;margin-left:0.25rem;border:2px solid var(--violet);color:var(--violet);background-color:white;border-radius:6px;padding:6px 16px;text-decoration:none;">Se connecter</a></li>
+                <li><a href="{{ route('accueil') }}" class="{{ request()->routeIs('accueil') ? 'active' : '' }}">{{ __("Accueil") }}</a></li>
+                <li><a href="{{ route('evenements.public') }}" class="{{ request()->routeIs('evenements.public*') ? 'active' : '' }}">{{ __("Evenements") }}</a></li>
+                <li><a href="{{ route('aide') }}" class="{{ request()->routeIs('aide') ? 'active' : '' }}">{{ __("Comment ça marche") }}</a></li>
+                <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">{{ __("Contact") }}</a></li>
+                <li><a href="{{ route('tickets.recuperer') }}" class="nav-recuperer {{ request()->routeIs('tickets.recuperer', 'tickets.rechercher') ? 'active' : '' }}">{{ __("Récupérer un ticket") }}</a></li>
+                <li class="nav-login"><a href="{{ route('login') }}" style="display:inline-block;font-size:0.85rem;font-weight:600;margin-left:0.25rem;border:2px solid var(--violet);color:var(--violet);background-color:white;border-radius:6px;padding:6px 16px;text-decoration:none;">{{ __("Se connecter") }}</a></li>
             </ul>
         </div>
     </header>
@@ -1085,17 +1094,17 @@
                 <div class="row align-items-center g-3">
                     <div class="col-lg-4">
                         <h6 class="mb-0" style="text-transform: none; letter-spacing: 0; font-size: 0.95rem;">
-                            <i class="bi bi-envelope-open me-2"></i>Restez informés !
+                            <i class="bi bi-envelope-open me-2"></i>{{ __("Restez informés !") }}
                         </h6>
                         <p class="mb-0" style="color: rgba(255,255,255,0.5); font-size: 0.82rem;">
-                            Recevez les actualités et offres exclusives
+                            {{ __("Recevez les actualités et offres exclusives") }}
                         </p>
                     </div>
                     <div class="col-lg-5">
                         <form id="newsletter-form" class="d-flex gap-2">
                             @csrf
-                            <input type="email" name="email" class="form-control" placeholder="Votre adresse email" required>
-                            <button type="submit" class="btn-subscribe">S'abonner</button>
+                            <input type="email" name="email" class="form-control" placeholder="{{ __('Votre adresse email') }}" required>
+                            <button type="submit" class="btn-subscribe">{{ __("S'abonner") }}</button>
                         </form>
                         <div id="newsletter-msg" style="font-size:0.78rem; margin-top:4px;"></div>
                     </div>
@@ -1112,7 +1121,7 @@
                         <img src="{{ asset_v('images/logo_paxevent.png') }}" alt="PaxEvent" height="64" style="filter:brightness(0) invert(1);">
                     </a>
                     <p style="color: rgba(255,255,255,0.5); font-size: 0.85rem; margin: 0.25rem 0 0;">
-                        Billetterie simple et rapide pour vos événements
+                        {{ __("Billetterie simple et rapide pour vos événements") }}
                     </p>
                     <div class="footer-social d-flex gap-2 mt-3">
                         <a href="https://facebook.com/paxevent" target="_blank" title="Facebook"><i class="bi bi-facebook"></i></a>
@@ -1126,28 +1135,28 @@
 
                 {{-- Colonne 2 : Liens utiles --}}
                 <div class="col-6 col-md-3">
-                    <h6>Liens utiles</h6>
+                    <h6>{{ __("Liens utiles") }}</h6>
                     <ul class="footer-links">
-                        <li><a href="{{ route('evenements.public') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Événements</a></li>
-                        <li><a href="{{ route('aide') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Comment ça marche</a></li>
-                        <li><a href="{{ route('contact') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Contact</a></li>
-                        <li><a href="{{ route('tickets.recuperer') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Mon ticket</a></li>
-                        <li><a href="{{ route('inscriptions.organisateur') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Devenir organisateur</a></li>
+                        <li><a href="{{ route('evenements.public') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Événements") }}</a></li>
+                        <li><a href="{{ route('aide') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Comment ça marche") }}</a></li>
+                        <li><a href="{{ route('contact') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Contact") }}</a></li>
+                        <li><a href="{{ route('tickets.recuperer') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Mon ticket") }}</a></li>
+                        <li><a href="{{ route('inscriptions.organisateur') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Devenir organisateur") }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Colonne 3 : Support --}}
                 <div class="col-6 col-md-3">
-                    <h6>Support</h6>
+                    <h6>{{ __("Support") }}</h6>
                     <ul class="footer-links">
-                        <li><a href="{{ route('cgv') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Conditions générales de vente</a></li>
-                        <li><a href="{{ route('aide') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Aide / Comment ça marche</a></li>
-                        <li><a href="{{ route('politique-remboursement') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Politique de remboursement</a></li>
-                        <li><a href="{{ route('affiliation') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Affiliation</a></li>
+                        <li><a href="{{ route('cgv') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Conditions générales de vente") }}</a></li>
+                        <li><a href="{{ route('aide') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Aide / Comment ça marche") }}</a></li>
+                        <li><a href="{{ route('politique-remboursement') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Politique de remboursement") }}</a></li>
+                        <li><a href="{{ route('affiliation') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Affiliation") }}</a></li>
                         <li>
                             <span class="footer-api-label">
                                 <i class="bi bi-chevron-right" style="font-size:0.65rem;" aria-hidden="true"></i>
-                                <span>API<sup class="footer-api-soon">Bientôt</sup></span>
+                                <span>API<sup class="footer-api-soon">{{ __('Bientôt') }}</sup></span>
                             </span>
                         </li>
                     </ul>
@@ -1155,11 +1164,11 @@
 
                 {{-- Colonne 4 : Société --}}
                 <div class="col-6 col-md-3">
-                    <h6>La société</h6>
+                    <h6>{{ __("La société") }}</h6>
                     <ul class="footer-links">
-                        <li><a href="{{ route('cgu') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Conditions générales d'utilisation</a></li>
-                        <li><a href="{{ route('confidentialite') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Politique de confidentialité</a></li>
-                        <li><a href="{{ route('mentions-legales') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>Mentions légales</a></li>
+                        <li><a href="{{ route('cgu') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Conditions générales d'utilisation") }}</a></li>
+                        <li><a href="{{ route('confidentialite') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Politique de confidentialité") }}</a></li>
+                        <li><a href="{{ route('mentions-legales') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Mentions légales") }}</a></li>
                     </ul>
                 </div>
             </div>
@@ -1172,12 +1181,20 @@
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
                     <p class="mb-0" style="color: rgba(255,255,255,0.4); font-size: 0.78rem;">
-                        &copy; {{ date('Y') }} PaxEvent . Billetterie en ligne – Tous droits réservés.
+                        &copy; {{ date('Y') }} PaxEvent . {{ __('Billetterie en ligne – Tous droits réservés.') }}
                     </p>
                 </div>
-                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0 d-flex flex-wrap justify-content-center justify-content-md-end align-items-center gap-3">
+                    <nav class="footer-langues" aria-label="{{ __('Langue') }}">
+                        <a href="{{ route('langue.changer', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'active' : '' }}" hreflang="en" lang="en" title="English" aria-label="English" @if(app()->getLocale() === 'en') aria-current="true" @endif>
+                            <svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="drapeauUk"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#drapeauUk)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
+                        </a>
+                        <a href="{{ route('langue.changer', 'fr') }}" class="{{ app()->getLocale() === 'fr' ? 'active' : '' }}" hreflang="fr" lang="fr" title="Français" aria-label="Français" @if(app()->getLocale() === 'fr') aria-current="true" @endif>
+                            <svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>
+                        </a>
+                    </nav>
                     <span style="color: rgba(255,255,255,0.3); font-size: 0.75rem;">
-                        Propulsé par <a class="text-decoration-none" href="https://noctamcommunication.com" target="_blank" style="color: rgba(255,255,255,0.5); text-decoration:none; hover:text-decoration:underline; hover:color: rgba(255,255,255,0.7);">Noctam Communication</a>
+                        {{ __('Propulsé par') }} <a class="text-decoration-none" href="https://noctamcommunication.com" target="_blank" style="color: rgba(255,255,255,0.5); text-decoration:none; hover:text-decoration:underline; hover:color: rgba(255,255,255,0.7);">Noctam Communication</a>
                     </span>
                 </div>
             </div>
@@ -1203,7 +1220,7 @@
             msg.innerHTML = '<span style="color:var(--violet-clair);">' + escapeHtml(d.message) + '</span>';
             if (d.success) this.querySelector('input').value = '';
         })
-        .catch(() => msg.innerHTML = '<span style="color:#e74c3c;">Erreur. Reessayez.</span>')
+        .catch(() => msg.innerHTML = '<span style="color:#e74c3c;">{{ __('Erreur. Réessayez.') }}</span>')
         .finally(() => { btn.disabled = false; btn.textContent = 'OK'; });
     });
     </script>
@@ -1215,12 +1232,12 @@
         <div class="pax-banner-card">
             <div class="pax-banner-head">
                 <i class="bi bi-cookie pax-banner-cookie-icon" aria-hidden="true"></i>
-                <h2 id="paxBannerTitle">Cookies</h2>
+                <h2 id="paxBannerTitle">{{ __("Cookies") }}</h2>
             </div>
-            <p class="pax-banner-text">Ce site utilise des cookies et vous donne le contrôle sur ceux que vous souhaitez activer.</p>
+            <p class="pax-banner-text">{{ __("Ce site utilise des cookies et vous donne le contrôle sur ceux que vous souhaitez activer.") }}</p>
             <div class="pax-banner-actions">
-                <button type="button" id="paxBannerAccept" class="pax-banner-btn pax-banner-btn-primary">Tout accepter</button>
-                <button type="button" id="paxBannerCustomize" class="pax-banner-btn pax-banner-btn-secondary">Personnaliser</button>
+                <button type="button" id="paxBannerAccept" class="pax-banner-btn pax-banner-btn-primary">{{ __("Tout accepter") }}</button>
+                <button type="button" id="paxBannerCustomize" class="pax-banner-btn pax-banner-btn-secondary">{{ __("Personnaliser") }}</button>
             </div>
         </div>
     </div>
@@ -1229,21 +1246,21 @@
     <div id="paxConsentOverlay" class="pax-hidden" role="dialog" aria-modal="true" aria-labelledby="paxConsentTitle">
         <div class="pax-consent-card">
             <div class="pax-consent-head">
-                <h2 id="paxConsentTitle">Réglages cookies</h2>
-                <a href="#" id="paxContinuerSansAccepter" class="pax-continuer">Continuer sans accepter</a>
+                <h2 id="paxConsentTitle">{{ __("Réglages cookies") }}</h2>
+                <a href="#" id="paxContinuerSansAccepter" class="pax-continuer">{{ __("Continuer sans accepter") }}</a>
             </div>
-            <p class="pax-consent-sub">Nous utilisons des cookies, certains sont essentiels, d&rsquo;autres facultatifs. <a class="pax-learn-more" href="{{ route('confidentialite') }}">En savoir plus</a></p>
+            <p class="pax-consent-sub">{{ __('Nous utilisons des cookies, certains sont essentiels, d’autres facultatifs.') }} <a class="pax-learn-more" href="{{ route('confidentialite') }}">{{ __('En savoir plus') }}</a></p>
             <div class="pax-consent-section">
                 <div class="pax-consent-section-text">
-                    <div class="pax-consent-section-title">Strictement nécessaires</div>
-                    <div class="pax-consent-section-desc">Ces cookies sont nécessaires au fonctionnement du site et ne peuvent pas être désactivés.</div>
+                    <div class="pax-consent-section-title">{{ __("Strictement nécessaires") }}</div>
+                    <div class="pax-consent-section-desc">{{ __("Ces cookies sont nécessaires au fonctionnement du site et ne peuvent pas être désactivés.") }}</div>
                 </div>
                 <i class="bi bi-lock pax-consent-icon-lock"></i>
             </div>
             <div class="pax-consent-section">
                 <div class="pax-consent-section-text">
                     <div class="pax-consent-section-title">Marketing</div>
-                    <div class="pax-consent-section-desc">Ces cookies peuvent être déposés par nos partenaires publicitaires via notre site.</div>
+                    <div class="pax-consent-section-desc">{{ __("Ces cookies peuvent être déposés par nos partenaires publicitaires via notre site.") }}</div>
                 </div>
                 <label class="pax-toggle">
                     <input type="checkbox" id="paxToggleMarketing" checked>
@@ -1252,16 +1269,16 @@
             </div>
             <div class="pax-consent-section">
                 <div class="pax-consent-section-text">
-                    <div class="pax-consent-section-title">Préférences &amp; analyse</div>
-                    <div class="pax-consent-section-desc">Pour personnaliser votre contenu, nous utilisons des outils qui adaptent votre expérience.</div>
+                    <div class="pax-consent-section-title">{{ __("Préférences & analyse") }}</div>
+                    <div class="pax-consent-section-desc">{{ __("Pour personnaliser votre contenu, nous utilisons des outils qui adaptent votre expérience.") }}</div>
                 </div>
                 <label class="pax-toggle">
                     <input type="checkbox" id="paxTogglePrefs">
                     <span class="pax-toggle-track"></span>
                 </label>
             </div>
-            <button type="button" id="paxConsentAccept" class="pax-btn pax-btn-primary">Tout accepter</button>
-            <button type="button" id="paxConsentSave" class="pax-btn pax-btn-secondary">Enregistrer mes choix</button>
+            <button type="button" id="paxConsentAccept" class="pax-btn pax-btn-primary">{{ __("Tout accepter") }}</button>
+            <button type="button" id="paxConsentSave" class="pax-btn pax-btn-secondary">{{ __("Enregistrer mes choix") }}</button>
         </div>
     </div>
 

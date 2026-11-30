@@ -24,10 +24,14 @@ class SendTicketEmailJob implements ShouldQueue
 
     public int $backoff = 60;
 
-    public function __construct(array $ticketIds, ?string $toEmail = null)
+    /** Langue de l'acheteur au moment de l'achat (fr ou en) : celle de l'email et du PDF. */
+    public string $langue;
+
+    public function __construct(array $ticketIds, ?string $toEmail = null, ?string $langue = null)
     {
         $this->ticketIds = $ticketIds;
         $this->toEmail = $toEmail;
+        $this->langue = in_array($langue ?? app()->getLocale(), ['fr', 'en'], true) ? ($langue ?? app()->getLocale()) : 'fr';
     }
 
     public function handle(): void
@@ -70,7 +74,7 @@ class SendTicketEmailJob implements ShouldQueue
         }
 
         try {
-            Mail::to($destinataire)->send(new TicketEmail($tickets));
+            Mail::to($destinataire)->locale($this->langue)->send(new TicketEmail($tickets));
             $this->enregistrerSucces($ids);
             Log::info('SendTicketEmailJob - email envoyé', [
                 'ids' => $ids,

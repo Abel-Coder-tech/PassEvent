@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Resultats - PaxEvent')
+@section('title', __('Résultats — PaxEvent'))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">Accueil</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('tickets.recuperer') }}">Mon ticket</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Resultats</li>
+    <li class="breadcrumb-item"><a href="{{ route('accueil') }}">{{ __("Accueil") }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('tickets.recuperer') }}">{{ __("Mon ticket") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __("Resultats") }}</li>
 @endsection
 
 @section('content')
@@ -14,10 +14,10 @@
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h4 class="fw-bold mb-0">
                 <i class="bi bi-ticket-perforated me-2" style="color: var(--violet);"></i>
-                {{ count($tickets) }} billet(s) trouve(s)
+                {{ trans_choice(':count billet trouvé|:count billets trouvés', count($tickets)) }}
             </h4>
             <a href="{{ route('tickets.recuperer') }}" class="btn btn-outline-secondary btn-sm" style="border-radius: 8px;">
-                <i class="bi bi-arrow-left me-1"></i> Nouvelle recherche
+                <i class="bi bi-arrow-left me-1"></i> {{ __("Nouvelle recherche") }}
             </a>
         </div>
 
@@ -42,46 +42,46 @@
                                         default => 'badge bg-secondary',
                                     };
                                 @endphp
-                                <span class="{{ $statusBadge }}">{{ ucfirst(str_replace('_', ' ', $ticket->statut_paiement)) }}</span>
+                                <span class="{{ $statusBadge }}">{{ __(ucfirst(str_replace('_', ' ', $ticket->statut_paiement))) }}</span>
                             </div>
 
                             <hr>
 
                             <div class="row g-2 mb-3" style="font-size: 0.88rem;">
                                 <div class="col-12">
-                                    <span class="text-muted">Acheteur :</span><br>
+                                    <span class="text-muted">{{ __("Acheteur :") }}</span><br>
                                     {{-- Données de l'acheteur masquées : la page ne sert qu'à récupérer le billet --}}
                                     <strong>{{ \Illuminate\Support\Str::mask((string) $ticket->nom_acheteur, '•', 3) }}</strong>
-                                    <span class="text-muted ms-3">Email :</span>
+                                    <span class="text-muted ms-3">{{ __("Email :") }}</span>
                                     <strong>{{ \Illuminate\Support\Str::mask((string) $ticket->email_acheteur, '•', 2, max(0, strpos((string) $ticket->email_acheteur, '@') - 2)) }}</strong>
                                 </div>
                                 <div class="col-6">
-                                    <span class="text-muted">Type :</span><br>
+                                    <span class="text-muted">{{ __("Type :") }}</span><br>
                                     <strong>{{ $ticket->nom_tarif }}</strong>
                                 </div>
                                 <div class="col-6 text-end">
-                                    <span class="text-muted">Montant :</span><br>
-                                    <strong style="color: var(--violet);">@if($ticket->montant > 0){{ number_format($ticket->montant, 0, ',', ' ') }} F @else Gratuit @endif</strong>
+                                    <span class="text-muted">{{ __("Montant :") }}</span><br>
+                                    <strong style="color: var(--violet);">@if($ticket->montant > 0){{ number_format($ticket->montant, 0, ',', ' ') }} F @else {{ __('Gratuit') }} @endif</strong>
                                 </div>
                                 <div class="col-6">
-                                    <span class="text-muted">Code :</span><br>
+                                    <span class="text-muted">{{ __("Code :") }}</span><br>
                                     @if($isPaid)
                                         {{-- Le code complet (valeur du QR) n'est jamais affiché ici : il est dans le PDF --}}
                                         <code class="fw-bold">{{ \Illuminate\Support\Str::mask($ticket->code_unique, '•', 4, -3) }}</code>
                                     @else
-                                        <span class="text-muted fst-italic">Communiqué après confirmation du paiement</span>
+                                        <span class="text-muted fst-italic">{{ __("Communiqué après confirmation du paiement") }}</span>
                                     @endif
                                 </div>
                                 <div class="col-6 text-end">
-                                    <span class="text-muted">Scan :</span><br>
-                                    <strong>{{ $ticket->utilise ? 'Scanne' : 'Non utilise' }}</strong>
+                                    <span class="text-muted">{{ __("Scan :") }}</span><br>
+                                    <strong>{{ $ticket->utilise ? __('Scanné') : __('Non utilisé') }}</strong>
                                 </div>
                             </div>
 
                             @if($isPaid)
                                 <div class="d-flex gap-2">
                                     <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('tickets.telecharger', ['ticket' => $ticket->id]) }}" class="btn btn-violet btn-sm" style="border-radius: 6px;">
-                                        <i class="bi bi-file-earmark-pdf me-1"></i> Telecharger PDF
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> {{ __('Télécharger le PDF') }}
                                     </a>
                                 </div>
                             @endif

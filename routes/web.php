@@ -78,6 +78,12 @@ Route::get('/cgu', [SitePublicController::class, 'cgu'])->name('cgu');
 Route::get('/mentions-legales', [SitePublicController::class, 'mentionsLegales'])->name('mentions-legales');
 Route::get('/politique-remboursement', [SitePublicController::class, 'politiqueRemboursement'])->name('politique-remboursement');
 Route::get('/conditions-generales-de-vente', [SitePublicController::class, 'cgv'])->name('cgv');
+Route::get('/langue/{langue}', function (string $langue) {
+    abort_unless(in_array($langue, \App\Http\Middleware\DefinirLangue::LANGUES, true), 404);
+
+    return redirect()->back(fallback: route('accueil'))
+        ->withCookie(cookie()->forever(\App\Http\Middleware\DefinirLangue::COOKIE, $langue));
+})->name('langue.changer');
 Route::get('/affiliation', [SitePublicController::class, 'affiliation'])->name('affiliation');
 
 // Newsletter

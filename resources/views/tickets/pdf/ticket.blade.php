@@ -368,13 +368,13 @@
                 <tr>
                     {{-- TARIF --}}
                     <td>
-                        <span class="info-label">Tarif</span>
+                        <span class="info-label">{{ __("Tarif") }}</span>
                         <span class="info-val">{{ strtoupper($ticket->nom_tarif ?? '—') }}</span>
                     </td>
 
                     {{-- DATE / HEURE --}}
                     <td>
-                        <span class="info-label">Date et heure</span>
+                        <span class="info-label">{{ __("Date et heure") }}</span>
                         <span class="info-val">
                             @php
                                 // Billet jour : une seule date. Pack / billet historique : toutes les dates.
@@ -409,7 +409,7 @@
 
                     {{-- LIEU --}}
                     <td>
-                        <span class="info-label">Lieu</span>
+                        <span class="info-label">{{ __("Lieu") }}</span>
                         <span class="info-val">{{ $ticket->evenement?->lieu ?? '---' }}</span>
                     </td>
                 </tr>
@@ -419,14 +419,14 @@
             {{-- MONTANT / GRATUIT --}}
             @if($ticket->montant > 0)
                 <div class="amount-row">
-                    <span class="amount-label">Montant&nbsp;&nbsp;</span>
+                    <span class="amount-label">{{ __('Montant') }}&nbsp;&nbsp;</span>
                     <span class="amount-value">{{ number_format($ticket->montant, 0, ',', ' ') }} FCFA</span>
                     @if($ticket->montant_reduction > 0)
                         <span class="amount-reduction">&nbsp;(-{{ number_format($ticket->montant_reduction, 0, ',', ' ') }} FCFA)</span>
                     @endif
                 </div>
             @else
-                <div class="gratuit-badge">Entrée gratuite</div>
+                <div class="gratuit-badge">{{ __("Entrée gratuite") }}</div>
             @endif
 
         </div>
