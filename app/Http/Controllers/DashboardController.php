@@ -46,7 +46,12 @@ class DashboardController extends Controller
         $totalEvenements = $evenements->count();
         $evenementsActifs = $evenements->where('statut', EventStatus::Published->value)->count();
 
-        $evenementsIds = $evenements->pluck('id');
+        // Chiffres du tableau de bord : événements à venir, en cours, ou passés
+        // dont l'argent n'est pas encore entièrement retiré. Un événement passé
+        // et soldé n'y figure plus (il reste dans Statistiques).
+        $soldes = app(\App\Services\SoldeParEvenement::class);
+        $evenementsIds = $soldes->idsTableauDeBord($user);
+        $evenementsSoldes = $evenements->count() - $evenementsIds->count();
 
         $ticketStats = $ticketStatistics->tableauDeBord($evenementsIds);
         $ticketsVendus = $ticketStats['tickets_vendus'];
@@ -56,21 +61,18 @@ class DashboardController extends Controller
 
         // Calcul de la commission et des recettes nettes
         $commissionPct = $user->commissionPourcentage();
-        $statsFinancieres = $user->statsFinancieres();
-        $commission = $statsFinancieres['commissionTotale'];
+        $bilanSuivi = app(\App\Services\BilanFinancier::class)->pourEvenements($evenements->whereIn('id', $evenementsIds));
+        $commission = $bilanSuivi['commission_ventes'];
         // Commissions des affiliés : à la charge de l'organisateur
-        $commissionAffiliation = $statsFinancieres['commissionAffiliation'];
+        $commissionAffiliation = $bilanSuivi['commission_affiliation'];
         $recettesNettes = $recettesTotales - $commission - $commissionAffiliation;
         // Formule affichée sous le net total
         $formuleNet = $commissionAffiliation > 0
             ? 'Brut − Commission − Commission affiliation'
             : 'Brut − Commission';
 
-        $totalRetraits = (float) Withdrawal::where('user_id', $user->id)
-            ->whereIn('status', ['en_attente', 'en_cours', 'payé'])
-            ->sum('montant');
-
-        $retirable = max(0, $mobileRecettes - $commission - $commissionAffiliation - $totalRetraits); // Seuls les paiements mobiles sont retirable
+        // Montant retirable : toujours le solde global réel (même calcul que la page Retraits)
+        $retirable = $user->soldeRetrait()['soldeDisponible'];
 
         // Taux de scan (tickets utilisés / tickets vendus)
         $ticketsScannes = $ticketStats['tickets_scannes'];
@@ -205,6 +207,7 @@ class DashboardController extends Controller
             'activiteRecents',
             'remplissageMoyen',
             'appRelease',
+            'evenementsSoldes',
         ));
     }
 }

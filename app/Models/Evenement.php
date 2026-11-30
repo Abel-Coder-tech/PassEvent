@@ -168,6 +168,32 @@ class Evenement extends Model
             ->orderBy('date_event');
     }
 
+    // Événements sur lesquels on peut encore agir (créer un agent, un code
+    // promo, vendre, générer des billets…) : à venir ou en cours (jusqu'à 12 h
+    // après le début de la dernière session), ni annulés. Un événement terminé
+    // reste consultable mais n'est plus proposé dans ces listes.
+    public function scopeOuvertsAuxActions(Builder $query): Builder
+    {
+        return $query->withUpcomingDate()->where('statut', '!=', 'annulé');
+    }
+
+    // Événements passés montrés au public (« Ils ont déjà eu lieu ») :
+    // publiés ou terminés, dont toutes les sessions sont finies (12 h après le début).
+    public function scopePassesPublics(Builder $query): Builder
+    {
+        $seuil = static::seuilDebutEnVente();
+
+        return $query->visiblesPublic()
+            ->whereIn('statut', ['publié', 'terminé'])
+            ->where(function (Builder $q) use ($seuil) {
+                $q->where(fn (Builder $avecDates) => $avecDates->whereHas('dates')
+                    ->whereDoesntHave('dates', fn (Builder $d) => $d->where('date_debut', '>=', $seuil)))
+                    ->orWhere(fn (Builder $sansDates) => $sansDates->whereDoesntHave('dates')
+                        ->where('date_event', '<', $seuil));
+            })
+            ->orderBy('date_event', 'desc');
+    }
+
     public function scopeWithUpcomingDate(Builder $query): Builder
     {
         // Une session commencée il y a moins de 12 h est encore en vente.

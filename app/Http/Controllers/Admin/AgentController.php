@@ -26,7 +26,7 @@ class AgentController extends Controller
     // Affiche le formulaire de création d'un agent de scan
     public function create()
     {
-        $evenements = auth()->user()->evenements;
+        $evenements = auth()->user()->evenements()->ouvertsAuxActions()->orderBy('date_event')->get();
         return view('admin.agents.create', compact('evenements'));
     }
 
@@ -142,8 +142,7 @@ class AgentController extends Controller
 
         // Cibles de réaffectation : événements à venir de l'organisateur, hors annulation
         $evenements = Evenement::where('user_id', auth()->id())
-            ->where(fn ($q) => $q->whereNull('date_event')->orWhere('date_event', '>=', \App\Models\Evenement::seuilDebutEnVente()))
-            ->where('statut', '!=', 'annulé')
+            ->ouvertsAuxActions()
             ->orderBy('date_event')
             ->get();
 

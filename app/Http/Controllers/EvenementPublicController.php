@@ -124,18 +124,7 @@ class EvenementPublicController extends Controller
 
         // Événements passés (publiés ou terminés) affichés en bas de page
         $evenementsPasses = Evenement::with('tarifs', 'dates', 'user:id,statut')
-            ->visiblesPublic()
-            ->whereIn('statut', ['publié', 'terminé'])
-            ->where(function ($query) {
-                $query->where(function ($withDates) {
-                    $withDates->whereHas('dates')
-                        ->whereDoesntHave('dates', fn ($dates) => $dates->where('date_debut', '>=', Evenement::seuilDebutEnVente()));
-                })->orWhere(function ($withoutDates) {
-                    $withoutDates->whereDoesntHave('dates')
-                        ->where('date_event', '<', Evenement::seuilDebutEnVente());
-                });
-            })
-            ->orderBy('date_event', 'desc')
+            ->passesPublics()
             ->limit(9)
             ->get();
 

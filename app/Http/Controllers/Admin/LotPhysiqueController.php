@@ -69,7 +69,7 @@ class LotPhysiqueController extends Controller
     {
         // À venir ou en cours (même règle que la vente : 12 h après le début de la dernière session)
         return $user->evenements()
-            ->withUpcomingDate()
+            ->ouvertsAuxActions()
             ->orderBy('date_event')
             ->with('tarifs')
             ->get()

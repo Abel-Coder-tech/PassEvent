@@ -44,6 +44,7 @@ class StatistiqueController extends Controller
         $paiementsParReseau = $this->getPaiementsParReseau($startDate, $evenementsIds);
         $activiteParJourSemaine = $this->getActiviteParJourSemaine($startDate, $evenementsIds);
         $resumeFinancier = $this->getResumeFinancier($startDate, $evenementsIds);
+        $bilanEvenements = $this->getBilanParEvenement();
         $paiementsEchoues = Ticket::whereIn('evenement_id', $evenementsIds)
             ->where('statut_paiement', '!=', 'payé')
             ->where('created_at', '>=', now()->subDays(30))
@@ -57,6 +58,7 @@ class StatistiqueController extends Controller
             'paiementsParReseau',
             'activiteParJourSemaine',
             'resumeFinancier',
+            'bilanEvenements',
             'paiementsEchoues',
             'periode',
             'periodeGraphique'
@@ -212,6 +214,40 @@ class StatistiqueController extends Controller
         }
 
         return $result;
+    }
+
+    // Bilan de chaque événement (toutes périodes) : statut, chiffres et
+    // situation du retrait. Les événements passés et soldés n'apparaissent
+    // plus sur le tableau de bord mais restent consultables ici.
+    private function getBilanParEvenement(): \Illuminate\Support\Collection
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return collect();
+        }
+
+        $bilan = app(\App\Services\BilanFinancier::class);
+
+        return app(\App\Services\SoldeParEvenement::class)->pourOrganisateur($user)
+            ->map(function (array $l) use ($bilan) {
+                $e = $l['evenement'];
+                $b = $bilan->pourEvenements(collect([$e]));
+                $etat = $e->etatPourAgents()['etat'];
+
+                return [
+                    'evenement' => $e,
+                    'etat' => $l['passe'] ? 'termine' : $etat,
+                    'billets' => $b['ventes_nb'],
+                    'revenus' => $b['ventes'],
+                    'commission' => $b['commission_ventes'] + $b['commission_affiliation'],
+                    'net' => $b['ventes'] - $b['commission_ventes'] - $b['commission_affiliation'],
+                    'a_retirer' => $l['net'],
+                    'retire' => $l['retire'],
+                    'solde' => $l['solde'],
+                ];
+            })
+            ->sortByDesc(fn ($l) => $l['evenement']->date_event?->timestamp ?? 0)
+            ->values();
     }
 
     // Résumé financier avec commissions et remboursements

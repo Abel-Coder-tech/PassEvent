@@ -81,7 +81,7 @@
             @empty
                 <div class="text-center py-5">
                     <i class="bi bi-calendar-x" style="font-size: 3rem; color: var(--gris); opacity: 0.3;"></i>
-                    <p class="text-muted mt-2 mb-0">Aucun événement créé.</p>
+                    <p class="text-muted mt-2 mb-0">Aucun événement à scanner (à venir ou en cours).</p>
                 </div>
             @endforelse
         </div>
@@ -115,6 +115,11 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    {{-- Historique : tous les événements, y compris terminés --}}
+    <div style="max-width: 1100px; margin: 0 auto;">
+        @include('admin.scan.partials.historique')
     </div>
 </div>
 @endsection

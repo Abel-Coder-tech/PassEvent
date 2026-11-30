@@ -103,6 +103,14 @@
         </div>
     </div>
 
+    @if(($evenementsSoldes ?? 0) > 0)
+        <div class="mb-3 d-flex align-items-center gap-2 flex-wrap" style="font-size:0.8rem;color:var(--gris);">
+            <i class="bi bi-archive"></i>
+            {{ $evenementsSoldes }} événement{{ $evenementsSoldes > 1 ? 's' : '' }} passé{{ $evenementsSoldes > 1 ? 's' : '' }} et soldé{{ $evenementsSoldes > 1 ? 's' : '' }} n'{{ $evenementsSoldes > 1 ? 'apparaissent' : 'apparaît' }} plus ici.
+            <a href="{{ route('statistiques.index') }}#bilan-evenements" style="color:var(--violet);font-weight:600;">Voir dans Statistiques</a>
+        </div>
+    @endif
+
     {{-- Indicateurs clés --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">

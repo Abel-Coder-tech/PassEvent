@@ -112,7 +112,7 @@ class LotPhysiqueController extends Controller
         // Événements encore en vente : à venir ou en cours (12 h après le début de
         // la dernière session), y compris un multijours dont le 1er jour est passé.
         $evenements = Evenement::where('user_id', $request->user_id)
-            ->withUpcomingDate()
+            ->ouvertsAuxActions()
             ->orderBy('date_event', 'asc')
             ->get(['id', 'titre', 'date_event']);
 

@@ -23,8 +23,10 @@ class ScanController extends Controller
         }
 
         if (!$accessEvenement) {
-            // Pas d'accès : affiche la sélection d'événement
+            // Pas d'accès : sélection d'événement. Seuls les événements encore
+            // scannables (à venir ou en cours, 12 h après le début) sont proposés.
             $evenements = Evenement::where('user_id', '=', Auth::id())
+                ->ouvertsAuxActions()
                 ->orderByRaw("CASE statut
                     WHEN 'publié' THEN 1
                     WHEN 'brouillon' THEN 2
@@ -35,7 +37,7 @@ class ScanController extends Controller
                 ->orderBy('date_event', 'desc')
                 ->get();
 
-            return view('admin.scan.access', compact('evenements'));
+            return view('admin.scan.access', compact('evenements') + $this->historique($request));
         }
 
         // Récupère les scans récents et statistiques pour l'événement
@@ -52,6 +54,35 @@ class ScanController extends Controller
         $stats = $statistics->evenement($selectedEvent);
 
         return view('admin.scan.index', compact('accessEvenement', 'scans', 'stats', 'selectedEvent'));
+    }
+
+    // Historique paginé des scans de l'organisateur (tous ses événements, y
+    // compris terminés), filtrable par événement, agent et résultat.
+    private function historique(Request $request): array
+    {
+        $idsEvenements = Evenement::where('user_id', Auth::id())->pluck('id');
+        $filtres = [
+            'evenement' => $request->integer('h_evenement') ?: null,
+            'agent' => $request->input('h_agent'),
+            'resultat' => in_array($request->input('h_resultat'), ['valide', 'refuse'], true) ? $request->input('h_resultat') : null,
+        ];
+
+        $requete = Log::where('type_operation', 'scan')
+            ->with(['ticket:id,evenement_id,nom_acheteur,nom_tarif,code_unique', 'ticket.evenement:id,titre', 'agent:id,nom'])
+            ->whereHas('ticket', fn ($q) => $q->whereIn('evenement_id', $filtres['evenement'] ? [$filtres['evenement']] : $idsEvenements))
+            ->when($filtres['agent'] === 'organisateur', fn ($q) => $q->whereNull('agent_id'))
+            ->when(ctype_digit((string) $filtres['agent']), fn ($q) => $q->where('agent_id', (int) $filtres['agent']))
+            ->when($filtres['resultat'] === 'valide', fn ($q) => $q->where('details->resultat', 'valide'))
+            ->when($filtres['resultat'] === 'refuse', fn ($q) => $q->where(fn ($r) => $r->where('details->resultat', '!=', 'valide')->orWhereNull('details->resultat')))
+            ->orderByDesc('created_at')->orderByDesc('id');
+
+        return [
+            'historiqueScans' => $requete->paginate(20, ['*'], 'h_page')->withQueryString(),
+            'historiqueFiltres' => $filtres,
+            'historiqueEvenements' => Evenement::where('user_id', Auth::id())->orderByDesc('date_event')->get(['id', 'titre', 'date_event']),
+            'historiqueAgents' => \App\Models\Agent::whereIn('evenement_id', $filtres['evenement'] ? [$filtres['evenement']] : $idsEvenements)
+                ->orderBy('nom')->get(['id', 'nom', 'evenement_id']),
+        ];
     }
 
     // Vérifie un code d'accès scan pour un événement donné
@@ -76,6 +107,13 @@ class ScanController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Événement introuvable ou non autorisé.',
+            ]);
+        }
+
+        if ($evenement->evenementPasse()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cet événement est terminé : le scan n\'est plus possible. Consultez l\'historique des scans.',
             ]);
         }
 

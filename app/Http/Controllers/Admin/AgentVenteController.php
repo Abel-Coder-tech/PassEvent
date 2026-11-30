@@ -43,7 +43,7 @@ class AgentVenteController extends Controller
     {
         // Règle métier : affectation d'agents uniquement sur des événements à venir
         $evenements = Evenement::where('user_id', auth()->id())
-            ->where(fn ($q) => $q->whereNull('date_event')->orWhere('date_event', '>=', now()))
+            ->ouvertsAuxActions()
             ->orderBy('date_event')
             ->get();
 
@@ -148,8 +148,7 @@ class AgentVenteController extends Controller
 
         // Cibles de réaffectation : événements à venir de l'organisateur, hors annulation
         $evenements = Evenement::where('user_id', auth()->id())
-            ->where(fn ($q) => $q->whereNull('date_event')->orWhere('date_event', '>=', now()))
-            ->where('statut', '!=', 'annulé')
+            ->ouvertsAuxActions()
             ->orderBy('date_event')
             ->get();
 

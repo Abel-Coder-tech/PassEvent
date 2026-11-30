@@ -36,7 +36,7 @@ class QrExterneController extends Controller
 
         // Événements internes à venir (ou sans date passée) et leurs tarifs actifs
         $evenements = Evenement::where('interne', true)
-            ->where('statut', '!=', 'annulé')
+            ->ouvertsAuxActions()
             ->with(['tarifs' => fn ($q) => $q->where('statut', 'actif')->orderBy('id')])
             ->orderByDesc('date_event')
             ->get();
@@ -64,6 +64,9 @@ class QrExterneController extends Controller
         $evenement = Evenement::where('interne', true)->find($validated['evenement_id']);
         if (! $evenement) {
             return back()->withInput()->withErrors(['evenement_id' => 'Événement interne introuvable.']);
+        }
+        if ($evenement->evenementPasse()) {
+            return back()->withInput()->withErrors(['evenement_id' => 'Cet événement est terminé : impossible d\'y générer des QR codes.']);
         }
 
         $lignes = [];

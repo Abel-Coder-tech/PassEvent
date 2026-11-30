@@ -813,6 +813,51 @@
         @if($evenementsVedettes->isNotEmpty())
             <div class="text-center mt-5">
                 <a href="{{ route('evenements.public') }}" class="btn-outline btn-outline-lg">Voir tous les événements <i class="bi bi-arrow-right ms-1"></i></a>
+        
+        @endif
+
+        {{-- Événements passés : mêmes cartes, grisées, sans achat --}}
+        @if($evenementsPasses->isNotEmpty())
+            <div class="section-header mt-5 pt-4" id="evenements-passes">
+                <span class="section-tag"><i class="bi bi-clock-history me-1"></i> Ils ont déjà eu lieu</span>
+                <h2>Événements passés</h2>
+                <p>Revivez les derniers événements organisés sur PaxEvent</p>
+            </div>
+            <div class="events-grid events-passes">
+                @foreach($evenementsPasses as $evenement)
+                    @php $prixDernier = $evenement->prixAPartirDe(); @endphp
+                    <div class="event-col">
+                        <a href="{{ route('evenements.public.show', $evenement) }}" class="ev-card">
+                            <div class="ev-img">
+                                @if($evenement->image)
+                                    <img src="{{ asset('storage/' . $evenement->image) }}" alt="{{ $evenement->titre }}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=ev-img-placeholder><i class=bi bi-calendar-event></i></div>'">
+                                @else
+                                    <div class="ev-img-placeholder"><i class="bi bi-calendar-event"></i></div>
+                                @endif
+                                @if($evenement->categorie)
+                                    <span class="ev-badge">{{ ucfirst($evenement->categorie) }}</span>
+                                @endif
+                                <span class="ev-badge ev-badge-termine">Terminé</span>
+                                <div class="ev-img-overlay">
+                                    <span class="ev-img-btn">Voir les détails <i class="bi bi-arrow-right"></i></span>
+                                </div>
+                            </div>
+                            <div class="ev-body">
+                                <h6 class="ev-title">{{ $evenement->titre }}</h6>
+                                <p class="ev-meta">
+                                    <i class="bi bi-calendar3"></i> {{ $evenement->date_event->isoFormat('D MMM YYYY') }}<br>
+                                    <i class="bi bi-geo-alt"></i> {{ Str::limit($evenement->lieu, 25) }}
+                                </p>
+                                @if($evenement->gratuit || $prixDernier === 0.0 || $prixDernier === 0)
+                                    <div class="ev-price">Entrée <strong>Gratuit</strong></div>
+                                @elseif($prixDernier)
+                                    <div class="ev-price">À partir de <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                @endif
+                                <span class="ev-btn disabled"><i class="bi bi-clock-history me-1"></i> Événement passé</span>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
             </div>
         @endif
     </div>
@@ -1057,6 +1102,10 @@
     padding: 3rem 0 5rem;
     background: #fff;
 }
+/* Événements passés : cartes atténuées */
+.events-passes .ev-card { opacity: 0.88; }
+.events-passes .ev-img img { filter: grayscale(35%); }
+.ev-badge.ev-badge-termine { right: 10px; left: auto; background: #6c757d; color: #fff; }
 .section-header {
     text-align: center;
     margin-bottom: 2.5rem;

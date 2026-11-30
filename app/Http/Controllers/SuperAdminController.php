@@ -117,7 +117,7 @@ class SuperAdminController extends Controller
 
         $totalUsers = User::whereBetween('created_at', [$start, $end])->count();
         $totalEvenements = Evenement::visiblesPublic()->whereBetween('created_at', [$start, $end])->count();
-        $evenementsActifs = Evenement::visiblesPublic()->where('statut', 'publié')->where('date_event', '>=', Evenement::seuilDebutEnVente())
+        $evenementsActifs = Evenement::visiblesPublic()->where('statut', 'publié')->withUpcomingDate()
             ->whereBetween('created_at', [$start, $end])->count();
         $scansPeriode = Log::where('type_operation', 'scan')
             ->whereBetween('created_at', [$start, $end])->count();
@@ -1657,6 +1657,11 @@ class SuperAdminController extends Controller
     public function toggleALaUne(Evenement $evenement)
     {
         $aLaUne = ! $evenement->a_la_une;
+
+        // Un événement terminé ne peut plus être mis à la une (le retirer reste possible)
+        if ($aLaUne && $evenement->evenementPasse()) {
+            return back()->with('error', 'Cet événement est terminé : il ne peut plus être mis à la une.');
+        }
 
         $update = ['a_la_une' => $aLaUne];
 

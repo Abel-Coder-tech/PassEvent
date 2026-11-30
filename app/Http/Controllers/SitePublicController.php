@@ -17,7 +17,7 @@ class SitePublicController extends Controller
         // Récupère les catégories disponibles
         $brutes = Evenement::where('statut', '=', 'publié')
             ->visiblesPublic()
-            ->where('date_event', '>=', Evenement::seuilDebutEnVente())
+            ->withUpcomingDate()
             ->whereNotNull('categorie')
             ->distinct()
             ->pluck('categorie');
@@ -32,7 +32,7 @@ class SitePublicController extends Controller
         $query = Evenement::with('tarifs', 'user:id,statut')
             ->visiblesPublic()
             ->where('statut', '=', 'publié')
-            ->where('date_event', '>=', Evenement::seuilDebutEnVente())
+            ->withUpcomingDate()
             ->orderBy('date_event', 'asc');
 
         if ($selectedCategorie) {
@@ -59,13 +59,19 @@ class SitePublicController extends Controller
         $evenementsUne = Evenement::ALaUne()
             ->visiblesPublic()
             ->where('statut', 'publié')
-            ->where('date_event', '>=', Evenement::seuilDebutEnVente())
+            ->withUpcomingDate()
             ->whereHas('user', fn ($q) => $q->where('statut', 'actif'))
             ->with('tarifs', 'user:id,statut')
             ->limit(6)
             ->get();
 
-        return view('site.accueil', compact('evenementsVedettes', 'evenementsUne', 'categories', 'categoriesFiltre', 'selectedCategorie', 'selectedDate', 'q'));
+        // Derniers événements terminés, en bas de page
+        $evenementsPasses = Evenement::with('tarifs', 'dates', 'user:id,statut')
+            ->passesPublics()
+            ->limit(6)
+            ->get();
+
+        return view('site.accueil', compact('evenementsVedettes', 'evenementsUne', 'evenementsPasses', 'categories', 'categoriesFiltre', 'selectedCategorie', 'selectedDate', 'q'));
     }
 
     // Page d'aide / FAQ

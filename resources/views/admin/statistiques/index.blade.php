@@ -212,6 +212,70 @@
         </div>
     </div>
 
+    {{-- Bilan par événement (toutes périodes) --}}
+    @if($bilanEvenements->isNotEmpty())
+    @php $f = fn ($v) => number_format((float) $v, 0, ',', ' ').' F'; @endphp
+    <div class="panel-card mb-4" id="bilan-evenements">
+        <div class="panel-card-header">
+            <h5><i class="bi bi-calendar-check me-2" style="color: var(--violet);"></i>Bilan par événement</h5>
+        </div>
+        <div class="panel-card-body p-0">
+            <div class="table-responsive">
+                <table class="table custom-table mb-0" style="font-size:0.82rem;">
+                    <thead>
+                        <tr>
+                            <th>Événement</th>
+                            <th>Statut</th>
+                            <th class="text-end">Billets vendus</th>
+                            <th class="text-end">Revenus</th>
+                            <th class="text-end">Commission</th>
+                            <th class="text-end">Net</th>
+                            <th>Retrait</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($bilanEvenements as $ligne)
+                            @php
+                                [$libelle, $couleur] = match ($ligne['etat']) {
+                                    'en_cours' => ['En cours', 'var(--vert)'],
+                                    'termine' => ['Passé', '#6c757d'],
+                                    default => ['À venir', 'var(--violet)'],
+                                };
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ $ligne['evenement']->titre }}</div>
+                                    <div class="text-muted" style="font-size:0.72rem;">{{ $ligne['evenement']->date_event?->isoFormat('D MMM YYYY') }}</div>
+                                </td>
+                                <td><span class="badge" style="background: {{ $couleur }}1f; color: {{ $couleur }};">{{ $libelle }}</span></td>
+                                <td class="text-end">{{ $ligne['billets'] }}</td>
+                                <td class="text-end">{{ $f($ligne['revenus']) }}</td>
+                                <td class="text-end" style="color: var(--danger);">{{ $f($ligne['commission']) }}</td>
+                                <td class="text-end fw-semibold">{{ $f($ligne['net']) }}</td>
+                                <td>
+                                    @if($ligne['a_retirer'] < 1)
+                                        <span class="text-muted">—</span>
+                                    @elseif($ligne['solde'])
+                                        <span class="badge bg-success-subtle text-success">Retiré</span>
+                                    @else
+                                        <span class="badge bg-warning-subtle text-warning-emphasis">À retirer : {{ $f($ligne['a_retirer'] - $ligne['retire']) }}</span>
+                                    @endif
+                                    @if($ligne['etat'] === 'termine' && ($ligne['solde'] || $ligne['a_retirer'] < 1))
+                                        <div class="text-muted" style="font-size:0.7rem;">Plus affiché sur le tableau de bord</div>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 py-2 text-muted" style="font-size:0.74rem;">
+                Revenus : billets vendus en ligne et en espèces (hors billets physiques). Les retraits s'appliquent d'abord aux événements les plus anciens.
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- Financial Summary --}}
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
