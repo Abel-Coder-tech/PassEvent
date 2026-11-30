@@ -136,11 +136,11 @@
                                     <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @endif
                                 @if($estPasse)
-                                    <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</div>
+                                    <div class="ev-card-past"><i class="bi bi-people me-1"></i> {{ $evenement->bilanVentes() ?? __("Événement passé") }}</div>
                                 @else
                                 <div class="ev-card-gauge">
                                     <div class="d-flex justify-content-between" style="font-size:0.7rem;">
-                                        <span>{{ $placesRestantes }} {{ $textes['places'] }}</span>
+                                        <span>{{ $evenement->libellePlaces() }}</span>
                                         <span>{{ $remplissage }}%</span>
                                     </div>
                                     <div class="gauge"><div class="gauge-fill" style="width:{{ min($remplissage,100) }}%"></div></div>
@@ -249,7 +249,7 @@
                             @elseif($prixDernier !== null)
                                 <div class="ev-card-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                             @endif
-                            <div class="ev-card-past"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</div>
+                            <div class="ev-card-past"><i class="bi bi-people me-1"></i> {{ $evenement->bilanVentes() ?? __("Événement passé") }}</div>
                             <span class="ev-card-btn disabled"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</span>
                         </div>
                     </a>

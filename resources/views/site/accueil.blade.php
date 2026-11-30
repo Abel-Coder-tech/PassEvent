@@ -774,7 +774,7 @@
                                 @endif
                                 <div class="ev-gauge">
                                     <div class="d-flex justify-content-between" style="font-size:0.68rem;">
-                                        <span>{{ $placesRestantes }} {{ $textes['places'] }}</span>
+                                        <span>{{ $evenement->libellePlaces() }}</span>
                                         <span>{{ $remplissage }}%</span>
                                     </div>
                                     <div class="gauge-track"><div class="gauge-fill" style="width:{{ min($remplissage,100) }}%"></div></div>
@@ -852,6 +852,9 @@
                                     <div class="ev-price">{{ __('Entrée') }} <strong>{{ __('Gratuit') }}</strong></div>
                                 @elseif($prixDernier)
                                     <div class="ev-price">{{ __('À partir de') }} <strong>{{ number_format($prixDernier, 0, ',', ' ') }} F</strong></div>
+                                @endif
+                                @if($bilan = $evenement->bilanVentes())
+                                    <p class="ev-meta mb-2"><i class="bi bi-people"></i> {{ $bilan }}</p>
                                 @endif
                                 <span class="ev-btn disabled"><i class="bi bi-clock-history me-1"></i> {{ __("Événement passé") }}</span>
                             </div>
@@ -1096,6 +1099,46 @@
     .app-titre { font-size: 3.6rem; }
     .app-sous-titre { font-size: 1.25rem; min-height: 4.5em; }
     .app-scene { max-width: 340px; }
+}
+
+/* Billets physiques et bracelets */
+.section-physique { padding: 3rem 0; background: linear-gradient(180deg, #f8f6f9 0%, #fff 100%); overflow: hidden; }
+.physique-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.physique-texte h2 { font-size: 2.4rem; font-weight: 800; color: #211C31; margin: 0.25rem 0 0.6rem; line-height: 1.1; }
+.physique-intro { color: rgba(33,28,49,0.65); font-size: 1.05rem; line-height: 1.65; margin-bottom: 1.5rem; max-width: 30rem; }
+@media (max-width: 991.98px) { .physique-intro { margin-left: auto; margin-right: auto; } }
+.physique-btn { border: 0; display: inline-flex; align-items: center; background: #542680; color: #fff; font-weight: 700; padding: 0.85rem 1.6rem; border-radius: 12px; text-decoration: none; transition: transform .15s, background .15s; }
+.physique-btn:hover { background: #3f1c60; color: #fff; transform: translateY(-1px); }
+.physique-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.physique-btn-clair { background: #fff; color: #542680; border: 2px solid rgba(84,38,128,.25); }
+.physique-btn-clair:hover { background: #fff; color: #542680; border-color: #542680; }
+@media (max-width: 991.98px) { .physique-actions { justify-content: center; } .physique-visuel { margin: 0 auto; max-width: 440px; } }
+
+/* Visuel : 2 tickets en éventail + 2 bracelets devant, chacun flotte à son rythme */
+.physique-visuel { position: relative; aspect-ratio: 16 / 10; max-width: 560px; margin-left: auto; width: 100%; }
+.calque { position: absolute; height: auto; will-change: transform; filter: drop-shadow(0 22px 34px rgba(33,28,49,0.22)); }
+.calque-paysage { left: 0; top: 6%; width: 64%; --r: -7deg; }
+.calque-portrait { right: 4%; top: 0; width: 24%; --r: 8deg; }
+.calque-bracelets { left: 22%; bottom: 0; width: 50%; --r: 0deg; filter: drop-shadow(0 26px 30px rgba(33,28,49,0.25)); }
+.calque { transform: rotate(var(--r)); animation: flotte 7s ease-in-out infinite; }
+.calque-portrait { animation-duration: 6s; animation-delay: -2s; }
+.calque-bracelets { animation-duration: 8s; animation-delay: -4s; }
+@keyframes flotte { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-14px) rotate(calc(var(--r) + 1.2deg)); } }
+/* Entrée : les calques glissent en place à l'affichage de la section */
+.physique-visuel.entree .calque { opacity: 0; }
+.physique-visuel.visible .calque-paysage { animation: entree-droite .9s cubic-bezier(.2,.7,.2,1) both, flotte 7s ease-in-out .9s infinite; }
+.physique-visuel.visible .calque-portrait { animation: entree-droite 1s cubic-bezier(.2,.7,.2,1) .15s both, flotte 6s ease-in-out 1.15s infinite; }
+.physique-visuel.visible .calque-bracelets { animation: entree-gauche 1s cubic-bezier(.2,.7,.2,1) .3s both, flotte 8s ease-in-out 1.3s infinite; }
+@keyframes entree-droite { from { opacity: 0; transform: translate(60px, 30px) rotate(calc(var(--r) + 6deg)); } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes entree-gauche { from { opacity: 0; transform: translate(-60px, 40px) rotate(-6deg); } to { opacity: 1; transform: rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) {
+    .calque, .physique-visuel.visible .calque { animation: none !important; opacity: 1 !important; }
+}
+@media (max-width: 991.98px) {
+    .section-physique { padding: 3rem 0; }
+    .physique-grille { grid-template-columns: 1fr; gap: 1.5rem; text-align: center; }
+    .physique-visuel { order: -1; }
+    .physique-texte h2 { font-size: 1.9rem; }
 }
 
 .section-events {
@@ -1436,6 +1479,53 @@
 </style>
 
 <!-- Comment ca marche -->
+{{-- Nos types de billets : e-tickets, tickets imprimés et bracelets --}}
+<section class="section-physique" id="nos-billets">
+    <div class="container">
+        <div class="physique-grille">
+            <div class="physique-texte">
+                <span class="section-tag">{{ __("Nos billets") }}</span>
+                <h2>{{ __("Tickets & bracelets à vos couleurs") }}</h2>
+                <p class="physique-intro">
+                    {{ __("Vendez aussi au guichet : PaxEvent imprime vos tickets et bracelets (Standard, VIP, VVIP), chacun avec un QR code unique scanné à l'entrée par PaxAgent.") }}
+                </p>
+                <div class="physique-actions">
+                    <a href="{{ route('inscriptions.organisateur') }}" class="physique-btn">
+                        {{ __("Créer mon événement") }} <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="https://wa.me/22962836629?text={{ rawurlencode(__('Bonjour PaxEvent, je souhaite générer des QR codes personnalisés pour mon événement.')) }}" class="physique-btn physique-btn-clair" target="_blank" rel="noopener">
+                        <i class="bi bi-qr-code me-2"></i>{{ __("Générer mes QR codes") }}
+                    </a>
+                </div>
+            </div>
+            <div class="physique-visuel" role="img" aria-label="{{ __('Deux tickets et deux bracelets PaxEvent avec QR code') }}">
+                <img class="calque calque-paysage" src="{{ asset('images/visuels/ticket-standard.webp') }}" alt="" width="1000" height="366" loading="lazy">
+                <img class="calque calque-portrait" src="{{ asset('images/visuels/ticket-vvip.webp') }}" alt="" width="520" height="1085" loading="lazy">
+                <img class="calque calque-bracelets" src="{{ asset('images/visuels/bracelets-duo.webp') }}" alt="" width="1160" height="940" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Les calques du visuel « Billets physiques » glissent en place quand la section apparaît
+    (function () {
+        const v = document.querySelector('.physique-visuel');
+        if (!v || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        v.classList.add('entree');
+        const montrer = function () { v.classList.add('visible'); };
+        const obs = new IntersectionObserver(function (entrees) {
+            if (entrees.some(e => e.isIntersecting)) { montrer(); obs.disconnect(); }
+        }, { threshold: 0.1 });
+        obs.observe(v);
+        // Sécurité : jamais de visuel invisible (déjà à l'écran, ou observateur muet)
+        const r = v.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) montrer();
+        setTimeout(function () { if (!v.classList.contains('visible') && v.getBoundingClientRect().top < innerHeight) montrer(); }, 1500);
+    })();
+</script>
+
+
 <section class="section-steps">
     <div class="container">
         <div class="section-header">

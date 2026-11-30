@@ -661,6 +661,34 @@ class MultiDayEvenementTest extends TestCase
         }
     }
 
+    public function test_le_public_voit_les_places_du_plus_grand_jour_et_non_la_somme(): void
+    {
+        $evenement = $this->creerEvenement(20000);
+        $jour1 = $this->creerJour($evenement->id, now()->addDay(), 0, 5000);
+        $this->creerJour($evenement->id, now()->addDays(2), 1, 4000);
+        $tarif = $this->creerTarif($evenement->id, $jour1, 5000);
+        $this->creerBillet($evenement->id, $jour1, $tarif, 200);
+
+        $this->assertSame(4800, $evenement->placesAffichees());
+        $this->assertSame('4 800 places disponibles par jour', $evenement->libellePlaces());
+    }
+
+    public function test_le_bilan_d_un_evenement_passe_est_arrondi_vers_le_bas(): void
+    {
+        $evenement = $this->creerEvenement(5000);
+        $this->creerBillet($evenement->id, null, null, 30);
+        $this->assertNull($evenement->bilanVentes()); // trop peu pour être affiché
+
+        $this->creerBillet($evenement->id, null, null, 840);
+        $this->creerBillet($evenement->id, null, null, 500, ['annule' => true]);
+        $this->creerBillet($evenement->id, null, null, 500, ['statut_paiement' => 'en_attente']);
+        $this->assertSame('Plus de 850 tickets vendus', $evenement->bilanVentes()); // 870
+
+        $gratuit = $this->creerEvenement(5000, 0, null, true);
+        $this->creerBillet($gratuit->id, null, null, 800);
+        $this->assertSame('Plus de 750 participants', $gratuit->bilanVentes()); // « plus de » reste vrai
+    }
+
     private function creerEvenement(int $capacite, int $quotaVendu = 0, ?int $userId = null, bool $gratuit = false): Evenement
     {
         $id = DB::table('evenement')->insertGetId([

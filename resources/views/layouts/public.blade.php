@@ -1418,5 +1418,21 @@
     </script>
 
     <script>document.documentElement.classList.remove('fouc');</script>
+    {{-- Bouton flottant WhatsApp --}}
+    <a href="https://wa.me/22962836629?text={{ rawurlencode(__('Bonjour PaxEvent, ')) }}" class="pax-whatsapp" target="_blank" rel="noopener" aria-label="{{ __('Discuter avec nous sur WhatsApp') }}" title="{{ __('Discuter avec nous sur WhatsApp') }}">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+    <style>
+        .pax-whatsapp {
+            position: fixed; right: 20px; bottom: 20px; z-index: 1040;
+            width: 58px; height: 58px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: #25D366; color: #fff; font-size: 1.85rem; text-decoration: none;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, .45);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .pax-whatsapp:hover { color: #fff; transform: scale(1.07); box-shadow: 0 8px 26px rgba(37, 211, 102, .6); }
+        @media (max-width: 575.98px) { .pax-whatsapp { right: 14px; bottom: 14px; width: 52px; height: 52px; font-size: 1.6rem; } }
+    </style>
 </body>
 </html>

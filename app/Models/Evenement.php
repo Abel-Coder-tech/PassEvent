@@ -587,6 +587,56 @@ class Evenement extends Model
             ->sum('restantes');
     }
 
+    // Places à afficher au public. Multi-jours : celles du jour le plus grand
+    // (additionner les jours ferait croire à 20 000 places pour 4 × 5 000).
+    public function placesAffichees(): int
+    {
+        if (! $this->estMultiJour()) {
+            return $this->placesRestantesTotales();
+        }
+
+        return (int) $this->placesParJour()
+            ->reject(fn (array $ligne) => $ligne['termine'])
+            ->max('restantes');
+    }
+
+    // « 1 200 places disponibles », ou « 5 000 places disponibles par jour ».
+    public function libellePlaces(): string
+    {
+        $texte = number_format($this->placesAffichees(), 0, ',', ' ').' '.$this->getTextes()['places'];
+
+        return $this->estMultiJour() ? $texte.' '.__('par jour') : $texte;
+    }
+
+    // Bilan d'un événement passé, arrondi vers le bas : « Plus de 800 tickets
+    // vendus ». Rien sous 50 billets, pour ne pas desservir l'organisateur.
+    public function bilanVentes(): ?string
+    {
+        $n = (int) Ticket::query()
+            ->where('evenement_id', $this->id)
+            ->where('statut_paiement', 'payé')
+            ->where(fn (Builder $q) => $q->whereNull('annule')->orWhere('annule', false))
+            ->sum('quantite');
+
+        if ($n < 50) {
+            return null;
+        }
+
+        $pas = match (true) {
+            $n < 100 => 10,
+            $n < 1000 => 50,
+            $n < 10000 => 500,
+            default => 1000,
+        };
+        // « Plus de » doit rester vrai : 800 tout rond devient « plus de 750 »
+        $arrondi = intdiv($n - 1, $pas) * $pas;
+        $chiffre = number_format($arrondi, 0, ',', ' ');
+
+        return $this->gratuit
+            ? __('Plus de :n participants', ['n' => $chiffre])
+            : __('Plus de :n tickets vendus', ['n' => $chiffre]);
+    }
+
     // Détail de la jauge de chaque jour, pour l'affichage « total + par jour ».
     // @return Collection<int, array{jour: EvenementDate, capacite: int, occupees: int, restantes: int, termine: bool}>
     public function placesParJour(): Collection

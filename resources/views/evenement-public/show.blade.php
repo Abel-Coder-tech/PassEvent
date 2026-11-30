@@ -93,8 +93,12 @@
                             <span><i class="bi bi-clock"></i> {{ $evenement->date_event->format('H:i') }}</span>
                         @endif
                         <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
-                        @if(!$estComplet)
-                            <span><i class="bi bi-people"></i> {{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ __('places') }}</span>
+                        @if($evenementPasse ?? false)
+                            @if($bilan = $evenement->bilanVentes())
+                                <span><i class="bi bi-people"></i> {{ $bilan }}</span>
+                            @endif
+                        @elseif(!$estComplet)
+                            <span><i class="bi bi-people"></i> {{ $evenement->libellePlaces() }}</span>
                         @endif
                     </div>
                 </div>
@@ -144,7 +148,20 @@
 
                 <!-- Achat -->
                 <div class="show-purchase-wrap" id="reserver">
-                    @if(($venteCloturee ?? false) || ($evenementPasse ?? false))
+                    @if($evenementPasse ?? false)
+                        <div class="show-card text-center py-4">
+                            <div class="show-lock-icon" style="background:#eef0f2;color:#6c757d;"><i class="bi bi-check-lg"></i></div>
+                            <h5 style="font-weight:700; margin-bottom:0.25rem;">{{ __('Événement terminé') }}</h5>
+                            <p class="show-card-text mb-3">
+                                @if($bilan = $evenement->bilanVentes())
+                                    {{ __('Merci à tous ceux qui étaient là !') }} {{ $bilan }}.
+                                @else
+                                    {{ __('Merci à tous ceux qui étaient là !') }}
+                                @endif
+                            </p>
+                            <a href="{{ route('evenements.public') }}" class="btn btn-outline-secondary rounded-pill px-4">{{ __('Voir les prochains événements') }}</a>
+                        </div>
+                    @elseif($venteCloturee ?? false)
                         <div class="show-card text-center py-4">
                             <div class="show-lock-icon"><i class="bi bi-lock-fill"></i></div>
                             <h5 style="color:var(--danger); font-weight:700; margin-bottom:0.25rem;">{{ $textes['cloturee'] }}</h5>
@@ -190,7 +207,7 @@
                             <div class="show-ticket-icon"><i class="bi bi-ticket-perforated"></i></div>
                             <div>
                                 <h5 class="fw-bold mb-0">{{ $textes['participer_gratuit'] }}</h5>
-                                <small class="text-muted">{{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ $textes['places'] }}@if($multiJour) · {{ __('valable tous les jours') }} @endif</small>
+                                <small class="text-muted">{{ $evenement->libellePlaces() }}</small>
                             </div>
                         </div>
                         <hr class="my-3">
@@ -236,7 +253,7 @@
                                 <div class="show-ticket-icon"><i class="bi bi-ticket-perforated"></i></div>
                                 <div>
                                     <h5 class="fw-bold mb-0">{{ $textes['acheter'] }}</h5>
-                                    <small class="text-muted">{{ number_format($placesRestantesTotales, 0, ',', ' ') }} {{ $textes['places'] }}</small>
+                                    <small class="text-muted">{{ $evenement->libellePlaces() }}</small>
                                 </div>
                             </div>
                             <hr class="my-3">
