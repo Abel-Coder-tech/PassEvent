@@ -56,6 +56,22 @@ class CapaciteBilletsPhysiquesTest extends TestCase
         $this->assertFalse($evenement->fresh()->aPlacePour($tarif->fresh(), 1));
     }
 
+    public function test_les_cartes_publiques_affichent_les_places_restantes_apres_billets_physiques(): void
+    {
+        [, $evenement, $tarif] = $this->evenementSimple(10, 10);
+        $this->creerTicket($evenement->id, $tarif->id, 4);
+
+        // Le compteur historique reste à 0 : la carte doit lire les billets actifs,
+        // comme la fiche de l'événement.
+        $this->assertSame(0, (int) $evenement->quota_vendu);
+
+        $this->get(route('accueil'))
+            ->assertOk()
+            ->assertSee('Concert capacité')
+            ->assertSee('6 places')
+            ->assertSee('40%');
+    }
+
     public function test_un_billet_physique_suit_le_jour_de_son_tarif_et_un_pack_couvre_tous_les_jours(): void
     {
         [$organisateur, $evenement] = $this->evenementSimple(10, 10);

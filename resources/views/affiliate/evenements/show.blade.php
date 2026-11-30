@@ -5,7 +5,7 @@
 @php
     $fmt = fn ($v) => number_format((float) $v, 0, ',', ' ');
     $fmtPct = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ' '), '0'), ',');
-    $placesRestantes = max(0, (int) $evenement->capacite - (int) $evenement->quota_vendu);
+    $placesRestantes = $evenement->placesRestantesTotales();
     $descriptionPartage = implode(' · ', array_filter([
         $evenement->date_event?->format('d/m/Y à H:i'),
         $evenement->lieu,
