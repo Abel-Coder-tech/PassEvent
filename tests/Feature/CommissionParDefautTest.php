@@ -19,7 +19,7 @@ class CommissionParDefautTest extends TestCase
         $e = Evenement::create(['user_id' => $org->id, 'titre' => 'Concert', 'date_event' => now()->addWeek(),
             'lieu' => 'Cotonou', 'capacite' => 100, 'statut' => 'publié', 'gratuit' => false]);
 
-        $this->assertSame(10.0, $e->fresh()->commissionEffective()); // taux initial
+        $this->assertSame(5.0, $e->fresh()->commissionEffective()); // taux initial
 
         Setting::set('commission_defaut', 8);
         $this->assertSame(8.0, $e->fresh()->commissionEffective());
@@ -37,12 +37,12 @@ class CommissionParDefautTest extends TestCase
         $sa = User::factory()->create(['role' => 'super_admin', 'statut' => 'actif']);
 
         $this->actingAs($sa, 'superadmin')
-            ->put(route('superadmin.parametres.commission-defaut.update'), ['commission_defaut' => 7.5])
+            ->put(route('superadmin.parametres.commission-defaut.update'), ['commission_defaut' => 4.5])
             ->assertSessionHasNoErrors();
-        $this->assertSame(7.5, Setting::commissionParDefaut());
+        $this->assertSame(4.5, Setting::commissionParDefaut());
 
         $this->actingAs($sa, 'superadmin')
-            ->put(route('superadmin.parametres.commission-defaut.update'), ['commission_defaut' => 150])
-            ->assertSessionHasErrors('commission_defaut');
+            ->put(route('superadmin.parametres.commission-defaut.update'), ['commission_defaut' => 6])
+            ->assertSessionHasErrors('commission_defaut'); // plafond : 5 %
     }
 }

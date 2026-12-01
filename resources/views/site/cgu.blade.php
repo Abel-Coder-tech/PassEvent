@@ -106,7 +106,7 @@
                             <p class="mb-1 fw-semibold">8.3. Politique de remboursement</p>
                             <ul>
                                 <li><strong>Principe :</strong> Les tickets ne sont ni échangeables ni remboursables.</li>
-                                <li><strong>Cas d'annulation par l'organisateur :</strong> Les tickets sont remboursés aux acheteurs à hauteur de 90% du montant pour tout paiement effectué par mobile money ou espèces (remboursement assuré selon le cas par PaxEvent ou par l'organisateur).</li>
+                                <li><strong>Cas d'annulation par l'organisateur :</strong> Les tickets sont remboursés aux acheteurs à hauteur de 95% du montant pour tout paiement effectué par mobile money ou espèces (remboursement assuré selon le cas par PaxEvent ou par l'organisateur).</li>
                                 <li><strong>Cas d'erreur technique imputable à PaxEvent :</strong> En cas de double facturation avérée, PaxEvent annule le doublon et procède au remboursement du montant à l'acheteur.</li>
                             </ul>
 
@@ -119,7 +119,7 @@
                             <p class="mb-1 fw-semibold">9.2. Tarifs et commissions de PaxEvent</p>
                             <ul>
                                 <li><strong>Événements gratuits :</strong> L'accès à la plateforme et la billetterie à 0 FCFA sont 100% gratuits (sans commission, sous réserve de quotas).</li>
-                                <li><strong>Événements payants :</strong> PaxEvent prélève une commission automatique de 5% à 10% sur chaque ticket vendu.</li>
+                                <li><strong>Événements payants :</strong> PaxEvent prélève une commission automatique de 3% à 5% sur chaque ticket vendu.</li>
                                 <li>Les services additionnels (campagnes marketing SMS/WhatsApp/Mail, terminaux physiques, agents supplémentaires) font l'objet d'une facturation à la demande.</li>
                             </ul>
                             <p class="mb-1 fw-semibold">9.3. Gestion du personnel et des ventes sur place</p>
@@ -152,7 +152,7 @@
 
                             <h6 class="fw-bold mt-4 mb-2">11. Modification, report ou annulation de l'événement</h6>
                             <p><strong>Information immédiate :</strong> En cas de modification majeure (changement de lieu, de date ou d'horaire) ou d'annulation de l'événement, l'Organisateur doit immédiatement en informer PaxEvent ainsi que tous les Acheteurs ayant déjà réservé une place.</p>
-                            <p><strong>Responsabilité financière :</strong> En cas d'annulation définitive, l'Organisateur assume la responsabilité légale et financière du remboursement intégral ou partiel à hauteur de 90% de la valeur faciale des billets auprès des Acheteurs, conformément aux CGV.</p>
+                            <p><strong>Responsabilité financière :</strong> En cas d'annulation définitive, l'Organisateur assume la responsabilité légale et financière du remboursement intégral ou partiel à hauteur de 95% de la valeur faciale des billets auprès des Acheteurs, conformément aux CGV.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">12. Reversement des recettes et commissions</h6>
                             <p><strong>Commissions de PaxEvent :</strong> En contrepartie du service de billetterie, de gestion des transactions et de maintenance, PaxEvent perçoit une commission sur chaque billet vendu. Les modalités de cette commission sont fixées par contrat de partenariat individuel avec l'Organisateur.</p>

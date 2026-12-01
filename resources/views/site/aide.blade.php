@@ -178,7 +178,7 @@
                         </h2>
                         <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body">
-                                Non, les tickets ne sont pas remboursables, sauf dans le cas exceptionnel où l'événement est annulé par l'organisateur. Selon le cas d'annulation qui se présente, les remboursements seront effectués soit directement par PaxEvent ou par l'organisateur à hauteur de 90% du montant du ticket, aux acheteurs. Pour toute réclamation ou problème rencontré, vous pouvez contacter le service client de PaxEvent ou vous adresser directement à l'organisateur de l'événement.
+                                Non, les tickets ne sont pas remboursables, sauf dans le cas exceptionnel où l'événement est annulé par l'organisateur. Selon le cas d'annulation qui se présente, les remboursements seront effectués soit directement par PaxEvent ou par l'organisateur à hauteur de 95% du montant du ticket, aux acheteurs. Pour toute réclamation ou problème rencontré, vous pouvez contacter le service client de PaxEvent ou vous adresser directement à l'organisateur de l'événement.
                             </div>
                         </div>
                     </div>
@@ -479,7 +479,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accéder à un événement sur paxevent.com est <strong>gratuit</strong>.</li>
                                     <li>Publier un événement sur paxevent.com est <strong>entièrement gratuit</strong>.</li>
-                                    <li>PaxEvent perçoit une commission de <strong>5% à 10%</strong> sur chaque ticket vendu. (ex : Sur un ticket de 1 000 FCFA, PaxEvent perçoit 50 à 100 FCFA et vous recevez 900 à 950 FCFA net).</li>
+                                    <li>PaxEvent perçoit une commission de <strong>3% à 5%</strong> sur chaque ticket vendu. (ex : Sur un ticket de 1 000 FCFA, PaxEvent perçoit 30 à 50 FCFA et vous recevez 950 à 970 FCFA net).</li>
                                     <li>PaxEvent ne perçoit aucune commission sur les événements gratuits, toutefois le nombre de tickets gratuits générés par événement pourrait être limité.</li>
                                     <li>PaxEvent facture à la demande l'utilisation des services additionnels suivants :<br>
                                         - la création de plus de 2 comptes Agents (scan et vente)<br>
@@ -523,7 +523,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>Commission 5% à 10%</span>
+                            <span>Commission 3% à 5%</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

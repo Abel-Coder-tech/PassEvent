@@ -178,7 +178,7 @@
                         </h2>
                         <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                             <div class="accordion-body">
-                                No, tickets are non-refundable, except in the exceptional case where the event is cancelled by the organizer. Depending on the cancellation case, buyers will be refunded 90% of the ticket price, either directly by PaxEvent or by the organizer. For any claim or problem, you can contact PaxEvent customer service or reach out directly to the event organizer.
+                                No, tickets are non-refundable, except in the exceptional case where the event is cancelled by the organizer. Depending on the cancellation case, buyers will be refunded 95% of the ticket price, either directly by PaxEvent or by the organizer. For any claim or problem, you can contact PaxEvent customer service or reach out directly to the event organizer.
                             </div>
                         </div>
                     </div>
@@ -479,7 +479,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accessing an event on paxevent.com is <strong>free</strong>.</li>
                                     <li>Publishing an event on paxevent.com is <strong>completely free</strong>.</li>
-                                    <li>PaxEvent charges a commission of <strong>5% to 10%</strong> on each ticket sold (e.g. on a 1,000 FCFA ticket, PaxEvent takes 50 to 100 FCFA and you receive 900 to 950 FCFA net).</li>
+                                    <li>PaxEvent charges a commission of <strong>3% to 5%</strong> on each ticket sold (e.g. on a 1,000 FCFA ticket, PaxEvent takes 30 to 50 FCFA and you receive 950 to 970 FCFA net).</li>
                                     <li>PaxEvent charges no commission on free events, although the number of free tickets per event may be limited.</li>
                                     <li>PaxEvent charges on request for the following additional services:<br>
                                         - creating more than 2 agent accounts (scan and sales)<br>
@@ -523,7 +523,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>5% to 10% commission</span>
+                            <span>3% to 5% commission</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

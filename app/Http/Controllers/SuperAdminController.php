@@ -228,7 +228,7 @@ class SuperAdminController extends Controller
         $commissionPlateforme = round($commissionParEvenement->sum(function ($groupe) use ($evenementsCommission) {
             return $groupe->total * ($evenementsCommission->get($groupe->evenement_id)?->commissionEffective() ?? \App\Models\Setting::commissionParDefaut()) / 100;
         }), 2); // Commission effective par événement
-        $commissionPct = $recettesGlobales > 0 ? round($commissionPlateforme / $recettesGlobales * 100, 1) : 10;
+        $commissionPct = $recettesGlobales > 0 ? round($commissionPlateforme / $recettesGlobales * 100, 1) : \App\Models\Setting::commissionParDefaut();
 
         $messagesNonLus = Message::where('lu', false)->whereNull('user_id')->count();
         $newsletterCount = Newsletter::where('actif', true)->count();
@@ -1824,7 +1824,7 @@ class SuperAdminController extends Controller
     {
         $validated = $request->validate([
             'ventes_especes' => 'nullable|in:toujours,jamais',
-            'commission_pourcentage' => 'nullable|numeric|min:0|max:10',
+            'commission_pourcentage' => 'nullable|numeric|min:0|max:5',
             'max_agents_vente' => 'nullable|integer|in:0,5,10',
         ]);
 
@@ -1857,7 +1857,7 @@ class SuperAdminController extends Controller
     {
         $validated = $request->validate([
             'ventes_especes' => 'nullable|in:toujours,jamais',
-            'commission_pourcentage' => 'nullable|numeric|min:0|max:10',
+            'commission_pourcentage' => 'nullable|numeric|min:0|max:5',
         ]);
 
         $nouveau = $this->normaliserControles($validated);
@@ -1972,7 +1972,7 @@ class SuperAdminController extends Controller
         $validated = $request->validate([
             'portee' => 'required|in:dashboard,evenement',
             'evenement_id' => 'nullable|integer',
-            'commission_pourcentage' => 'nullable|numeric|min:0|max:10',
+            'commission_pourcentage' => 'nullable|numeric|min:0|max:5',
         ]);
 
         $valeur = (isset($validated['commission_pourcentage']) && $validated['commission_pourcentage'] !== '')

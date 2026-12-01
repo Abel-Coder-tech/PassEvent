@@ -1036,7 +1036,7 @@ class Evenement extends Model
     // Seuil mobile money atteint pour débloquer les ventes espèces (15 % de la capacité)
     public const SEUIL_ESPECES_PCT = 15;
 
-    // Commission effective : spécifique (événement) > défaut (organisateur) > global 10 %
+    // Commission effective : spécifique (événement) > défaut (organisateur) > taux global du super admin (5 % au départ)
     public function commissionEffective(): float
     {
         return (float) ($this->commission_pourcentage ?? $this->user?->commission_pourcentage ?? Setting::commissionParDefaut());

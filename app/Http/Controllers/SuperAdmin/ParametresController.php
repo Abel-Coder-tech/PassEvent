@@ -21,12 +21,12 @@ class ParametresController extends Controller
     public function updateCommissionDefaut(Request $request)
     {
         $validated = $request->validate([
-            'commission_defaut' => 'required|numeric|min:0|max:100',
+            'commission_defaut' => 'required|numeric|min:0|max:5',
         ], [
             'commission_defaut.required' => 'Le taux de commission est obligatoire.',
             'commission_defaut.numeric' => 'Le taux doit être un nombre.',
             'commission_defaut.min' => 'Le taux ne peut pas être négatif.',
-            'commission_defaut.max' => 'Le taux ne peut pas dépasser 100%.',
+            'commission_defaut.max' => 'Le taux ne peut pas dépasser 5 %.',
         ]);
 
         Setting::set('commission_defaut', (float) $validated['commission_defaut']);

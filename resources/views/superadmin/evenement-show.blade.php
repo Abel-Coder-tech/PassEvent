@@ -125,7 +125,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small fw-semibold mb-1">Commission (%)</label>
-                            <input type="number" name="commission_pourcentage" class="sa-form-control" min="0" max="10" step="0.5" value="{{ $evenement->commission_pourcentage }}" placeholder="Héritage ({{ $labelCommissionEffectif }} %)">
+                            <input type="number" name="commission_pourcentage" class="sa-form-control" min="0" max="5" step="0.5" value="{{ $evenement->commission_pourcentage }}" placeholder="Héritage ({{ $labelCommissionEffectif }} %)">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small fw-semibold mb-1">Agents de vente (max)</label>
@@ -495,7 +495,7 @@
                     return $valeur === 'toujours' ? 'Toujours' : ($valeur === 'jamais' ? 'Jamais' : 'Héritage');
                 }
                 if ($champ === 'commission_pourcentage') {
-                    return $valeur === null || $valeur === '' ? 'Défaut (10 %)' : number_format((float) $valeur, 2, ',', '') . ' %';
+                    return $valeur === null || $valeur === '' ? 'Défaut ('.rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',').' %'.')' : number_format((float) $valeur, 2, ',', '') . ' %';
                 }
                 if ($champ === 'max_agents_vente') {
                     if ($valeur === null || $valeur === '') return 'Défaut (2 agents)';

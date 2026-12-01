@@ -360,7 +360,7 @@ class User extends Authenticatable
         return max(0, $stats['totalTickets'] - $enCours - $commission - $retires);
     }
 
-    // Commission par défaut de l'organisateur (null = 10 % global)
+    // Commission par défaut de l'organisateur (null = taux global du super admin, 5 % au départ)
     public function commissionPourcentage(): float
     {
         return (float) ($this->commission_pourcentage ?? Setting::commissionParDefaut());

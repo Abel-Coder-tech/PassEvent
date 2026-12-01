@@ -25,7 +25,7 @@
                     <div class="mb-3">
                         <label class="form-label">Taux de commission (%)</label>
                         <div class="input-group">
-                            <input type="number" step="0.01" min="0" max="100" name="commission_defaut" class="sa-form-control @error('commission_defaut') is-invalid @enderror" value="{{ old('commission_defaut', $commissionDefaut) }}" required>
+                            <input type="number" step="0.01" min="0" max="5" name="commission_defaut" class="sa-form-control @error('commission_defaut') is-invalid @enderror" value="{{ old('commission_defaut', $commissionDefaut) }}" required>
                             <span class="input-group-text">%</span>
                         </div>
                         @error('commission_defaut')

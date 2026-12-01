@@ -58,7 +58,7 @@ class ContratServiceTest extends TestCase
 
         $data = app(ContratService::class)->viewData($user);
 
-        $this->assertSame(10.0, $data['commission_eticket']);
+        $this->assertSame(5.0, $data['commission_eticket']);
     }
 
     public function test_event_specific_commission_does_not_change_the_contract_rate(): void

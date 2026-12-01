@@ -25,7 +25,7 @@ class Setting extends Model
 
     // Taux de commission PaxEvent appliqué quand ni l'événement ni
     // l'organisateur n'ont de taux propre. Réglable par le super admin.
-    public const COMMISSION_DEFAUT_INITIALE = 10.0;
+    public const COMMISSION_DEFAUT_INITIALE = 5.0;
 
     public static function commissionParDefaut(): float
     {

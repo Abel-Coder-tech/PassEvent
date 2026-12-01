@@ -240,7 +240,7 @@ class LotPhysique extends Model
         ];
     }
 
-    // Commission effective du lot : spécifique (lot) > événement > organisateur > global 10 %
+    // Commission effective du lot : spécifique (lot) > événement > organisateur > taux global du super admin (5 % au départ)
     public function commissionEffective(): float
     {
         if ($this->commission_pourcentage !== null && $this->commission_pourcentage !== '') {

@@ -106,7 +106,7 @@
                             <p class="mb-1 fw-semibold">8.3. Refund policy</p>
                             <ul>
                                 <li><strong>Principle:</strong> Tickets can neither be exchanged nor refunded.</li>
-                                <li><strong>Cancellation by the organizer:</strong> Tickets are refunded to buyers at 90% of the amount for any payment made by Mobile Money or cash (refund handled by PaxEvent or the organizer depending on the case).</li>
+                                <li><strong>Cancellation by the organizer:</strong> Tickets are refunded to buyers at 95% of the amount for any payment made by Mobile Money or cash (refund handled by PaxEvent or the organizer depending on the case).</li>
                                 <li><strong>Technical error attributable to PaxEvent:</strong> In case of proven double charging, PaxEvent cancels the duplicate and refunds the amount to the buyer.</li>
                             </ul>
 
@@ -119,7 +119,7 @@
                             <p class="mb-1 fw-semibold">9.2. PaxEvent fees and commissions</p>
                             <ul>
                                 <li><strong>Free events:</strong> Access to the platform and 0 FCFA ticketing are 100% free (no commission, subject to quotas).</li>
-                                <li><strong>Paid events:</strong> PaxEvent automatically deducts a commission of 5% to 10% on each ticket sold.</li>
+                                <li><strong>Paid events:</strong> PaxEvent automatically deducts a commission of 3% to 5% on each ticket sold.</li>
                                 <li>Additional services (SMS/WhatsApp/email marketing campaigns, physical terminals, extra agents) are invoiced on request.</li>
                             </ul>
                             <p class="mb-1 fw-semibold">9.3. Staff and on-site sales management</p>
@@ -152,7 +152,7 @@
 
                             <h6 class="fw-bold mt-4 mb-2">11. Event changes, postponement or cancellation</h6>
                             <p><strong>Immediate notice:</strong> In case of a major change (venue, date or time) or cancellation of the event, the Organizer must immediately inform PaxEvent and all Buyers who have already booked.</p>
-                            <p><strong>Financial responsibility:</strong> In case of permanent cancellation, the Organizer bears the legal and financial responsibility for refunding Buyers in full or in part, up to 90% of the tickets' face value, in accordance with the Terms of Sale.</p>
+                            <p><strong>Financial responsibility:</strong> In case of permanent cancellation, the Organizer bears the legal and financial responsibility for refunding Buyers in full or in part, up to 95% of the tickets' face value, in accordance with the Terms of Sale.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">12. Payout of revenue and commissions</h6>
                             <p><strong>PaxEvent commissions:</strong> In return for the ticketing, transaction management and maintenance service, PaxEvent receives a commission on each ticket sold. The terms of this commission are set in an individual partnership agreement with the Organizer.</p>

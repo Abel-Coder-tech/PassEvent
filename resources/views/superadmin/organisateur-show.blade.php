@@ -373,7 +373,7 @@
     <div class="sa-card mb-4">
         <div class="sa-card-header">
             <span><i class="bi bi-percent me-2" style="color: var(--sa-primary);"></i>Commission</span>
-            <span class="text-muted" style="font-size:0.8rem;">Spécifique événement &gt; dashboard &gt; défaut 10 %</span>
+            <span class="text-muted" style="font-size:0.8rem;">Spécifique événement &gt; dashboard &gt; défaut {{ rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',') }} %</span>
         </div>
         <div class="sa-card-body">
             <form action="{{ route('superadmin.organisateurs.commission', $user) }}" method="POST">
@@ -397,7 +397,7 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold mb-1">Commission (%)</label>
-                        <input type="number" name="commission_pourcentage" class="sa-form-control" min="0" max="10" step="0.5" placeholder="Défaut : 10 %">
+                        <input type="number" name="commission_pourcentage" class="sa-form-control" min="0" max="5" step="0.5" placeholder="Défaut : {{ rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',') }} %">
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="sa-btn sa-btn-primary w-100"><i class="bi bi-check-lg"></i>Mettre à jour</button>
@@ -416,7 +416,7 @@
 
             @php
                 $commissionsParEvenement = $evenements->filter(fn($ev) => $ev->commission_pourcentage !== null);
-                $labelCommission = fn($v) => $v === null || $v === '' ? 'Défaut (10 %)' : number_format((float) $v, 1, ',', ' ') . ' %';
+                $labelCommission = fn($v) => $v === null || $v === '' ? 'Défaut ('.rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',').' %'.')' : number_format((float) $v, 1, ',', ' ') . ' %';
             @endphp
             @if($user->commission_pourcentage !== null || $commissionsParEvenement->isNotEmpty())
             <div class="table-responsive mt-3">
@@ -460,7 +460,7 @@
             @else
             <p class="text-muted small mb-0 mt-3">
                 <i class="bi bi-info-circle me-1"></i>
-                Aucun réglage : la commission par défaut (10 %) s'applique sur tous les événements.
+                Aucun réglage : la commission par défaut ({{ rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',') }} %) s'applique sur tous les événements.
             </p>
             @endif
         </div>
@@ -710,7 +710,7 @@
     <div class="sa-card-body p-0">
         @php
             $labelsEspeces = [null => 'Auto (règle 15 %)', 'toujours' => 'Toujours', 'jamais' => 'Jamais'];
-            $labelsCommission = fn($v) => $v === null || $v === '' ? 'Défaut (10 %)' : number_format((float) $v, 2, ',', '') . ' %';
+            $labelsCommission = fn($v) => $v === null || $v === '' ? 'Défaut ('.rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',').' %'.')' : number_format((float) $v, 2, ',', '') . ' %';
             $champsControles = ['ventes_especes' => 'Ventes espèces', 'commission_pourcentage' => 'Commission'];
         @endphp
         <table class="sa-table">

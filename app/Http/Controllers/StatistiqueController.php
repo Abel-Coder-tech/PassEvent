@@ -62,7 +62,7 @@ class StatistiqueController extends Controller
             'paiementsEchoues',
             'periode',
             'periodeGraphique'
-        ))->with('commissionPct', \Illuminate\Support\Facades\Auth::user()?->commissionPourcentage() ?? 10);
+        ))->with('commissionPct', \Illuminate\Support\Facades\Auth::user()?->commissionPourcentage() ?? \App\Models\Setting::commissionParDefaut());
     }
 
     // Calcule les statistiques principales avec évolution par rapport à la période précédente

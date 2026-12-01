@@ -57,7 +57,7 @@
                             <h6 class="fw-bold mt-4 mb-2">5. Prices and payment</h6>
                             <p>Prices on PaxEvent are shown in CFA francs (XOF), all taxes included. Transaction fees are not included and are payable by the buyer. Transactions are processed and secured through partner payment gateways (FedaPay, Kkiapay). The charge is immediate once the transaction is confirmed.</p>
                             <p class="mb-1 fw-semibold">5.1. Commissions and service fees</p>
-                            <p>PaxEvent charges organizers a commission of 5% to 10% on each ticket sold.</p>
+                            <p>PaxEvent charges organizers a commission of 3% to 5% on each ticket sold.</p>
                             <p>On request, PaxEvent also charges organizers for additional services (marketing, APK, terminals, members). These fees are clearly shown when the order is confirmed, before final payment.</p>
                             <p>If the event is cancelled or a ticket is refunded, the Platform's commission or service fees remain permanently due to PaxEvent and will not be refunded, as they pay for an order-processing service that has already been fully performed.</p>
                             <p class="mb-1 fw-semibold">5.2. Network incidents and Mobile Money bugs</p>
@@ -71,19 +71,19 @@
                             <p><strong>No-refund principle:</strong> purchased tickets can neither be refunded nor exchanged on PaxEvent or with organizers.</p>
                             <p><strong>Refund principles:</strong></p>
                             <ul>
-                                <li>If the event is cancelled, purchased tickets are refunded to buyers at 90% to 95% of the amount only; the PaxEvent platform's service fees (5% to 10% of tickets sold) remain non-refundable.</li>
+                                <li>If the event is cancelled, purchased tickets are refunded to buyers at 95% to 97% of the amount only; the PaxEvent platform's service fees (3% to 5% of tickets sold) remain non-refundable.</li>
                                 <li>In case of proven technical errors attributable to PaxEvent (double charging, tickets not issued): missing tickets are regenerated, duplicate charges are cancelled and the amounts are automatically and fully returned to buyers.</li>
                             </ul>
                             <p class="mb-1">Refunds are handled by the following parties:</p>
                             <ul>
                                 <li>By PaxEvent, fully or partly, up to the funds it holds.</li>
                                 <li>By organizers, fully or partly depending on the circumstances of the cancellation and up to the funds already withdrawn.</li>
-                                <li>Jointly by PaxEvent and the organizer, at 90% to 95% of each ticket's price and according to the funds each of them holds.</li>
+                                <li>Jointly by PaxEvent and the organizer, at 95% to 97% of each ticket's price and according to the funds each of them holds.</li>
                             </ul>
                             <p class="mb-1 fw-semibold">6.1. Specific refund policy (for organizers and buyers)</p>
                             <p>PaxEvent acts solely as a sales intermediary. The decision to cancel an event is the exclusive responsibility of the event organizer.</p>
-                            <p><strong>Event cancellation:</strong> If the Organizer cancels their event, they are legally required to refund 90% to 95% of the tickets' face value to Buyers. The Organizer must then make the refunds directly or instruct PaxEvent to carry them out technically.</p>
-                            <p><strong>Non-refundable fees:</strong> In accordance with article 5.1, the commissions and service fees charged by PaxEvent remain permanently due to the platform. Only 90% to 95% of the net ticket value set by the Organizer will be returned to the Buyer.</p>
+                            <p><strong>Event cancellation:</strong> If the Organizer cancels their event, they are legally required to refund 95% to 97% of the tickets' face value to Buyers. The Organizer must then make the refunds directly or instruct PaxEvent to carry them out technically.</p>
+                            <p><strong>Non-refundable fees:</strong> In accordance with article 5.1, the commissions and service fees charged by PaxEvent remain permanently due to the platform. Only 95% to 97% of the net ticket value set by the Organizer will be returned to the Buyer.</p>
                             <p><strong>Technical process:</strong> Refunds approved by the Organizer are credited directly to the Mobile Money account (MTN, Moov, Celtiis, etc.) used for the original purchase. Processing times depend on payment aggregators and telecom operators (usually between 24 hours and 5 business days).</p>
 
                             <h6 class="fw-bold mt-4 mb-2">7. Recovering a lost ticket</h6>
