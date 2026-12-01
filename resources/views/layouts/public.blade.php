@@ -127,8 +127,8 @@
         .hero-title, .ev-hero-title, .aide-hero-title, .contact-hero-title, .aff-tete h1 {
             font-family: 'Neometric', 'Poppins', sans-serif !important;
             font-weight: 800 !important;
-            font-style: italic;
-            letter-spacing: -0.035em;
+            font-style: normal;
+            letter-spacing: -0.03em;
         }
     </style>
     <script>document.documentElement.classList.add('fouc');</script>

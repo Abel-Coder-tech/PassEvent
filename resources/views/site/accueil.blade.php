@@ -153,7 +153,7 @@
         /* Même police que le « Pax » de PaxAgent */
         font-family: 'Neometric', 'Poppins', sans-serif;
         font-weight: 800;
-        font-style: italic;
+        font-style: normal;
         letter-spacing: -0.035em;
         align-items: center;
         font-size: 3.4rem;
@@ -1121,9 +1121,9 @@
 .physique-visuel { position: relative; aspect-ratio: 16 / 10; max-width: 560px; margin-left: auto; width: 100%; }
 .calque { position: absolute; height: auto; will-change: transform; filter: drop-shadow(0 22px 34px rgba(33,28,49,0.22)); }
 /* Deux tickets tenus en éventail, debout et inclinés (comme une photo prise en main) */
-.calque-paysage { left: -14%; top: 36%; width: 66%; --r: -70deg; z-index: 2; }
-.calque-portrait { left: 2%; top: 28%; width: 66%; --r: -64deg; z-index: 1; }
-.calque-bracelets { left: 47%; bottom: 2%; width: 53%; --r: 0deg; z-index: 3; filter: drop-shadow(0 26px 30px rgba(33,28,49,0.25)); }
+.calque-paysage { left: -10%; top: 38%; width: 58%; --r: -70deg; z-index: 2; }
+.calque-portrait { left: 4%; top: 30%; width: 58%; --r: -64deg; z-index: 1; }
+.calque-bracelets { left: 55%; bottom: 6%; width: 45%; --r: 0deg; z-index: 3; filter: drop-shadow(0 26px 30px rgba(33,28,49,0.25)); }
 .calque { transform: rotate(var(--r)); animation: flotte 7s ease-in-out infinite; }
 .calque-portrait { animation-duration: 6s; animation-delay: -2s; }
 .calque-bracelets { animation-duration: 8s; animation-delay: -4s; }
