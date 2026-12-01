@@ -47,7 +47,7 @@
             <div class="col-lg-6 d-flex flex-column align-items-center justify-content-center text-center text-lg-start">
                 <span class="hero-chip">{{ __("Billetterie en ligne 100% Bénin") }}</span>
                 <h1 class="hero-title align-items-center justify-content-center text-center text-center">{{ __("Achetez et vendez") }} <span style="color: #542680; display: block;"> {{ __("rapidement vos tickets") }} </span></h1>
-                <p class="hero-subtitle align-items-center justify-content-center text-center">{{ __("La solution simple et rapide pour gérer vos événements et vendre vos billets en ligne.") }}</p>
+                <p class="hero-subtitle align-items-center justify-content-center text-center">{{ __("La solution simple et rapide pour gérer vos événements et vendre vos billets en ligne et en physique.") }}</p>
                 <div class="hero-actions">
                     <a href="{{ route('evenements.public') }}" class="btn-hero-primary">
                         {{ __("Acheter un ticket") }} <i class="bi bi-arrow-right ms-1"></i>
