@@ -4,7 +4,7 @@
     {{-- Polices de remplacement pour le titre PaxAgent (voir .app-titre-pax / .app-titre-agent) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@1,800&family=Merienda:wght@800&display=swap&text=PaxAgent" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@800&display=swap&text=PaxAgent" rel="stylesheet">
 @endpush
 
 @section('title', __('PaxEvent - Billetterie en ligne au Bénin'))
@@ -150,13 +150,16 @@
     }
 
     .hero-title {
-        font-family: 'Neomatric Alt Black', sans-serif;
-        font-weight: 1000;
+        /* Même police que le « Pax » de PaxAgent */
+        font-family: 'Neometric', 'Poppins', sans-serif;
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: -0.035em;
         align-items: center;
-        font-size: 3.2rem;
+        font-size: 3.4rem;
         color: #211C31;
-        margin: 0 0 0.75rem;
-        line-height: 1.12;
+        margin: 0 0 0.9rem;
+        line-height: 1.08;
         animation: heroFadeUp 0.6s ease forwards;
     }
     .hero-subtitle {
@@ -1675,6 +1678,59 @@
 </style>
 
 <!-- CTA Recuperation -->
+{{-- Programme d'affiliation : lien visible depuis l'accueil --}}
+<section class="section-affil" id="affiliation">
+    <div class="container">
+        <div class="affil-carte">
+            <div class="affil-texte">
+                <span class="affil-chip"><i class="bi bi-cash-coin me-1"></i>{{ __("Programme d'affiliation") }}</span>
+                <h2>{{ __('Gagnez') }} <span>{{ __("de l’argent") }}</span> {{ __('grâce au') }} <span class="text-nowrap">{{ __('co-parrainage') }}</span></h2>
+                <p>{{ __('Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien sur PaxEvent.') }}</p>
+                <ul>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ __('100 % gratuit') }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ __('Sans plafond') }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ __('Retraits Mobile Money') }}</li>
+                </ul>
+                <div class="affil-actions">
+                    <a href="{{ route('affiliation') }}" class="affil-btn">{{ __('Découvrir le programme') }} <i class="bi bi-arrow-right ms-1"></i></a>
+                    <a href="{{ route('affiliate.register') }}" class="affil-lien">{{ __('Devenir affilié') }}</a>
+                </div>
+            </div>
+            <div class="affil-visuel">
+                <img src="{{ asset('images/visuels/affiliation-tel.webp') }}" width="1100" height="1278" loading="lazy"
+                     alt="{{ __('Tableau de bord affilié PaxEvent sur un téléphone : commissions, billets vendus et lien de parrainage') }}">
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+.section-affil { padding: 4rem 0; }
+.affil-carte { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 2rem; background: #211C31; color: #fff; border-radius: 28px; padding: 2.5rem 3rem; overflow: hidden; position: relative; }
+.affil-carte::before { content: ''; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: #542680; opacity: .55; }
+.affil-texte, .affil-visuel { position: relative; }
+.affil-texte { padding-bottom: 2.5rem; }
+.affil-chip { display: inline-block; background: rgba(254,213,20,.14); color: #FED514; font-weight: 700; font-size: .8rem; padding: .35rem .85rem; border-radius: 99px; margin-bottom: 1rem; }
+.affil-texte h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; margin-bottom: .8rem; color: #fff; }
+.affil-texte h2 span { color: #FED514; }
+.affil-texte h2 .text-nowrap { color: inherit; }
+.affil-texte p { color: rgba(255,255,255,.72); font-size: 1.02rem; max-width: 480px; }
+.affil-texte ul { list-style: none; padding: 0; margin: 1rem 0 1.6rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-weight: 600; font-size: .9rem; }
+.affil-texte li i { color: #FED514; margin-right: .35rem; }
+.affil-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.affil-btn { display: inline-flex; align-items: center; background: #FED514; color: #211C31; font-weight: 800; padding: .85rem 1.5rem; border-radius: 12px; text-decoration: none; transition: transform .15s; }
+.affil-btn:hover { color: #211C31; transform: translateY(-2px); }
+.affil-lien { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.affil-lien:hover { color: #FED514; }
+.affil-visuel { align-self: center; }
+.affil-visuel img { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+@media (max-width: 991.98px) {
+    .affil-carte { grid-template-columns: 1fr; padding: 2rem 1.5rem; text-align: center; }
+    .affil-texte p { margin-left: auto; margin-right: auto; }
+    .affil-texte ul, .affil-actions { justify-content: center; }
+    .affil-visuel img { max-width: 300px; }
+}
+</style>
+
 <section class="section-cta">
     <div class="container">
         <div class="cta-card">

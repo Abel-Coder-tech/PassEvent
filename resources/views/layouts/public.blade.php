@@ -121,6 +121,16 @@
     <meta name="twitter:image:alt" content="@yield('og_image_alt', 'PaxEvent')">
 
     @stack('meta')
+    {{-- Poppins extra-gras : police du « Pax » de PaxAgent, utilisée pour les titres des héros --}}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
+    <style>
+        .hero-title, .ev-hero-title, .aide-hero-title, .contact-hero-title, .aff-tete h1 {
+            font-family: 'Neometric', 'Poppins', sans-serif !important;
+            font-weight: 800 !important;
+            font-style: italic;
+            letter-spacing: -0.035em;
+        }
+    </style>
     <script>document.documentElement.classList.add('fouc');</script>
     <style>html.fouc body{visibility:hidden!important}</style>
     <link rel="preload" href="/assets/css/bootstrap.min.css" as="style">
