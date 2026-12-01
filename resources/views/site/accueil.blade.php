@@ -1117,9 +1117,10 @@
 /* Visuel : 2 tickets en éventail + 2 bracelets devant, chacun flotte à son rythme */
 .physique-visuel { position: relative; aspect-ratio: 16 / 10; max-width: 560px; margin-left: auto; width: 100%; }
 .calque { position: absolute; height: auto; will-change: transform; filter: drop-shadow(0 22px 34px rgba(33,28,49,0.22)); }
-.calque-paysage { left: 0; top: 6%; width: 64%; --r: -7deg; }
-.calque-portrait { right: 4%; top: 0; width: 24%; --r: 8deg; }
-.calque-bracelets { left: 22%; bottom: 0; width: 50%; --r: 0deg; filter: drop-shadow(0 26px 30px rgba(33,28,49,0.25)); }
+/* Deux tickets tenus en éventail, debout et inclinés (comme une photo prise en main) */
+.calque-paysage { left: -14%; top: 36%; width: 66%; --r: -70deg; z-index: 2; }
+.calque-portrait { left: 2%; top: 28%; width: 66%; --r: -64deg; z-index: 1; }
+.calque-bracelets { left: 47%; bottom: 2%; width: 53%; --r: 0deg; z-index: 3; filter: drop-shadow(0 26px 30px rgba(33,28,49,0.25)); }
 .calque { transform: rotate(var(--r)); animation: flotte 7s ease-in-out infinite; }
 .calque-portrait { animation-duration: 6s; animation-delay: -2s; }
 .calque-bracelets { animation-duration: 8s; animation-delay: -4s; }
@@ -1500,7 +1501,7 @@
             </div>
             <div class="physique-visuel" role="img" aria-label="{{ __('Deux tickets et deux bracelets PaxEvent avec QR code') }}">
                 <img class="calque calque-paysage" src="{{ asset('images/visuels/ticket-standard.webp') }}" alt="" width="1000" height="366" loading="lazy">
-                <img class="calque calque-portrait" src="{{ asset('images/visuels/ticket-vvip.webp') }}" alt="" width="520" height="1085" loading="lazy">
+                <img class="calque calque-portrait" src="{{ asset('images/visuels/ticket-standard.webp') }}" alt="" width="1000" height="366" loading="lazy">
                 <img class="calque calque-bracelets" src="{{ asset('images/visuels/bracelets-duo.webp') }}" alt="" width="1160" height="940" loading="lazy">
             </div>
         </div>

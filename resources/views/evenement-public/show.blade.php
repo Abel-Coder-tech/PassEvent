@@ -152,14 +152,11 @@
                         <div class="show-card text-center py-4">
                             <div class="show-lock-icon" style="background:#eef0f2;color:#6c757d;"><i class="bi bi-check-lg"></i></div>
                             <h5 style="font-weight:700; margin-bottom:0.25rem;">{{ __('Événement terminé') }}</h5>
-                            <p class="show-card-text mb-3">
-                                @if($bilan = $evenement->bilanVentes())
-                                    {{ __('Merci à tous ceux qui étaient là !') }} {{ $bilan }}.
-                                @else
-                                    {{ __('Merci à tous ceux qui étaient là !') }}
-                                @endif
-                            </p>
-                            <a href="{{ route('evenements.public') }}" class="btn btn-outline-secondary rounded-pill px-4">{{ __('Voir les prochains événements') }}</a>
+                            <p class="show-card-text mb-2">{{ __('Merci à tous ceux qui étaient là !') }}</p>
+                            @if($bilan = $evenement->bilanVentes())
+                                <p class="show-bilan"><i class="bi bi-people-fill me-2"></i>{{ $bilan }}</p>
+                            @endif
+                            <a href="{{ route('evenements.public') }}" class="show-btn-suite">{{ __('Voir les prochains événements') }} <i class="bi bi-arrow-right ms-1"></i></a>
                         </div>
                     @elseif($venteCloturee ?? false)
                         <div class="show-card text-center py-4">
@@ -803,6 +800,9 @@
 
 /* ===== SIDEBAR ===== */
 .show-sidebar { position: sticky; top: 90px; }
+.show-bilan { font-size: 1.25rem; font-weight: 800; color: #542680; margin: .25rem 0 1.25rem; }
+.show-btn-suite { display: inline-flex; align-items: center; background: #542680; color: #fff; font-weight: 700; padding: .75rem 1.5rem; border-radius: 999px; text-decoration: none; box-shadow: 0 8px 20px rgba(84,38,128,.25); transition: transform .15s, background .15s; }
+.show-btn-suite:hover { background: #431e66; color: #fff; transform: translateY(-2px); }
 .show-lock-icon {
     width: 56px;
     height: 56px;
