@@ -52,7 +52,7 @@ class AuthController extends Controller
         // une session, pour ne pas déconnecter le premier appareil.
         $agent = AgentVente::where('email', $credentials['email'])->first();
         if ($agent && $agent->sessionEstActive()) {
-            return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.')
+            return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.')
                 ->onlyInput('email');
         }
 
@@ -75,7 +75,7 @@ class AuthController extends Controller
             if (! $agent->reserverSession($cle)) {
                 Auth::guard('agent_vente')->logout();
 
-                return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.')
+                return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.')
                     ->onlyInput('email');
             }
             $request->session()->put('agent_vente_session_cle', $cle);

@@ -140,13 +140,18 @@ class AgentScanApiTerrainTest extends TestCase
         $this->postJson('/api/agent/login', ['email' => 'a1@test.local', 'password' => 'Secret@123'])->assertOk();
     }
 
-    public function test_un_telephone_abandonne_sans_deconnexion_libere_le_compte_apres_30_minutes(): void
+    public function test_un_telephone_eteint_sans_deconnexion_libere_le_compte_apres_3_minutes(): void
     {
         $this->agent('a1@test.local', '1111');
         $telephoneA = $this->connecter('a1@test.local');
 
-        // Appli réinstallée / réseau coupé à la déconnexion : A disparaît sans se déconnecter
-        $this->travel(31)->minutes();
+        // Téléphone éteint brusquement : A disparaît sans se déconnecter.
+        // Juste avant les 3 minutes, le compte est encore réservé.
+        $this->travel(2)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/agent/login', ['email' => 'a1@test.local', 'password' => 'Secret@123'])->assertStatus(409);
+
+        $this->travel(2)->minutes();
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/agent/login', ['email' => 'a1@test.local', 'password' => 'Secret@123'])->assertOk();
 
@@ -176,6 +181,25 @@ class AgentScanApiTerrainTest extends TestCase
         $agent->update(['actif' => false]);
         $this->withToken($telephoneA)->postJson('/api/agent/logout')->assertOk();
         $this->assertNull($agent->fresh()->session_cle);
+    }
+
+    public function test_un_telephone_actif_garde_sa_place_grace_au_signal_de_presence(): void
+    {
+        $this->agent('a1@test.local', '1111');
+        $telephoneA = $this->connecter('a1@test.local');
+
+        // A est allumé : l'appli envoie son signal chaque minute pendant 10 min
+        for ($i = 0; $i < 10; $i++) {
+            $this->travel(1)->minutes();
+            $this->app['auth']->forgetGuards();
+            $this->withToken($telephoneA)->getJson('/api/agent/me')->assertOk();
+        }
+
+        // Quelqu'un d'autre, avec les mêmes identifiants, est refusé
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/agent/login', ['email' => 'a1@test.local', 'password' => 'Secret@123'])
+            ->assertStatus(409)->assertJson(['message' => 'deja_connecte']);
     }
 
     public function test_agent_de_vente_deconnexion_puis_autre_telephone(): void

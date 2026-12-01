@@ -64,7 +64,7 @@ class AgentVenteAuthController extends Controller
         if (! $agent->reserverSession($cle)) {
             return response()->json([
                 'message' => 'deja_connecte',
-                'detail' => 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.',
+                'detail' => 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.',
             ], 409);
         }
 

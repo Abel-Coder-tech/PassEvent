@@ -10,13 +10,16 @@ use Illuminate\Support\Carbon;
  * autre connexion avec le même identifiant est refusée.
  *
  * La réservation suit l'activité : chaque requête de l'appareil connecté la
- * prolonge. Un appareil abandonné sans déconnexion (réseau coupé à la
- * déconnexion, appli réinstallée, téléphone perdu) libère le compte au bout
- * de RESERVATION_MINUTES, au lieu de le bloquer pendant des jours.
+ * prolonge, et l'appli envoie un signal de présence toutes les minutes tant
+ * qu'elle est ouverte. Un appareil qui disparaît sans se déconnecter
+ * (téléphone éteint, batterie vide, réseau perdu, appli fermée de force)
+ * libère donc le compte au bout de RESERVATION_MINUTES : l'agent peut se
+ * reconnecter sur un autre téléphone presque tout de suite. Un appareil
+ * toujours actif garde sa place : un autre est refusé.
  */
 trait HasSessionUnique
 {
-    public const RESERVATION_MINUTES = 30;
+    public const RESERVATION_MINUTES = 3;
 
     /**
      * Appelé à chaque requête authentifiée : vrai si [$cle] est bien la
@@ -29,8 +32,8 @@ trait HasSessionUnique
             return false;
         }
 
-        // Écriture au plus toutes les 5 minutes
-        $seuil = now()->addMinutes(self::RESERVATION_MINUTES - 5);
+        // Écriture au plus une fois par minute (signal de présence de l'appli).
+        $seuil = now()->addMinutes(self::RESERVATION_MINUTES - 1);
         if (empty($this->session_expire_le) || Carbon::parse($this->session_expire_le)->lt($seuil)) {
             $this->forceFill(['session_expire_le' => now()->addMinutes(self::RESERVATION_MINUTES)])->save();
         }

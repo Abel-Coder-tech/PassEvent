@@ -47,7 +47,7 @@ class AuthController extends Controller
         // flash, pas d'erreur de validation pour ne pas alimenter le verrou).
         $cle = SessionMarker::nouvelleCle();
         if (! $agent->reserverSession($cle)) {
-            return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.')
+            return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.')
                 ->onlyInput('email');
         }
 

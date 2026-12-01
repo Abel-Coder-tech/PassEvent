@@ -110,7 +110,7 @@ class SessionUniqueAgentTest extends TestCase
         // Autre navigateur : même identifiant, session locale vide.
         $this->flushSession();
         $this->post('/agent/connexion', $this->identifiants())
-            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.');
+            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.');
 
         $this->withSession($session)->get('/agent/dashboard')->assertOk();
     }
@@ -125,7 +125,7 @@ class SessionUniqueAgentTest extends TestCase
 
         $this->flushSession();
         $this->post('/vente/connexion', $this->identifiants())
-            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.');
+            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.');
 
         $this->withSession($session)->get('/vente/dashboard')->assertOk();
     }
@@ -137,7 +137,7 @@ class SessionUniqueAgentTest extends TestCase
 
         $jetonScan = $this->postJson('/api/agent/login', $this->identifiants())->assertOk()->json('token');
         $this->post('/agent/connexion', $this->identifiants())
-            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.');
+            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.');
         $this->withToken($jetonScan)->getJson('/api/agent/me')->assertOk();
 
         $this->flushSession();
@@ -145,7 +145,7 @@ class SessionUniqueAgentTest extends TestCase
         $jetonVente = $this->postJson('/api/agent-vente/login', $this->identifiants())->assertOk()->json('token');
         $this->flushHeaders();
         $this->post('/vente/connexion', $this->identifiants())
-            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord.');
+            ->assertSessionHas('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.');
         $this->flushHeaders();
         $this->withToken($jetonVente)->getJson('/api/agent-vente/me')->assertOk();
         $this->assertNotEmpty($vente->fresh()->session_cle);
