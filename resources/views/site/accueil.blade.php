@@ -1685,7 +1685,6 @@
             <div class="affil-texte">
                 <span class="affil-chip"><i class="bi bi-cash-coin me-1"></i>{{ __("Programme d'affiliation") }}</span>
                 <h2>{{ __('Gagnez') }} <span>{{ __("de l’argent") }}</span> {{ __('grâce au') }} <span class="text-nowrap">{{ __('co-parrainage') }}</span></h2>
-                <p>{{ __('Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien sur PaxEvent.') }}</p>
                 <ul>
                     <li><i class="bi bi-check-circle-fill"></i>{{ __('100 % gratuit') }}</li>
                     <li><i class="bi bi-check-circle-fill"></i>{{ __('Sans plafond') }}</li>
@@ -1705,8 +1704,7 @@
 </section>
 <style>
 .section-affil { padding: 4rem 0; }
-.affil-carte { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 2rem; background: #211C31; color: #fff; border-radius: 28px; padding: 2.5rem 3rem; overflow: hidden; position: relative; }
-.affil-carte::before { content: ''; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: #542680; opacity: .55; }
+.affil-carte { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 2rem; background: #111; color: #fff; border-radius: 28px; padding: 2.5rem 3rem; overflow: hidden; position: relative; }
 .affil-texte, .affil-visuel { position: relative; }
 .affil-texte { padding-bottom: 2.5rem; }
 .affil-chip { display: inline-block; background: rgba(254,213,20,.14); color: #FED514; font-weight: 700; font-size: .8rem; padding: .35rem .85rem; border-radius: 99px; margin-bottom: 1rem; }

@@ -92,7 +92,21 @@
     }
     @media (max-width: 575.98px) {
         .aff-cartes, .aff-etapes { grid-template-columns: 1fr; }
-        .aff-actions .aff-btn { flex: 1; justify-content: center; }
+        /* Boutons l'un sous l'autre, pleine largeur */
+        .aff-actions { flex-direction: column; align-items: center; }
+        .aff-actions .aff-btn { width: 100%; max-width: 270px; justify-content: center; }
+        .aff-tete h1.aff-titre-mobile { font-size: 1.7rem; line-height: 1.2; }
+        /* En-tête et titres de section centrés */
+        .aff-tete-grille > div:first-child, .aff-simu > div:first-child { text-align: center; }
+        .aff-bloc > .container > .aff-tag { display: block; }
+        .aff-bloc > .container > .aff-tag, .aff-bloc > .container > h2, .aff-bloc > .container > .aff-sous { text-align: center; }
+        .aff-curseur output { white-space: nowrap; }
+        .aff-sous { margin-left: auto; margin-right: auto; }
+        .aff-atouts { justify-content: center; }
+        .aff-etape, .aff-carte:not(.aff-profil) { text-align: center; }
+        .aff-etape .aff-etape-num, .aff-carte:not(.aff-profil) .ic { margin-left: auto; margin-right: auto; }
+        .aff-fin { flex-direction: column; text-align: center; }
+        .aff-fin .aff-btn { width: 100%; max-width: 270px; justify-content: center; }
     }
 </style>
 @endsection
@@ -105,8 +119,10 @@
         <div class="container">
             <div class="aff-tete-grille">
                 <div>
-                    <span class="aff-chip"><i class="bi bi-patch-check-fill"></i> {{ __("Programme d'affiliation · 100 % gratuit") }}</span>
-                    <h1><span class="ligne">{{ __('Partagez des événements,') }}</span> <span class="ligne"><mark>{{ __('encaissez') }}</mark> {{ __('sur chaque ticket vendu.') }}</span></h1>
+                    <span class="aff-chip"><i class="bi bi-patch-check-fill"></i> {{ __("Programme d'affiliation") }}</span>
+                    <h1 class="d-none d-sm-block"><span class="ligne">{{ __('Partagez des événements,') }}</span> <span class="ligne"><mark>{{ __('encaissez') }}</mark> {{ __('sur chaque ticket vendu.') }}</span></h1>
+                    {{-- Téléphone : version courte, 2 lignes au plus --}}
+                    <h1 class="d-sm-none aff-titre-mobile">{{ __('Partagez et') }} <mark>{{ __('encaissez') }}</mark><br>{{ __('sur chaque ticket.') }}</h1>
                     <p class="aff-sous">{{ __('Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien sur PaxEvent.') }}</p>
                     <div class="aff-actions">
                         <a href="{{ route('affiliate.register') }}" class="aff-btn aff-btn-violet">{{ __('Rejoindre le programme') }} <i class="bi bi-arrow-right"></i></a>
