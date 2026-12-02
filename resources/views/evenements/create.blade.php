@@ -120,7 +120,7 @@
 .wz-trow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
 .wz-trow .wz-perso{grid-column:1 / -1}
 .wz-thead{font-size:.75rem;color:var(--wz-texte2);font-weight:600;margin-bottom:4px}
-@media (max-width:575.98px){.wz-trow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.wz-trow select{grid-column:1 / -1}.wz-thead{display:none}}
+@media (max-width:575.98px){.wz-trow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.wz-trow .wz-nom{grid-column:1 / -1}.wz-thead{display:none}}
 .wz-prix-qte{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:10px}
 .wz-prix-qte label{font-size:.75rem;font-weight:600;color:var(--wz-texte2);display:flex;flex-direction:column;gap:4px}
 .wz-pack{padding:10px 0;border-bottom:1px dashed var(--ligne)}
@@ -597,12 +597,16 @@
     function ligneTarif(t, index, noms, jour) {
         const options = noms.map((n) => '<option' + (n === t.nom ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
         return '<div class="wz-trow" data-tarif="' + t.id + '">'
-            + '<select class="form-select" name="tarifs[' + index + '][nom]" data-champ="nom" aria-label="Nom du billet">' + options + '</select>'
+            // Personnalisé : la liste laisse place, au même endroit, à un champ vide
+            // pour saisir le nom (vidé puis quitté, il revient à la liste).
+            + (t.nom === 'Personnalisé'
+                ? '<input type="hidden" name="tarifs[' + index + '][nom]" value="Personnalisé">'
+                    + '<input type="text" class="form-control wz-nom" name="tarifs[' + index + '][nom_perso]" data-champ="nom_perso" data-defaut="' + esc(noms[0]) + '" value="' + esc(t.nom_perso) + '" maxlength="100" placeholder="Saisissez le nom du billet" aria-label="Nom du billet personnalisé">'
+                : '<select class="form-select wz-nom" name="tarifs[' + index + '][nom]" data-champ="nom" aria-label="Nom du billet">' + options + '</select>')
             + '<input type="number" min="0" step="100" class="form-control" name="tarifs[' + index + '][prix]" data-champ="prix" value="' + esc(t.prix) + '" placeholder="Prix" aria-label="Prix en francs CFA"' + attrPrix(t) + '>'
             + '<input type="number" class="form-control" name="tarifs[' + index + '][qte]" data-champ="qte" value="' + esc(t.qte) + '"' + attrQte(t) + ' aria-label="Quantité">'
             + boutonSuppr(t) + champId(t, index) + noteVendu(t)
             + (jour !== undefined ? '<input type="hidden" name="tarifs[' + index + '][jour]" value="' + esc(jour) + '">' : '')
-            + (t.nom === 'Personnalisé' ? '<input type="text" class="form-control wz-perso" name="tarifs[' + index + '][nom_perso]" data-champ="nom_perso" value="' + esc(t.nom_perso) + '" maxlength="100" placeholder="Nom du billet" aria-label="Nom du billet personnalisé">' : '')
             + '</div>';
     }
 
@@ -1031,7 +1035,19 @@
     form.addEventListener('change', (ev) => {
         const el = ev.target;
         if (el.dataset.jour) { trierJours(); rendreTout(); }
-        else if (el.dataset.champ === 'nom') { rendreBillets(); }
+        else if (el.dataset.champ === 'nom') {
+            const id = el.closest('[data-tarif]').dataset.tarif;
+            rendreBillets();
+            if (el.value === 'Personnalisé') {
+                const champ = $('[data-tarif="' + id + '"] [data-champ="nom_perso"]');
+                if (champ) champ.focus();
+            }
+        }
+        else if (el.dataset.champ === 'nom_perso' && !el.value.trim()) {
+            // Nom personnalisé vidé : retour à la liste
+            const t = [...etat.tarifsUnique, ...etat.tarifsJours].find((x) => x.id === num(el.closest('[data-tarif]').dataset.tarif));
+            if (t) { t.nom = el.dataset.defaut; t.nom_perso = ''; rendreBillets(); sauvegarder(); }
+        }
         else if (el.dataset.pack) {
             // Activation / désactivation d'un pack (Pack Simple, Pack VIP)
             etat.tarifsJours = etat.tarifsJours.filter((t) => !(t.jourId === 'pack' && t.nom === el.dataset.pack));
