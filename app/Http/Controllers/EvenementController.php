@@ -784,7 +784,7 @@ class EvenementController extends Controller
         }
         if ($tarifsRetires) {
             $restants = $evenement->tarifs()->count();
-            $noms = implode(', ', array_map(fn ($n) => "« {$n} »", $tarifsRetires));
+            $noms = implode(', ', $tarifsRetires);
             $message .= ' '.(count($tarifsRetires) > 1 ? "Tarifs {$noms} supprimés" : "Tarif {$noms} supprimé")
                 .". Il reste {$restants} tarif".($restants > 1 ? 's' : '').' en vente.';
         }
@@ -1138,7 +1138,7 @@ class EvenementController extends Controller
             if ($conserves->contains($tarif->id)) {
                 continue;
             }
-            $retires[] = $tarif->nom;
+            $retires[] = "« {$tarif->nom} »";
             $tarif->supprimerOuMasquer();
         }
 
@@ -1169,9 +1169,14 @@ class EvenementController extends Controller
 
         if ($jours->count() <= 1) {
             $stocks = (int) $evenement->tarifs()->sum('quantite_disponible');
-            if ((int) $evenement->capacite < (int) $evenement->quota_vendu || $stocks > (int) $evenement->capacite) {
+            if ((int) $evenement->capacite < (int) $evenement->quota_vendu) {
                 throw ValidationException::withMessages([
-                    'capacite' => "La capacité ne peut pas être inférieure aux places déjà vendues ({$evenement->quota_vendu}) ou à la somme des places des tarifs ({$stocks}).",
+                    'capacite' => "La capacité ({$evenement->capacite}) ne peut pas être inférieure aux {$evenement->quota_vendu} places déjà vendues, y compris celles des tarifs supprimés : ces billets restent valables. Indiquez au moins {$evenement->quota_vendu} places.",
+                ]);
+            }
+            if ($stocks > (int) $evenement->capacite) {
+                throw ValidationException::withMessages([
+                    'capacite' => "La capacité ({$evenement->capacite}) est inférieure au total des places des tarifs ({$stocks}). Augmentez la capacité ou réduisez les quantités des tarifs.",
                 ]);
             }
 

@@ -439,6 +439,10 @@
                         <button type="button" class="btn btn-secondary-custom" id="wz-prec">Précédent</button>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
+                        @if(isset($evenement))
+                            {{-- Modification : enregistrer depuis n'importe quelle étape, sans tout parcourir --}}
+                            <button type="submit" name="statut" value="{{ $evenement->statut === 'brouillon' ? 'brouillon' : 'publié' }}" class="btn btn-secondary-custom" id="wz-enreg"><i class="bi bi-check-lg me-1"></i>Enregistrer les modifications</button>
+                        @endif
                         <button type="button" class="btn btn-primary-custom" id="wz-suiv">Continuer <i class="bi bi-arrow-right ms-1"></i></button>
                         <span id="wz-fin" class="d-none d-flex gap-2 flex-wrap">
                             <button type="submit" name="statut" value="brouillon" class="btn btn-secondary-custom">Enregistrer en brouillon</button>
@@ -859,6 +863,7 @@
         $('#wz-prec').classList.toggle('invisible', idx === 0);
         $('#wz-suiv').classList.toggle('d-none', idx === visibles.length - 1);
         $('#wz-fin').classList.toggle('d-none', idx !== visibles.length - 1);
+        if ($('#wz-enreg')) $('#wz-enreg').classList.toggle('d-none', idx === visibles.length - 1);
 
         rendreTout();
         sauvegarder();
