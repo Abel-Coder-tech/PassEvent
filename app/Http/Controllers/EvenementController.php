@@ -95,7 +95,7 @@ class EvenementController extends Controller
             'categorie' => 'required|string|max:255',
             'autre_categorie' => 'nullable|string|max:255|required_if:categorie,Autre',
             'titre' => 'required|string|max:255',
-            'description' => 'nullable|string|max:5000',
+            'description' => 'nullable|string|max:1000',
             'image' => 'nullable|image|max:2048', // 2 Mo
             'gratuit' => 'required|boolean',
             'duree' => 'required|in:un,plusieurs',
@@ -141,7 +141,7 @@ class EvenementController extends Controller
                 'autre_categorie.required_if' => 'Précisez la catégorie.',
                 'titre.required' => 'Le titre de l\'événement est obligatoire.',
                 'titre.max' => 'Le titre ne doit pas dépasser 255 caractères.',
-                'description.max' => 'La description ne doit pas dépasser 5000 caractères.',
+                'description.max' => 'La description ne doit pas dépasser 1 000 caractères.',
                 'image.image' => 'Le fichier doit être une image.',
                 'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
                 'gratuit.required' => 'Indiquez si l\'événement est gratuit ou payant.',
@@ -626,7 +626,7 @@ class EvenementController extends Controller
 
         $validated = $request->validate([
             'titre' => 'required|string|max:255',
-            'description' => 'nullable|string|max:5000',
+            'description' => 'nullable|string|max:1000',
             'date_event' => 'required|date',
             'lieu' => 'required|string|max:255',
             'categorie' => 'required',
@@ -643,7 +643,7 @@ class EvenementController extends Controller
         ], [
             'titre.required' => 'Le titre de l\'événement est obligatoire.',
             'titre.max' => 'Le titre ne doit pas dépasser 255 caractères.',
-            'description.max' => 'La description ne doit pas dépasser 5000 caractères.',
+            'description.max' => 'La description ne doit pas dépasser 1 000 caractères.',
             'date_event.required' => 'La date de l\'événement est obligatoire.',
             'date_event.date' => 'Le format de la date est invalide.',
             'lieu.required' => 'Le lieu est obligatoire.',

@@ -140,7 +140,10 @@
                 <div class="show-card show-card-left">
                     <h5 class="show-card-title"><i class="bi bi-info-circle"></i> {{ __("Description") }}</h5>
                     @if($evenement->description)
-                        <p class="show-card-text">{{ $evenement->description }}</p>
+                        <p class="show-card-text show-desc" id="show-desc">{{ $evenement->description }}</p>
+                        <button type="button" class="show-desc-toggle d-none" id="show-desc-toggle" aria-controls="show-desc" aria-expanded="false">
+                            <span>{{ __("Lire plus") }}</span> <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
                     @else
                         <p class="show-card-text text-muted">{{ __("Aucune description disponible.") }}</p>
                     @endif
@@ -712,6 +715,21 @@
     margin: 0;
 }
 
+/* Description : sur mobile, 3 lignes puis « Lire plus » */
+.show-desc { white-space: pre-line; }
+.show-desc-toggle {
+    background: none; border: 0; padding: 0.35rem 0 0;
+    color: var(--violet); font-weight: 600; font-size: 0.88rem;
+}
+.show-desc-toggle i { transition: transform .2s; display: inline-block; }
+.show-desc-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+@media (max-width: 767.98px) {
+    .show-desc.is-court {
+        display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
+        -webkit-box-orient: vertical; overflow: hidden;
+    }
+}
+
 /* ===== MAP ===== */
 .show-map {
     position: relative;
@@ -1089,6 +1107,24 @@
 
 @section('scripts')
 <script>
+// Description longue : 3 lignes sur mobile, bouton « Lire plus / Réduire ».
+(function () {
+    const desc = document.getElementById('show-desc');
+    const btn = document.getElementById('show-desc-toggle');
+    if (!desc || !btn) return;
+    const libelles = { plus: @json(__('Lire plus')), moins: @json(__('Réduire')) };
+    let ouvert = false;
+    function maj() {
+        desc.classList.toggle('is-court', !ouvert);
+        const tronque = desc.scrollHeight > desc.clientHeight + 1;
+        btn.classList.toggle('d-none', !ouvert && !tronque);
+        btn.setAttribute('aria-expanded', String(ouvert));
+        btn.querySelector('span').textContent = ouvert ? libelles.moins : libelles.plus;
+    }
+    btn.addEventListener('click', () => { ouvert = !ouvert; maj(); });
+    window.addEventListener('resize', maj);
+    maj();
+})();
 function copyLink() {
     navigator.clipboard.writeText(window.location.href).then(() => {
         showToast(@json(__('Lien copié dans le presse-papier !')), 'success');

@@ -50,7 +50,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="ei-label">Description <span class="text-muted fw-normal">(facultatif)</span></label>
-                        <textarea name="description" class="sa-form-control" rows="3" maxlength="5000">{{ old('description') }}</textarea>
+                        <textarea name="description" class="sa-form-control" rows="3" maxlength="1000">{{ old('description') }}</textarea>
                     </div>
                     <div>
                         <label class="ei-label">Image <span class="text-muted fw-normal">(facultatif · JPG, PNG, WEBP · 5 Mo max)</span></label>

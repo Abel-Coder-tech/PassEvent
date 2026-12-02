@@ -237,8 +237,8 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold" for="description">Description <span class="fw-normal text-muted">(facultatif)</span></label>
-                                <textarea class="form-control" id="description" name="description" rows="5" maxlength="5000" placeholder="Programme, artistes, intervenants, ce qui est inclus…">{{ old('description') }}</textarea>
-                                <div class="form-text"><span id="wz-desc-count">0</span> / 5000 caractères</div>
+                                <textarea class="form-control" id="description" name="description" rows="5" maxlength="1000" placeholder="Programme, artistes, intervenants, ce qui est inclus…">{{ old('description') }}</textarea>
+                                <div class="form-text"><span id="wz-desc-count">0</span> / 1000 caractères</div>
                             </div>
                             <div class="mb-1">
                                 <span class="form-label fw-semibold d-block">Image de couverture <span class="fw-normal text-muted">(facultatif)</span></span>
