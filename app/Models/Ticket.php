@@ -171,7 +171,7 @@ class Ticket extends Model
 
     public function tarif(): BelongsTo
     {
-        return $this->belongsTo(Tarif::class);
+        return $this->belongsTo(Tarif::class)->withoutGlobalScope('visible');
     }
 
     // Jour auquel ce billet donne accès. `null` = valable toutes les dates

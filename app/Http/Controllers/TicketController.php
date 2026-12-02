@@ -483,7 +483,7 @@ class TicketController extends Controller
                 }
             }
             if ($tarifCompte && $locked->tarif_id) {
-                $tarif = Tarif::whereKey($locked->tarif_id)->lockForUpdate()->first();
+                $tarif = Tarif::withoutGlobalScope('visible')->whereKey($locked->tarif_id)->lockForUpdate()->first();
                 if ($tarif) {
                     $tarif->forceFill([
                         'quantite_vendue' => max(0, (int) $tarif->quantite_vendue - $quantite),

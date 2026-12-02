@@ -173,7 +173,7 @@ class RemboursementController extends Controller
             }
 
             $evenement = Evenement::whereKey($locked->evenement_id)->lockForUpdate()->first();
-            $tarif = $locked->tarif_id ? Tarif::whereKey($locked->tarif_id)->lockForUpdate()->first() : null;
+            $tarif = $locked->tarif_id ? Tarif::withoutGlobalScope('visible')->whereKey($locked->tarif_id)->lockForUpdate()->first() : null;
 
             // Un billet physique n'a jamais occupé la jauge en ligne.
             $compte = $locked->lot_physique_id === null && $locked->source !== 'physique';

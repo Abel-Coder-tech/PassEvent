@@ -588,8 +588,7 @@
         return '<div class="wz-perso small text-muted">' + i.vendu + ' vendu(s) · '
             + 'le nouveau prix s’applique aux prochains achats</div>';
     };
-    const boutonSuppr = (t) => (tarifVendu(t) ? '<span></span>'
-        : '<button type="button" class="wz-x" data-suppr-tarif="' + t.id + '" aria-label="Supprimer ce billet"><i class="bi bi-x-lg" aria-hidden="true"></i></button>');
+    const boutonSuppr = (t) => ('<button type="button" class="wz-x" data-suppr-tarif="' + t.id + '" aria-label="Supprimer ce billet"><i class="bi bi-x-lg" aria-hidden="true"></i></button>');
 
     function ligneTarif(t, index, noms, jour) {
         const options = noms.map((n) => '<option' + (n === t.nom ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
@@ -994,6 +993,8 @@
         }
         if (cible.dataset.supprTarif) {
             const id = num(cible.dataset.supprTarif);
+            const tarifVise = [...etat.tarifsUnique, ...etat.tarifsJours].find((t) => t.id === id);
+            if (tarifVise && tarifVendu(tarifVise) && !confirm('Ce tarif a déjà ' + infoTarif(tarifVise).vendu + ' billet(s) vendu(s). Il sera retiré de la vente et masqué partout ; les billets déjà vendus restent valables. Continuer ?')) return;
             etat.tarifsUnique = etat.tarifsUnique.filter((t) => t.id !== id);
             etat.tarifsJours = etat.tarifsJours.filter((t) => t.id !== id);
             rendreBillets(); sauvegarder();

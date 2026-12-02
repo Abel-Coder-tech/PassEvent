@@ -314,9 +314,10 @@ class TarifController extends Controller
     {
         abort_if($evenement->user_id !== Auth::id(), 403); // Vérification de propriétaire
         abort_if($tarif->evenement_id !== $evenement->id, 403); // Vérification d'appartenance
-        Tarif::destroy($tarif->id);
+        $tarif->supprimerOuMasquer();
+        $restants = $evenement->tarifs()->count();
 
         return redirect()->route('admin.tarifs.index', $evenement->id)
-            ->with('success', 'Tarif supprimé avec succès.');
+            ->with('success', "Tarif « {$tarif->nom} » supprimé. Il reste {$restants} tarif".($restants > 1 ? 's' : '').' en vente.');
     }
 }

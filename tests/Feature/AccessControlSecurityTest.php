@@ -269,6 +269,7 @@ class AccessControlSecurityTest extends TestCase
                 $table->id();
                 $table->unsignedBigInteger('evenement_id');
                 $table->string('nom')->nullable();
+                $table->string('statut')->default('actif');
                 $table->timestamps();
             });
         }

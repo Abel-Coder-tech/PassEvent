@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,34 @@ class Tarif extends Model
         'quantite_vendue',
         'statut',
     ];
+
+    public const STATUT_MASQUE = 'désactivé';
+
+    // Un tarif « supprimé » après des ventes est seulement masqué : il
+    // disparaît de partout (vente, listes, compteurs) mais reste lié aux
+    // billets déjà émis. Pour le relire : Tarif::withoutGlobalScope('visible').
+    protected static function booted(): void
+    {
+        static::addGlobalScope('visible', function (Builder $q) {
+            $q->where($q->getModel()->getTable().'.statut', '!=', self::STATUT_MASQUE);
+        });
+    }
+
+    public function aDesVentes(): bool
+    {
+        return (int) $this->quantite_vendue > 0 || $this->tickets()->exists();
+    }
+
+    // Suppression demandée par l'organisateur : masqué s'il a déjà vendu,
+    // supprimé définitivement sinon.
+    public function supprimerOuMasquer(): void
+    {
+        if ($this->aDesVentes()) {
+            $this->update(['statut' => self::STATUT_MASQUE]);
+        } else {
+            $this->delete();
+        }
+    }
 
     public function getLabel(): string
     {

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\DemandeModificationTarif;
 use App\Models\Evenement;
+use App\Models\Tarif;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +101,7 @@ class EvenementModificationAssistantTest extends TestCase
         $this->assertNull($etudiant->fresh());
     }
 
-    public function test_un_tarif_vendu_change_de_prix_mais_ne_peut_etre_ni_supprime_ni_reduit_sous_ses_ventes(): void
+    public function test_un_tarif_vendu_change_de_prix_ne_descend_pas_sous_ses_ventes_et_est_masque_si_supprime(): void
     {
         $evenement = $this->creerMono();
         [$standard, $etudiant] = $evenement->tarifs()->orderBy('id')->get()->all();
@@ -129,9 +130,11 @@ class EvenementModificationAssistantTest extends TestCase
         $this->modifier($evenement, [
             'duree' => 'un', 'date_event' => $this->date(5, '20:00'), 'capacite' => 300,
             'tarifs' => [['id' => $etudiant->id, 'nom' => 'Étudiant', 'prix' => 2500, 'qte' => 100]],
-        ])->assertSessionHasErrors('tarifs');
-        $this->assertNotNull($standard->fresh());
-        $this->assertSame(180, $standard->fresh()->quantite_disponible);
+        ])->assertRedirect(route('admin.evenements.index'));
+        // Retiré après des ventes : masqué partout, mais conservé pour les billets émis.
+        $this->assertNull(Tarif::find($standard->id));
+        $this->assertSame('désactivé', $standard->fresh()->statut);
+        $this->assertSame(['Étudiant'], $evenement->tarifs()->pluck('nom')->all());
     }
 
     public function test_modifier_un_evenement_multijours_jauges_et_packs(): void

@@ -42,6 +42,6 @@ class EventWaitlist extends Model
 
     public function tarif(): BelongsTo
     {
-        return $this->belongsTo(Tarif::class);
+        return $this->belongsTo(Tarif::class)->withoutGlobalScope('visible');
     }
 }

@@ -747,7 +747,8 @@ class EvenementController extends Controller
         }
         unset($validated['billetterie_plus_tard']);
 
-        DB::transaction(function () use ($evenement, $validated, $datesData, $assistant, $donneesAssistant, $request) {
+        $tarifsRetires = [];
+        DB::transaction(function () use ($evenement, $validated, $datesData, $assistant, $donneesAssistant, $request, &$tarifsRetires) {
             $evenement->update($validated);
 
             // Remplace les sessions de l'événement par celles saisies (la première étant date_event)
@@ -760,7 +761,7 @@ class EvenementController extends Controller
             if ($validated['gratuit']) {
                 $evenement->tarifs()->update(['prix' => 0]);
             } elseif ($assistant) {
-                $this->synchroniserTarifsAssistant($evenement, $donneesAssistant);
+                $tarifsRetires = $this->synchroniserTarifsAssistant($evenement, $donneesAssistant);
             } else {
                 $this->synchroniserPrixTarifs($evenement, (array) $request->input('prix_tarifs', []));
             }
@@ -780,6 +781,12 @@ class EvenementController extends Controller
         $message = 'Événement modifié avec succès.';
         if ($acheteursRenotifies > 0) {
             $message .= " {$acheteursRenotifies} acheteur(s) ont été prévenus du changement de date (leurs billets restent valables).";
+        }
+        if ($tarifsRetires) {
+            $restants = $evenement->tarifs()->count();
+            $noms = implode(', ', array_map(fn ($n) => "« {$n} »", $tarifsRetires));
+            $message .= ' '.(count($tarifsRetires) > 1 ? "Tarifs {$noms} supprimés" : "Tarif {$noms} supprimé")
+                .". Il reste {$restants} tarif".($restants > 1 ? 's' : '').' en vente.';
         }
 
         return redirect()->route('admin.evenements.index')
@@ -1050,7 +1057,8 @@ class EvenementController extends Controller
     // nouveaux, suppression des retirés. Le prix d'un tarif vendu reste
     // modifiable (les billets émis gardent leur montant) ; il ne peut en
     // revanche ni être supprimé ni descendre sous ses ventes.
-    private function synchroniserTarifsAssistant(Evenement $evenement, array $donnees): void
+    // Renvoie les noms des tarifs retirés (supprimés, ou masqués s'ils avaient des ventes).
+    private function synchroniserTarifsAssistant(Evenement $evenement, array $donnees): array
     {
         $multi = $donnees['multi'];
         $jours = $this->joursChronologiques($evenement);
@@ -1125,14 +1133,13 @@ class EvenementController extends Controller
             ])->id);
         }
 
+        $retires = [];
         foreach ($existants as $tarif) {
             if ($conserves->contains($tarif->id)) {
                 continue;
             }
-            if ((int) $tarif->quantite_vendue > 0 || $tarif->tickets()->exists()) {
-                throw ValidationException::withMessages(['tarifs' => "Le tarif « {$tarif->nom} » a déjà des billets : il ne peut pas être supprimé."]);
-            }
-            $tarif->delete();
+            $retires[] = $tarif->nom;
+            $tarif->supprimerOuMasquer();
         }
 
         if ($donnees['generer_vip'] && ! $evenement->tarifs()->where('nom', 'VIP')->exists()) {
@@ -1149,6 +1156,8 @@ class EvenementController extends Controller
         if ($evenement->tarifs()->count() > self::MAX_TARIFS) {
             throw ValidationException::withMessages(['tarifs' => 'Un événement ne peut pas avoir plus de '.self::MAX_TARIFS.' tarifs.']);
         }
+
+        return $retires;
     }
 
     // Après modification : chaque jauge couvre ses places occupées et les

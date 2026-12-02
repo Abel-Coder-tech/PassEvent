@@ -163,6 +163,7 @@ class TicketCodeBeforePaymentTest extends TestCase
             $table->unsignedBigInteger('evenement_date_id')->nullable();
             $table->string('nom');
             $table->decimal('prix', 10, 2)->default(0);
+            $table->string('statut')->default('actif');
             $table->timestamps();
         });
 
