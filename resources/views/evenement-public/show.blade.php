@@ -451,7 +451,7 @@
                                     @else
                                         <div class="show-other-placeholder"><i class="bi bi-calendar-event"></i></div>
                                     @endif
-                                    <div class="flex-grow-1 min-w-0">
+                                    <div class="flex-grow-1" style="min-width:0;">
                                         <div class="show-other-title">{{ $autre->titre }}</div>
                                         <div class="show-other-date"><i class="bi bi-calendar3 me-1"></i>{{ $autre->date_event->isoFormat('D MMM YYYY') }}</div>
                                     </div>
@@ -999,9 +999,10 @@
     font-weight: 700;
     font-size: 0.82rem;
     color: #211C31;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
 }
 .show-other-date {
     font-size: 0.72rem;
