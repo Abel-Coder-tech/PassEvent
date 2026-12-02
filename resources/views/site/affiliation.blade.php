@@ -74,10 +74,6 @@
     .aff-etape h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: .35rem; }
     .aff-etape p { color: var(--doux); margin: 0; font-size: .95rem; line-height: 1.55; }
 
-    /* Public */
-    .aff-profil { display: flex; gap: 1rem; align-items: flex-start; }
-    .aff-profil .aff-etape-num { flex: 0 0 44px; margin-bottom: 0; }
-
     /* Fin */
     .aff-fin { background: linear-gradient(135deg, #542680, #3d1a5c); color: #fff; border-radius: 26px; padding: clamp(2rem, 5vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; }
     .aff-fin h2 { color: #fff; margin: 0 0 .3rem; }
@@ -103,8 +99,9 @@
         .aff-curseur output { white-space: nowrap; }
         .aff-sous { margin-left: auto; margin-right: auto; }
         .aff-atouts { justify-content: center; }
-        .aff-etape, .aff-carte:not(.aff-profil) { text-align: center; }
-        .aff-etape .aff-etape-num, .aff-carte:not(.aff-profil) .ic { margin-left: auto; margin-right: auto; }
+        /* Cartes centrées : icône ou numéro au-dessus, texte centré */
+        .aff-etape, .aff-carte { text-align: center; }
+        .aff-etape .aff-etape-num, .aff-carte .ic { margin-left: auto; margin-right: auto; }
         .aff-fin { flex-direction: column; text-align: center; }
         .aff-fin .aff-btn { width: 100%; max-width: 270px; justify-content: center; }
     }
@@ -231,17 +228,20 @@
             <span class="aff-tag">{{ __('Pour qui') }}</span>
             <h2>{{ __("À qui s'adresse le programme ?") }}</h2>
             <div class="aff-cartes">
-                <div class="aff-carte aff-profil">
-                    <div class="aff-etape-num">1</div>
-                    <div><h3>{{ __('Agences & Event Planners') }}</h3><p>{{ __('Faites la promotion des événements de vos clients et générez des revenus additionnels.') }}</p></div>
+                <div class="aff-carte">
+                    <div class="ic ic-violet"><i class="bi bi-briefcase"></i></div>
+                    <h3>{{ __('Agences & Event Planners') }}</h3>
+                    <p>{{ __('Faites la promotion des événements de vos clients et générez des revenus additionnels.') }}</p>
                 </div>
-                <div class="aff-carte aff-profil">
-                    <div class="aff-etape-num">2</div>
-                    <div><h3>{{ __('Créateurs & Influenceurs') }}</h3><p>{{ __('Recommandez les meilleurs événements à votre communauté.') }}</p></div>
+                <div class="aff-carte">
+                    <div class="ic ic-jaune"><i class="bi bi-megaphone"></i></div>
+                    <h3>{{ __('Créateurs & Influenceurs') }}</h3>
+                    <p>{{ __('Recommandez les meilleurs événements à votre communauté.') }}</p>
                 </div>
-                <div class="aff-carte aff-profil">
-                    <div class="aff-etape-num">3</div>
-                    <div><h3>{{ __('Revendeurs & Médias') }}</h3><p>{{ __('Valorisez votre trafic en co-parrainant des billetteries locales.') }}</p></div>
+                <div class="aff-carte">
+                    <div class="ic ic-vert"><i class="bi bi-broadcast"></i></div>
+                    <h3>{{ __('Revendeurs & Médias') }}</h3>
+                    <p>{{ __('Valorisez votre trafic en co-parrainant des billetteries locales.') }}</p>
                 </div>
             </div>
 
