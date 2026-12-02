@@ -142,7 +142,7 @@
                     @if($evenement->description)
                         <p class="show-card-text show-desc" id="show-desc">{{ $evenement->description }}</p>
                         <button type="button" class="show-desc-toggle d-none" id="show-desc-toggle" aria-controls="show-desc" aria-expanded="false">
-                            <span>{{ __("Lire plus") }}</span> <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            <span>{{ __("Lire plus") }}</span>
                         </button>
                     @else
                         <p class="show-card-text text-muted">{{ __("Aucune description disponible.") }}</p>
@@ -715,19 +715,18 @@
     margin: 0;
 }
 
-/* Description : sur mobile, 3 lignes puis « Lire plus » */
+/* Description : 5 lignes sur ordinateur, 3 sur mobile, puis « Lire plus » */
 .show-desc { white-space: pre-line; }
 .show-desc-toggle {
     background: none; border: 0; padding: 0.35rem 0 0;
     color: var(--violet); font-weight: 600; font-size: 0.88rem;
 }
-.show-desc-toggle i { transition: transform .2s; display: inline-block; }
-.show-desc-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+.show-desc.is-court {
+    display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5;
+    -webkit-box-orient: vertical; overflow: hidden;
+}
 @media (max-width: 767.98px) {
-    .show-desc.is-court {
-        display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
-        -webkit-box-orient: vertical; overflow: hidden;
-    }
+    .show-desc.is-court { -webkit-line-clamp: 3; line-clamp: 3; }
 }
 
 /* ===== MAP ===== */
@@ -1107,7 +1106,7 @@
 
 @section('scripts')
 <script>
-// Description longue : 3 lignes sur mobile, bouton « Lire plus / Réduire ».
+// Description longue : 5 lignes (3 sur mobile), bouton « Lire plus / Réduire ».
 (function () {
     const desc = document.getElementById('show-desc');
     const btn = document.getElementById('show-desc-toggle');
