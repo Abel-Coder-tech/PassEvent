@@ -231,6 +231,9 @@ class InscriptionController extends Controller
 
         $user = User::create($userData);
 
+        // Rappel automatique si les pièces ne sont pas soumises sous 10 min
+        \App\Jobs\RappelProfilIncompletJob::dispatch($user->id)->delay(now()->addMinutes(10));
+
         $this->regen();
 
         Auth::login($user);

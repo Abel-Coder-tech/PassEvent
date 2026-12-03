@@ -1107,6 +1107,10 @@
 /* Billets physiques et bracelets */
 .section-physique { padding: 3rem 0; background: linear-gradient(180deg, #f8f6f9 0%, #fff 100%); overflow: hidden; }
 .physique-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.physique-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 1rem; }
+.physique-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 999px; background: linear-gradient(135deg, #542680, #7a3fb0); color: #fff; font-weight: 700; font-size: 0.9rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(84,38,128,0.25); }
+.physique-badge i { color: #FED514; font-size: 1rem; }
+@media (max-width: 991.98px) { .physique-badges { justify-content: center; } }
 .physique-texte h2 { font-size: 2.4rem; font-weight: 800; color: #211C31; margin: 0.25rem 0 0.6rem; line-height: 1.1; }
 .physique-intro { color: rgba(33,28,49,0.65); font-size: 1.05rem; line-height: 1.65; margin-bottom: 1.5rem; max-width: 30rem; }
 @media (max-width: 991.98px) { .physique-intro { margin-left: auto; margin-right: auto; } }
@@ -1143,6 +1147,10 @@
     .physique-grille { grid-template-columns: 1fr; gap: 1.5rem; text-align: center; }
     .physique-visuel { order: -1; }
     .physique-texte h2 { font-size: 1.9rem; }
+}
+/* Téléphone : le titre tient sur 2 lignes équilibrées */
+@media (max-width: 575.98px) {
+    .physique-texte h2 { font-size: clamp(1.35rem, 6.8vw, 1.85rem); letter-spacing: -0.02em; }
 }
 
 .section-events {
@@ -1489,9 +1497,16 @@
         <div class="physique-grille">
             <div class="physique-texte">
                 <span class="section-tag">{{ __("Nos billets") }}</span>
-                <h2>{{ __("Tickets & bracelets à vos couleurs") }}</h2>
+                <h2><span style="white-space:nowrap;">{{ __("Tickets, Bracelets et") }}</span><br>{{ __("Terminaux POS") }}</h2>
+                <div class="physique-badges">
+                    <span class="physique-badge"><i class="bi bi-person-dash"></i>{{ __("Sans compte") }}</span>
+                    <span class="physique-badge"><i class="bi bi-file-earmark-pdf"></i>{{ __("PDF imprimable") }}</span>
+                    <span class="physique-badge"><i class="bi bi-ticket-perforated"></i>{{ __("Bracelet Tyvek") }}</span>
+                    <span class="physique-badge"><i class="bi bi-printer"></i>{{ __("POS + imprimante") }}</span>
+                    <span class="physique-badge"><i class="bi bi-qr-code"></i>{{ __("QR unique") }}</span>
+                </div>
                 <p class="physique-intro">
-                    {{ __("Vendez aussi au guichet : PaxEvent imprime vos tickets et bracelets (Standard, VIP, VVIP), chacun avec un QR code unique scanné à l'entrée par PaxAgent.") }}
+                    {{ __("Imprimez vos tickets ou louez nos terminaux : chaque entrée est scannée via PaxAgent.") }}
                 </p>
                 <div class="physique-actions">
                     <a href="{{ route('inscriptions.organisateur') }}" class="physique-btn">

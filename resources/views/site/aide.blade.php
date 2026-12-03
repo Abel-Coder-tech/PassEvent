@@ -23,7 +23,7 @@
             <div class="col-lg-8">
                 <span class="aide-hero-chip">GUIDE UTILISATEURS</span>
                 <h1 class="aide-hero-title">Comment ça marche ?</h1>
-                <p class="aide-hero-sub" style="color:var(--accent);">04 étapes simples pour obtenir rapidement vos tickets !</p>
+                <p class="aide-hero-sub" style="color:var(--accent);">04 étapes simples pour obtenir vos tickets !</p>
             </div>
         </div>
     </div>
@@ -40,7 +40,7 @@
                         <i class="bi bi-calendar-check" style="color: var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title">Choisir l'événement</h5>
-                    <p class="aide-card-text">Parcourez notre sélection d'événements, filtrez par date, catégorie ou lieu pour trouver celui qui vous correspond.</p>
+                    <p class="aide-card-text">Parcourez notre sélection d'événements, filtrez par nom, date, catégorie ou lieu pour trouver celui qui vous correspond.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
@@ -50,7 +50,7 @@
                         <i class="bi bi-pencil-square" style="color: var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title">Saisir vos informations</h5>
-                    <p class="aide-card-text">Sélectionnez le tarif de votre choix, la quantité de tickets souhaitée, renseignez vos coordonnées et appliquez un éventuel code promo.</p>
+                    <p class="aide-card-text">Choisissez votre tarif et précisez la quantité souhaitée, renseignez vos coordonnées et appliquez un éventuel code promo.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
@@ -60,7 +60,7 @@
                         <i class="bi bi-shield-check" style="color: var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title">Payer en sécurité</h5>
-                    <p class="aide-card-text">Réglez par Mobile Money ou carte bancaire via des passerelles sécurisées (FedaPay, KkiaPay).</p>
+                    <p class="aide-card-text">Réglez par Mobile Money ou carte bancaire, directement ou via des passerelles certifiées et sécurisées (FedaPay, KkiaPay).</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
@@ -70,7 +70,7 @@
                         <i class="bi bi-envelope-check" style="color: var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title">Recevoir votre e-ticket</h5>
-                    <p class="aide-card-text">Recevez instantanément votre ticket PDF via email et présentez le QR code à l'entrée (imprimé ou sur smartphone).</p>
+                    <p class="aide-card-text">Votre ticket arrive instantanément par email, WhatsApp ou SMS. Présentez le QR code ou le Code Pass unique à l'entrée (imprimé ou sur smartphone).</p>
                 </div>
             </div>
         </div>
@@ -89,7 +89,7 @@
         <div class="text-center mb-4">
             <span class="aide-faq-chip">FAQ UTILISATEURS</span>
             <h2 class="aide-faq-title">Questions fréquentes</h2>
-            <p class="aide-faq-sub">Tout ce que vous devez savoir avant d'acheter un ticket</p>
+            <p class="aide-faq-sub">Tout ce qu'il faut savoir en tant qu'acheteur</p>
         </div>
 
         <div class="row g-5 justify-content-center">
@@ -237,10 +237,10 @@
                         </div>
                     </div>
                     <div class="aide-organiser-actions">
-                        <a href="{{ route('evenements.public') }}" class="aide-btn-primary" style="font-size:0.85rem; padding:0.65rem 1.5rem;">
+                        <a href="{{ route('evenements.public') }}" class="aide-btn-primary aide-org-btn">
                             Acheter un ticket <i class="bi bi-arrow-right ms-1"></i>
                         </a>
-                        <a href="{{ route('tickets.recuperer') }}" class="aide-btn-outline" style="font-size:0.82rem; padding:0.6rem 1.2rem;">
+                        <a href="{{ route('tickets.recuperer') }}" class="aide-btn-outline aide-org-btn aide-org-btn-clair">
                             Récupérer un ticket
                         </a>
                     </div>
@@ -261,8 +261,8 @@
         <div class="row justify-content-center text-center">
             <div class="col-lg-8">
                 <span class="aide-faq-chip" style="background:rgba(178,224,214,0.12);border-color:rgba(178,224,214,0.2);color:#9972B0;">GUIDE ORGANISATEUR</span>
-                <h1 class="aide-hero-title" style="font-size:2rem;">Comment ça marche ?</h1>
-                <p class="aide-hero-sub" style="color:var(--accent);">03 étapes pour vendre vos tickets en toute simplicité</p>
+                <h1 class="aide-hero-title">Comment ça marche ?</h1>
+                <p class="aide-hero-sub" style="color:var(--accent);">03 étapes simples pour devenir organisateur</p>
             </div>
         </div>
 
@@ -274,7 +274,7 @@
                         <i class="bi bi-person-plus" style="color:var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title" style="font-size:1rem;">Créer votre compte</h5>
-                    <p class="aide-card-text">Pour commencer entrez votre adresse email ou utilisez votre compte Google, puis complétez vos informations personnelles pour finaliser l'inscription.</p>
+                    <p class="aide-card-text">Entrez votre adresse email ou cliquez sur «&nbsp;S'inscrire avec Google&nbsp;», puis complétez vos informations personnelles.</p>
                 </div>
             </div>
             <div class="col-md-4">
@@ -283,8 +283,8 @@
                         <span class="aide-card-num" style="width:26px;height:26px;font-size:0.75rem;background:var(--violet);">2</span>
                         <i class="bi bi-file-earmark-text" style="color:var(--violet);"></i>
                     </div>
-                    <h5 class="aide-card-title" style="font-size:1rem;">Soumettre votre profil organisateur</h5>
-                    <p class="aide-card-text">Dans votre tableau de bord, complétez les informations liées à votre profil (particulier, université, entreprise), importez vos justificatifs (CIP/IFU/RCCM/RÉCÉPISSÉ ONG) et patientez 2 heures maximum pour l'approbation de l'équipe.</p>
+                    <h5 class="aide-card-title" style="font-size:1rem;">Soumettre votre profil</h5>
+                    <p class="aide-card-text">Dans votre tableau de bord, complétez votre profil (particulier, université, entreprise), importez vos justificatifs (CIP, RCCM, RÉCÉPISSÉ ONG) et patientez quelques minutes pour l'approbation par PaxEvent.</p>
                 </div>
             </div>
             <div class="col-md-4">
@@ -294,7 +294,7 @@
                         <i class="bi bi-megaphone" style="color:var(--violet);"></i>
                     </div>
                     <h5 class="aide-card-title" style="font-size:1rem;">Publier vos événements</h5>
-                    <p class="aide-card-text">Publiez librement vos différents événements ouverts au public (festivals, concerts, conférences, soirées, galas, etc.).</p>
+                    <p class="aide-card-text">Publiez librement tous vos événements publics ou privés (festivals, concerts, matchs, conférences, galas, etc.).</p>
                 </div>
             </div>
         </div>
@@ -479,7 +479,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accéder à un événement sur paxevent.com est <strong>gratuit</strong>.</li>
                                     <li>Publier un événement sur paxevent.com est <strong>entièrement gratuit</strong>.</li>
-                                    <li>PaxEvent perçoit une commission de <strong>3% à 5%</strong> sur chaque ticket vendu. (ex : Sur un ticket de 1 000 FCFA, PaxEvent perçoit 30 à 50 FCFA et vous recevez 950 à 970 FCFA net).</li>
+                                    <li>PaxEvent perçoit une commission de <strong>5%</strong> sur chaque ticket vendu. (ex : Sur un ticket de 1 000 FCFA, PaxEvent perçoit 50 FCFA et vous recevez 950 FCFA net).</li>
                                     <li>PaxEvent ne perçoit aucune commission sur les événements gratuits, toutefois le nombre de tickets gratuits générés par événement pourrait être limité.</li>
                                     <li>PaxEvent facture à la demande l'utilisation des services additionnels suivants :<br>
                                         - la création de plus de 2 comptes Agents (scan et vente)<br>
@@ -519,30 +519,38 @@
                 <div class="aide-organiser">
                     <i class="bi bi-megaphone aide-organiser-icon"></i>
                     <h3 class="aide-organiser-title">Devenir Organisateur</h3>
-                    <p class="aide-organiser-text" style="color:var(--accent);">Créez, vendez et gérez vos événements en toute simplicité.</p>
+                    <p class="aide-organiser-text" style="color:var(--accent);">Toute votre billetterie en un seul endroit.</p>
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>Commission 3% à 5%</span>
+                            <span>Commission 5%</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>
-                            <span>Paiement mobile</span>
+                            <span>Mobile / Espèces</span>
+                        </div>
+                        <div class="aide-org-item">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <span>E-ticket / Physique</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-qr-code"></i>
                             <span>Scan QR Code</span>
                         </div>
                         <div class="aide-org-item">
-                            <i class="bi bi-graph-up"></i>
-                            <span>Statistiques &amp; Marketing</span>
+                            <i class="bi bi-shop"></i>
+                            <span>Vente terrain / POS</span>
+                        </div>
+                        <div class="aide-org-item">
+                            <i class="bi bi-share"></i>
+                            <span>Affiliation / Marketing</span>
                         </div>
                     </div>
                     <div class="aide-organiser-actions">
-                        <a href="{{ route('inscriptions.organisateur') }}" class="aide-btn-primary" style="font-size:0.85rem; padding:0.65rem 1.5rem;">
+                        <a href="{{ route('inscriptions.organisateur') }}" class="aide-btn-primary aide-org-btn">
                             Créer un compte <i class="bi bi-arrow-right ms-1"></i>
                         </a>
-                        <a href="{{ route('login') }}" class="aide-btn-outline" style="font-size:0.82rem; padding:0.6rem 1.2rem;">
+                        <a href="{{ route('login') }}" class="aide-btn-outline aide-org-btn aide-org-btn-clair">
                             Se connecter
                         </a>
                     </div>
@@ -845,9 +853,24 @@
     gap: 0.5rem;
     flex-wrap: wrap;
 }
-
-@media (max-width: 767px) {
-    .aide-hero-title { font-size: 1.8rem; }
+/* « Créer un compte » et « Se connecter » : exactement la même taille */
+.aide-org-btn {
+    width: 200px; max-width: 100%; justify-content: center;
+    padding: 0.65rem 1rem; font-size: 0.85rem; font-weight: 700;
+    border-width: 2px; border-style: solid; border-color: transparent;
 }
+.aide-org-btn-clair { color: #fff; border-color: rgba(255,255,255,0.35); }
+.aide-org-btn-clair:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,0.08); }
+
+/* Grands titres de la page : même police et même taille partout ;
+   « Comment ça marche ? » tient sur une ligne, même sur téléphone */
+.aide-hero-title, .aide-faq-title {
+    font-family: 'Neometric', 'Poppins', sans-serif !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.35rem, 7vw, 2.4rem) !important;
+    line-height: 1.15;
+}
+.aide-hero-title { white-space: nowrap; }
 </style>
 @endsection

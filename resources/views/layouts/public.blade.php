@@ -1014,6 +1014,7 @@
         .footer-langues svg { width: 28px; height: 19px; display: block; border-radius: 2px; }
     </style>
     @yield('styles')
+    @include('partials.accordeon-plus-moins')
 </head>
 <body>
     @if(!empty($paxSuivi['gtm_id']) && $paxGtmConsenti)

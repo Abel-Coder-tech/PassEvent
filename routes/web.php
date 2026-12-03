@@ -380,7 +380,13 @@ Route::prefix('affilie')->name('affiliate.')->group(function () {
     Route::get('/reinitialiser-mot-de-passe', [AffiliateAuthController::class, 'showResetPasswordForm'])->name('password.reset-form');
     Route::post('/reinitialiser-mot-de-passe', [AffiliateAuthController::class, 'resetPassword'])->name('password.update')->middleware('throttle:5,1');
     Route::get('/inscription', [AffiliateAuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/inscription', [AffiliateAuthController::class, 'register'])->name('register.post')->middleware('throttle:5,1');
+    Route::post('/inscription', [AffiliateAuthController::class, 'sendRegisterCode'])->name('register.send-code')->middleware('throttle:3,1');
+    Route::get('/inscription/verifier', [AffiliateAuthController::class, 'showRegisterVerify'])->name('register.verify');
+    Route::post('/inscription/verifier', [AffiliateAuthController::class, 'verifyRegisterCode'])->name('register.verify-code')->middleware('throttle:5,1');
+    Route::post('/inscription/renvoyer', [AffiliateAuthController::class, 'resendRegisterCode'])->name('register.resend-code')->middleware('throttle:2,30');
+    Route::get('/inscription/identite', [AffiliateAuthController::class, 'showIdentity'])->name('register.identity');
+    Route::post('/inscription/identite', [AffiliateAuthController::class, 'register'])->name('register.post')->middleware('throttle:5,1');
+    Route::get('/auth/google', [AffiliateAuthController::class, 'googleRedirect'])->name('google');
 
     Route::middleware(['affiliate', 'no_cache'])->group(function () {
         Route::post('/deconnexion', [AffiliateAuthController::class, 'logout'])->name('logout');

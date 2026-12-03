@@ -146,6 +146,7 @@
         }
     </style>
     @stack('styles')
+    @include('partials.accordeon-plus-moins')
 </head>
 <body>
     <div class="aff-shell">

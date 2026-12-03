@@ -17,12 +17,21 @@ class GoogleAuthController extends Controller
         $this->socialite = $socialite;
     }
 
+    // Redirige vers Google pour l'espace affilié (même adresse de retour)
+    public function redirectAffilie()
+    {
+        session(['google_cible' => 'affilie']);
+
+        return $this->socialite->driver('google')->redirectUrl(url('/auth/google/callback'))->redirect();
+    }
+
     // Redirige vers Google pour l'authentification OAuth
     public function redirect()
     {
         if (!config('services.google.client_id')) {
             return redirect()->route('inscriptions.organisateur')->withErrors(['email' => 'Authentification Google non configurée.']); // Config manquante
         }
+        session()->forget('google_cible'); // Parcours organisateur
         // Callback sur le même hôte que la visite (www ou non), sinon la session/state est perdue
         return $this->socialite->driver('google')->redirectUrl(url('/auth/google/callback'))->redirect();
     }
@@ -41,6 +50,11 @@ class GoogleAuthController extends Controller
 
         if (!$googleUser->getEmail()) {
             return redirect()->route('login')->withErrors(['email' => 'Impossible de récupérer votre email Google.']);
+        }
+
+        // Connexion / inscription lancée depuis l'espace affilié
+        if (session()->pull('google_cible') === 'affilie') {
+            return \App\Http\Controllers\Affiliate\AuthController::retourGoogle($googleUser->getEmail(), $googleUser->getName());
         }
 
         $existing = User::where('email', $googleUser->getEmail())->first();

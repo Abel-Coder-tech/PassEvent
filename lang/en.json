@@ -521,5 +521,20 @@
     "Lire plus": "Read more",
     "Réduire": "Show less",
     "Partagez et": "Share and",
-    "sur chaque ticket.": "on every ticket."
+    "sur chaque ticket.": "on every ticket.",
+    "Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien de co-parrainage.": "Recommend events and earn a commission on every ticket sold through your co-sponsorship link.",
+    "Chaque organisateur ouvre son événement au co-parrainage et fixe la commission à gagner. Faites varier les curseurs pour simuler vos revenus.": "Each organizer opens their event to co-sponsorship and sets the commission you earn. Move the sliders to simulate your income.",
+    "N° de téléphone d'achat": "Phone number used for purchase",
+    "Email de récupération": "Recovery email",
+    "Peut être différent de l'email d'achat.": "Can differ from the purchase email.",
+    "Retrouver mes billets": "Retrieve my tickets",
+    "les tickets gratuits ne sont pas récupérables.": "free tickets cannot be recovered.",
+    "Tickets, Bracelets et": "Tickets, Wristbands and",
+    "Terminaux POS": "POS Terminals",
+    "Sans compte": "No account",
+    "PDF imprimable": "Printable PDF",
+    "Bracelet Tyvek": "Tyvek wristband",
+    "POS + imprimante": "POS + printer",
+    "QR unique": "Unique QR",
+    "Imprimez vos tickets ou louez nos terminaux : chaque entrée est scannée via PaxAgent.": "Print your tickets or rent our terminals: every entry is scanned via PaxAgent."
 }

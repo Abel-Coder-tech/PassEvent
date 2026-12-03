@@ -2,8 +2,8 @@
 
 @section('title', 'Inscription — PaxEvent')
 @section('step', 0)
-@section('page-title', 'Créer un compte organisateur')
-@section('page-subtitle', 'Entrez votre adresse email pour commencer')
+@section('page-title', 'Inscription')
+@section('page-subtitle', 'Créez votre compte organisateur')
 
 @section('card-content')
 @if($errors->any())
@@ -14,7 +14,7 @@
 
 @if(config('services.google.client_id'))
 <a href="{{ route('google.redirect') }}" class="btn-google w-100 mb-3">
-    <i class="bi bi-google me-2"></i> S'inscrire avec Google
+    <i class="bi bi-google" style="color:#4285F4;font-size:1.1rem;"></i> S'inscrire avec Google
 </a>
 <div class="divider mb-3">
     <span style="background:#fff;padding:0 12px;color:#6c757d;font-size:.85rem;">ou</span>

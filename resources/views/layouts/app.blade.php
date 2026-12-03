@@ -834,6 +834,7 @@
         }
     </style>
     @yield('styles')
+    @include('partials.accordeon-plus-moins')
 </head>
 <body>
 @if(session('gestion'))

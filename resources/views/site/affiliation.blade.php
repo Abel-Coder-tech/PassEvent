@@ -47,7 +47,7 @@
     .aff-curseur label { display: flex; justify-content: space-between; font-weight: 600; font-size: .92rem; margin-bottom: .45rem; }
     .aff-curseur output { color: var(--accent); font-weight: 800; }
     .aff-curseur input { width: 100%; accent-color: var(--accent); }
-    .aff-resultat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; border-radius: 16px; padding: 1.2rem 1.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .aff-resultat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; border-radius: 16px; padding: 1.2rem 1.4rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: nowrap; }
     .aff-resultat small { color: rgba(255,255,255,.75); display: block; font-size: .82rem; }
     .aff-resultat strong { font-size: 2rem; color: var(--accent); letter-spacing: -.02em; line-height: 1.1; }
     .aff-note { font-size: .78rem; color: rgba(255,255,255,.6); margin: .8rem 0 0; }
@@ -55,8 +55,19 @@
     /* Le co-parrainage */
     .aff-fond { background: #faf8fc; }
     .aff-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.25rem; }
-    .aff-carte { background: #fff; border-radius: 20px; padding: 1.6rem; border: 1px solid #ece6f2; transition: transform .2s, box-shadow .2s; }
-    .aff-carte:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(84,38,128,.1); }
+    .aff-carte { background: #fff; border-radius: 20px; padding: 1.6rem; border: 1px solid #ece6f2; }
+    /* Survol commun aux blocs (même effet que les cartes de la page Aide) :
+       la carte monte, une ombre douce apparaît et une barre violette s'allume en haut */
+    .aff-carte, .aff-etape { position: relative; overflow: hidden; transition: all .35s cubic-bezier(.4,0,.2,1); }
+    .aff-carte::before, .aff-etape::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, #542680, #9972B0); opacity: 0; transition: opacity .3s;
+    }
+    .aff-carte:hover::before, .aff-etape:hover::before { opacity: 1; }
+    .aff-carte:hover, .aff-etape:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.06); border-color: transparent; }
+    .aff-etape:last-child::before { background: linear-gradient(90deg, #FED514, #f5c400); }
+    .aff-carte .ic, .aff-etape-num { transition: transform .3s; }
+    .aff-carte:hover .ic, .aff-etape:hover .aff-etape-num { transform: scale(1.05); }
     .aff-carte .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem; }
     .aff-carte h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: .35rem; }
     .aff-carte p { color: var(--doux); margin: 0; font-size: .95rem; line-height: 1.55; }
@@ -97,6 +108,10 @@
         .aff-bloc > .container > .aff-tag { display: block; }
         .aff-bloc > .container > .aff-tag, .aff-bloc > .container > h2, .aff-bloc > .container > .aff-sous { text-align: center; }
         .aff-curseur output { white-space: nowrap; }
+        /* Gains et bouton « Je commence » sur la même ligne */
+        .aff-resultat { padding: 1rem; }
+        .aff-resultat strong { font-size: 1.6rem; white-space: nowrap; }
+        .aff-resultat .aff-btn { flex: none; padding: .75rem 1rem; white-space: nowrap; }
         .aff-sous { margin-left: auto; margin-right: auto; }
         .aff-atouts { justify-content: center; }
         /* Cartes centrées : icône ou numéro au-dessus, texte centré */
@@ -120,7 +135,7 @@
                     <h1 class="d-none d-sm-block"><span class="ligne">{{ __('Partagez des événements,') }}</span> <span class="ligne"><mark>{{ __('encaissez') }}</mark> {{ __('sur chaque ticket vendu.') }}</span></h1>
                     {{-- Téléphone : version courte, 2 lignes au plus --}}
                     <h1 class="d-sm-none aff-titre-mobile">{{ __('Partagez et') }} <mark>{{ __('encaissez') }}</mark><br>{{ __('sur chaque ticket.') }}</h1>
-                    <p class="aff-sous">{{ __('Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien sur PaxEvent.') }}</p>
+                    <p class="aff-sous">{{ __('Recommandez des événements et touchez une commission sur chaque ticket vendu via votre lien de co-parrainage.') }}</p>
                     <div class="aff-actions">
                         <a href="{{ route('affiliate.register') }}" class="aff-btn aff-btn-violet">{{ __('Rejoindre le programme') }} <i class="bi bi-arrow-right"></i></a>
                         <a href="#simulateur" class="aff-btn aff-btn-clair"><i class="bi bi-calculator"></i> {{ __('Simuler mes gains') }}</a>
@@ -146,7 +161,7 @@
                 <div>
                     <span class="aff-tag">{{ __('Simulateur') }}</span>
                     <h2 class="mb-3">{{ __('Combien pouvez-vous gagner ?') }}</h2>
-                    <p class="aff-sous">{{ __("Chaque organisateur fixe son propre taux de commission. Faites varier les curseurs pour voir ce qu'un seul événement peut vous rapporter.") }}</p>
+                    <p class="aff-sous">{{ __('Chaque organisateur ouvre son événement au co-parrainage et fixe la commission à gagner. Faites varier les curseurs pour simuler vos revenus.') }}</p>
                 </div>
                 <div class="aff-simu-carte">
                     <div class="aff-curseur">
@@ -158,7 +173,7 @@
                         <input type="range" id="simBillets" min="1" max="500" step="1" value="50">
                     </div>
                     <div class="aff-curseur">
-                        <label for="simTaux">{{ __('Commission offerte par l’organisateur') }} <output id="simTauxVal"></output></label>
+                        <label for="simTaux">{{ __('Commission offerte') }} <output id="simTauxVal"></output></label>
                         <input type="range" id="simTaux" min="1" max="20" step="1" value="10">
                     </div>
                     <div class="aff-resultat" aria-live="polite">
@@ -176,7 +191,6 @@
         <div class="container">
             <span class="aff-tag">{{ __('Le concept') }}</span>
             <h2>{{ __("Le co-parrainage, c'est quoi ?") }}</h2>
-            <p class="aff-sous mt-2">{{ __('Les organisateurs ouvrent leurs événements au co-parrainage et fixent eux-mêmes le pourcentage de commission offert aux affiliés.') }}</p>
             <div class="aff-cartes">
                 <div class="aff-carte">
                     <div class="ic ic-violet">%</div>
