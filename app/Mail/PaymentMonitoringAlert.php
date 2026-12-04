@@ -20,7 +20,7 @@ class PaymentMonitoringAlert extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[PaxEvent] Alerte paiement : '.$this->action,
+            subject: 'Alerte paiement : '.$this->action.' — PaxEvent',
         );
     }
 

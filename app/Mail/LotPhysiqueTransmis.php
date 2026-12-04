@@ -23,7 +23,7 @@ class LotPhysiqueTransmis extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Tickets physiques disponibles — ' . ($this->lot->evenement?->titre ?? 'Événement'),
+            subject: 'Tickets physiques disponibles : ' . ($this->lot->evenement?->titre ?? 'Événement') . ' — PaxEvent',
             replyTo: [new Address('contact@paxevent.com', 'PaxEvent')],
         );
     }

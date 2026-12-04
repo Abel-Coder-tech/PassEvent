@@ -513,13 +513,13 @@ class ReconciliationService
                 continue;
             }
             try {
-                Mail::raw(
+                Mail::send('emails.message-paxevent', ['texte' => 
                     "Votre paiement de " . number_format($ticket->montant, 0, ',', ' ') . " F pour \"{$ticket->evenement->titre}\" a été remboursé.\n\n" .
                     "Motif : {$motif}\n\n" .
-                    "Si vous avez des questions, contactez le support PaxEvent.",
+                    "Si vous avez des questions, contactez le support PaxEvent."],
                     function ($m) use ($ticket) {
                         $m->to($ticket->email_acheteur)
-                            ->subject("[PaxEvent] Remboursement effectué - {$ticket->evenement->titre}");
+                            ->subject("Remboursement effectué : {$ticket->evenement->titre} — PaxEvent");
                     }
                 );
             } catch (\Exception $e) {

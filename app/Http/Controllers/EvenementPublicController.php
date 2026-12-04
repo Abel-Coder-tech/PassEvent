@@ -549,9 +549,9 @@ class EvenementPublicController extends Controller
                 'message' => $texte,
             ]);
 
-            Mail::raw($texte, function ($m) use ($organisateur, $evenement, $tarif) {
+            Mail::send('emails.message-paxevent', ['texte' => $texte], function ($m) use ($organisateur, $evenement, $tarif) {
                 $m->to($organisateur->email, $organisateur->nom)
-                    ->subject("[PaxEvent] Liste d'attente : {$tarif->nom} — {$evenement->titre}");
+                    ->subject("Liste d'attente : {$tarif->nom}, {$evenement->titre} — PaxEvent");
             });
         } catch (\Throwable $e) {
             // L'inscription reste valable même si la notification échoue.
@@ -585,14 +585,14 @@ class EvenementPublicController extends Controller
             'message' => $validated['message'],
         ]);
 
-        Mail::raw(
+        Mail::send('emails.message-paxevent', ['texte' => 
             "Message de {$validated['nom']} ({$validated['email']})\n\n".
             "Evenement : {$evenement->titre}\n\n".
-            "Message :\n{$validated['message']}",
+            "Message :\n{$validated['message']}"],
             function ($m) use ($organisateur, $validated, $evenement) {
                 $m->to($organisateur->email, $organisateur->nom)
                     ->replyTo($validated['email'], $validated['nom'])
-                    ->subject("[PaxEvent] Question sur {$evenement->titre}");
+                    ->subject("Question sur {$evenement->titre} — PaxEvent");
             }
         );
 

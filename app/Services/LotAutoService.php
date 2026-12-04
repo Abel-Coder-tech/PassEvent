@@ -144,10 +144,10 @@ class LotAutoService
 
         if ($supportEmail) {
             try {
-                Mail::mailer('support')->raw(
-                    "Demande de QR codes payée\n\n{$message}",
-                    function ($mail) use ($supportEmail) {
-                        $mail->to($supportEmail)->subject('[QR codes] Demande payée — '.$evenement?->titre);
+                Mail::mailer('support')->send('emails.message-paxevent', ['lien' => route('superadmin.dashboard'), 'texte' =>
+                    "Demande de QR codes payée\n\n{$message}"],
+                    function ($mail) use ($supportEmail, $evenement) {
+                        $mail->to($supportEmail)->subject('Demande de QR codes payée : '.$evenement?->titre.' — PaxEvent');
                     }
                 );
             } catch (\Exception $e) {

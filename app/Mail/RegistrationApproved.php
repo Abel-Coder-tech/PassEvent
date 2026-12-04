@@ -25,7 +25,7 @@ class RegistrationApproved extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[PaxEvent] Compte approuvé',
+            subject: 'Votre compte organisateur est approuvé — PaxEvent',
         );
     }
 

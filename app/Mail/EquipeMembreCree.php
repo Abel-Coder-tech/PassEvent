@@ -27,7 +27,7 @@ class EquipeMembreCree extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: ($this->reinitialisation ? 'Réinitialisation' : 'Création') . ' de votre compte équipe PaxEvent',
+            subject: ($this->reinitialisation ? 'Réinitialisation' : 'Création') . ' de votre compte équipe — PaxEvent',
         );
     }
 

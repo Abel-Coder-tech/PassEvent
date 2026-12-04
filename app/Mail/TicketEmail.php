@@ -78,8 +78,8 @@ class TicketEmail extends Mailable
 
         return new Envelope(
             subject: $quantite > 1
-                ? __('Vos :n tickets PaxEvent pour :titre', ['n' => $quantite, 'titre' => $first->evenement->titre])
-                : __('Votre ticket PaxEvent pour :titre', ['titre' => $first->evenement->titre]),
+                ? __('Vos :n tickets pour :titre — PaxEvent', ['n' => $quantite, 'titre' => $first->evenement->titre])
+                : __('Votre ticket pour :titre — PaxEvent', ['titre' => $first->evenement->titre]),
             replyTo: [new Address('contact@paxevent.com', 'PaxEvent')],
         );
     }

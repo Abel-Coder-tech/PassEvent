@@ -31,7 +31,7 @@ class AgentVenteAssigned extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Vous avez été ajouté comme agent de vente',
+            subject: 'Vous avez été ajouté comme agent de vente — PaxEvent',
         );
     }
 

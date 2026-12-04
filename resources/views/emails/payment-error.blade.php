@@ -137,14 +137,14 @@
             <p class="intro">Lors de votre tentative d'achat pour l'événement <strong>{{ $titreEvenement }}</strong>, une perturbation sur le réseau de l'opérateur télécom a interrompu la finalisation de votre commande.</p>
 
             <div class="alert-box">
-                <h3>Ne tentez pas un nouveau paiement imm&eacute;diatement</h3>
-                <p>Si votre compte Mobile Money a &eacute;t&eacute; d&eacute;bit&eacute;, pas d'inqui&eacute;tude. Notre &eacute;quipe technique v&eacute;rifie actuellement la transaction avec notre partenaire FedaPay.</p>
+                <h3>Ne tentez pas un nouveau paiement immédiatement</h3>
+                <p>Si votre compte Mobile Money a été débité, pas d'inquiétude : votre argent n'est pas perdu. Nous vérifions votre paiement auprès de notre partenaire FedaPay. Votre e-ticket vous sera envoyé dès la confirmation.</p>
             </div>
 
             <div class="info-box">
                 <h3>Ce que nous allons faire</h3>
-                <p>Si des places sont encore disponibles : nous allons forcer la g&eacute;n&eacute;ration et l'envoi de votre e-ticket manuellement dans les plus brefs d&eacute;lais.</p>
-                <p style="margin-top: 8px;">Si l'&eacute;v&eacute;nement est complet : la transaction sera rejet&eacute;e et vous serez int&eacute;gralement rembours&eacute; sur votre compte Mobile Money.</p>
+                <p><strong>Si des places sont encore disponibles :</strong> votre e-ticket vous sera envoyé par e-mail dès que le paiement aura été confirmé, dans les plus brefs délais.</p>
+                <p style="margin-top: 8px;"><strong>Si l'événement est complet :</strong> vous serez intégralement remboursé sur votre compte Mobile Money.</p>
             </div>
 
             @if($transactionId)

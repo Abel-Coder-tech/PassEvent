@@ -25,7 +25,7 @@ class RegistrationRejected extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[PaxEvent] Demande de compte non retenue',
+            subject: 'Demande de compte non retenue — PaxEvent',
         );
     }
 

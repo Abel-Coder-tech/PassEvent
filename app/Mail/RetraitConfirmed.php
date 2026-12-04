@@ -26,7 +26,7 @@ class RetraitConfirmed extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Votre retrait a été effectué — Merci ! PaxEvent",
+            subject: "Votre retrait a été effectué — PaxEvent",
         );
     }
 

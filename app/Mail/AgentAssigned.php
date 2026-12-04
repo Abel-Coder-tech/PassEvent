@@ -39,7 +39,7 @@ class AgentAssigned extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Vous êtes chargé du scan - ' . $this->agent->evenement->titre,
+            subject: 'Vous êtes chargé du scan : ' . $this->agent->evenement->titre . ' — PaxEvent',
         );
     }
 

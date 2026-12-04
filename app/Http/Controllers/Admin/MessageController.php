@@ -50,11 +50,11 @@ class MessageController extends Controller
             'date_reponse' => now(),
         ]);
 
-        Mail::raw(
+        Mail::send('emails.message-paxevent', ['texte' => 
             "Reponse de {$message->user?->nom} a votre message :\n\n" .
             "Objet : {$message->objet}\n\n" .
             "Votre message :\n{$message->message}\n\n" .
-            "Reponse :\n{$validated['reponse_admin']}",
+            "Reponse :\n{$validated['reponse_admin']}"],
             function ($m) use ($message) {
                 $m->to($message->email, $message->nom_complet)
                   ->replyTo($message->user?->email, $message->user?->nom)

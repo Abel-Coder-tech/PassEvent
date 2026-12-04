@@ -23,7 +23,7 @@ class RegistrationPending extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre demande de compte PaxEvent est en cours de traitement',
+            subject: 'Votre demande de compte est en cours de traitement — PaxEvent',
         );
     }
 

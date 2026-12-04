@@ -1107,6 +1107,46 @@ function copierTexte(texte, apres) {
             </div>
         </div>
     </div>
+    {{-- Un seul onglet actif : un nouvel onglet du tableau de bord désactive les autres (façon WhatsApp Web) --}}
+    <div id="onglet-unique" style="display:none;position:fixed;inset:0;z-index:20000;background:rgba(33,28,49,.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px 24px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);">
+            <p style="margin:0 0 28px;color:#211C31;font-size:.98rem;line-height:1.5;">
+                PaxEvent est ouvert dans une autre fenêtre. Cliquez sur « Utiliser ici » pour utiliser PaxEvent dans cette fenêtre.
+            </p>
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button" id="onglet-unique-fermer" class="btn" style="color:#542680;font-weight:700;">Fermer</button>
+                <button type="button" id="onglet-unique-utiliser" class="btn" style="background:#542680;color:#fff;font-weight:700;border-radius:999px;padding:8px 22px;">Utiliser ici</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        if (!('BroadcastChannel' in window)) return;
+        var canal = new BroadcastChannel('paxevent-dashboard-{{ Auth::id() }}');
+        var monId = Date.now() + '-' + Math.random().toString(36).slice(2);
+        var overlay = document.getElementById('onglet-unique');
+
+        function prendreLaMain() {
+            overlay.style.display = 'none';
+            canal.postMessage({ type: 'actif', id: monId });
+        }
+
+        canal.onmessage = function (e) {
+            if (e.data && e.data.type === 'actif' && e.data.id !== monId) {
+                overlay.style.display = 'flex';
+            }
+        };
+
+        document.getElementById('onglet-unique-utiliser').addEventListener('click', function () {
+            location.reload(); // recharge les données à jour puis reprend la main
+        });
+        document.getElementById('onglet-unique-fermer').addEventListener('click', function () {
+            location.href = 'https://paxevent.com';
+        });
+
+        prendreLaMain();
+    })();
+    </script>
 @endauth
 <script>document.documentElement.classList.remove('fouc');</script>
 </body>

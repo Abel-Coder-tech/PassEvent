@@ -24,7 +24,7 @@ class BilletterieOuverte extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "La billetterie est ouverte : {$this->evenement->titre} - PaxEvent");
+        return new Envelope(subject: "La billetterie est ouverte : {$this->evenement->titre} — PaxEvent");
     }
 
     public function content(): Content

@@ -31,7 +31,8 @@ class SendTicketEmailJob implements ShouldQueue
     {
         $this->ticketIds = $ticketIds;
         $this->toEmail = $toEmail;
-        $this->langue = in_array($langue ?? app()->getLocale(), ['fr', 'en'], true) ? ($langue ?? app()->getLocale()) : 'fr';
+        // Les mails partent toujours en français, quelle que soit la langue du site
+        $this->langue = 'fr';
     }
 
     public function handle(): void

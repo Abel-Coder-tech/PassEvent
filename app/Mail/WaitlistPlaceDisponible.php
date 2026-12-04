@@ -33,7 +33,7 @@ class WaitlistPlaceDisponible extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Une place s'est libérée pour {$this->evenement->titre} - PaxEvent",
+            subject: "Une place s'est libérée pour {$this->evenement->titre} — PaxEvent",
         );
     }
 

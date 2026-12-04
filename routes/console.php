@@ -25,3 +25,7 @@ Schedule::command('ventes:purger-idempotences')->daily();
 Schedule::command('paxevent:sauvegarder-base')->dailyAt('03:00')->withoutOverlapping(60);
 // Journal de sécurité : entrées de plus de 90 jours et blocages d'IP expirés
 Schedule::command('securite:purger')->dailyAt('03:30');
+// Mails automatiques aux organisateurs
+Schedule::command('mails:rappel-profil-incomplet')->everyFiveMinutes()->withoutOverlapping(10);
+Schedule::command('mails:veille-evenement')->hourly()->withoutOverlapping(30);
+Schedule::command('mails:bilan-evenement')->dailyAt('10:00')->withoutOverlapping(30);

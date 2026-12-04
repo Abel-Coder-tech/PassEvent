@@ -812,6 +812,10 @@
     </div>
 </div>
 
+<p class="text-muted text-center mt-3 mb-0" style="font-size:0.8rem;">
+    <i class="bi bi-calendar-plus me-1"></i>Inscrit le {{ $user->created_at?->locale('fr')->isoFormat('D MMMM YYYY [à] HH:mm') ?? '—' }}
+</p>
+
 {{-- Modal Rejet --}}
 <div id="rejetModal" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal-box">

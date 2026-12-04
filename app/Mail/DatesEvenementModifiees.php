@@ -30,7 +30,7 @@ class DatesEvenementModifiees extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Changement de date : {$this->evenement->titre} - PaxEvent");
+        return new Envelope(subject: "Changement de date : {$this->evenement->titre} — PaxEvent");
     }
 
     public function content(): Content

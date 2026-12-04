@@ -378,6 +378,12 @@ class AuthController extends Controller
         ]);
         $affiliate->forceFill(['email_verified_at' => now()])->save();
 
+        try {
+            \Illuminate\Support\Facades\Mail::to($affiliate->email)->queue(new \App\Mail\BienvenueAffilie($affiliate));
+        } catch (Throwable $e) {
+            report($e); // Le compte reste créé même si le mail échoue
+        }
+
         session()->forget('affiliate_registration');
         Auth::guard('affiliate')->login($affiliate);
         $request->session()->regenerate();

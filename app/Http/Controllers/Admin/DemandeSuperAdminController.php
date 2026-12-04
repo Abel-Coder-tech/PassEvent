@@ -272,17 +272,17 @@ class DemandeSuperAdminController extends Controller
             return;
         }
 
-        Mail::mailer('support')->raw(
+        Mail::mailer('support')->send('emails.message-paxevent', ['lien' => route('superadmin.dashboard'), 'texte' =>
             "Nouvelle demande depuis le tableau de bord organisateur :\n\n".
             "De : {$user->nom} ({$user->email})\n".
             ($user->telephone ? "Téléphone : {$user->telephone}\n" : '').
             ($evenement ? "Événement : {$evenement->titre}\n" : '').
             "Objet : {$objet}\n\n".
             "Message :\n{$message}\n\n".
-            'Connectez-vous au super dashboard pour y répondre.',
+            'Connectez-vous au super dashboard pour y répondre.'],
             function ($mail) use ($supportEmail, $objet) {
                 $mail->to($supportEmail)
-                    ->subject($objet);
+                    ->subject($objet.' — PaxEvent');
             }
         );
     }

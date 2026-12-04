@@ -199,15 +199,15 @@ class SecuriteService
 
         dispatch(function () use ($destinataire, $ip, $nombre, $label, $lien, $ua) {
             try {
-                Mail::mailer('support')->raw(
+                Mail::mailer('support')->send('emails.message-paxevent', ['lien' => route('superadmin.journal-securite'), 'texte' => 
                 "Activité suspecte répétée sur PaxEvent.\n\n".
                 "IP : {$ip}\n".
                 "Événements en 5 minutes : {$nombre} (dernier : {$label})\n".
                 "Dernier lien : {$lien}\n".
                 "Navigateur : {$ua}\n\n".
                 "Détail et blocage de l'IP : Superadmin → Journal de sécurité.\n".
-                "(Une seule alerte par heure et par IP.)",
-                    fn ($mail) => $mail->to($destinataire)->subject("[PaxEvent] Alerte sécurité : {$ip}")
+                "(Une seule alerte par heure et par IP.)"],
+                    fn ($mail) => $mail->to($destinataire)->subject("Alerte sécurité : {$ip} — PaxEvent")
                 );
             } catch (Throwable $e) {
                 // Une panne d'email ne doit jamais casser la réponse

@@ -19,7 +19,7 @@ class RappelProfilIncomplet extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Plus qu'une étape avant de lancer vos événements 🎉",
+            subject: "Plus qu'une étape avant de lancer vos événements 🎉 — PaxEvent",
         );
     }
 

@@ -152,7 +152,7 @@ class SitePublicController extends Controller
         // Envoyer un email à tous les super admins
         $superAdmins = User::where('role', 'super_admin')->get();
         foreach ($superAdmins as $sa) {
-            Mail::raw(
+            Mail::send('emails.message-paxevent', ['lien' => route('superadmin.support'), 'texte' => 
                 "Nouveau message depuis le formulaire de contact :\n\n".
                 "De : {$validated['nom_complet']} ({$validated['email']})\n".
                 ($validated['telephone'] ?? null ? "Téléphone : {$validated['telephone']}\n" : '').
@@ -163,11 +163,11 @@ class SitePublicController extends Controller
                 ($isIncident
                     ? "INCIDENT PAIEMENT : ouvrez le Support technique du super dashboard pour vérifier et réconcilier la transaction.\n\n"
                     : '').
-                'Connectez-vous au super dashboard pour y repondre.',
+                'Connectez-vous au super dashboard pour y repondre.'],
                 function ($m) use ($sa, $validated, $objet) {
                     $m->to($sa->email)
                         ->replyTo($validated['email'], $validated['nom_complet'])
-                        ->subject("[PaxEvent] Contact : {$objet}");
+                        ->subject("Contact : {$objet} — PaxEvent");
                 }
             );
         }

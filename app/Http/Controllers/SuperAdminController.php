@@ -953,7 +953,7 @@ class SuperAdminController extends Controller
 
         $destinataire = $message->nom_complet ?: 'cher organisateur';
 
-        Mail::mailer('support')->raw($note, function ($mail) use ($expediteurEmail, $message) {
+        Mail::mailer('support')->send('emails.message-paxevent', ['texte' => $note], function ($mail) use ($expediteurEmail, $message) {
             $mail->from(config('mail.support_address'), 'Support PaxEvent')
                 ->to($expediteurEmail)
                 ->subject('Réponse PaxEvent — '.($message->objet ?: 'Votre demande'));
@@ -2412,6 +2412,7 @@ class SuperAdminController extends Controller
         }
 
         Mail::to($user->email)->send(new \App\Mail\RappelProfilIncomplet($user));
+        $user->forceFill(['rappel_profil_envoye_le' => now()])->save();
 
         Log::create([
             'type_operation' => 'rappel_profil_incomplet',
@@ -2435,7 +2436,7 @@ class SuperAdminController extends Controller
             'message' => 'required|string|max:5000',
         ]);
 
-        Mail::raw($request->message, function ($mail) use ($request, $user) {
+        Mail::send('emails.message-paxevent', ['texte' => $request->message], function ($mail) use ($request, $user) {
             $mail->to($user->email)
                 ->subject($request->sujet)
                 ->replyTo(auth('superadmin')->user()->email);
@@ -3012,15 +3013,15 @@ class SuperAdminController extends Controller
 
         foreach ($demande->tickets as $ticket) {
             try {
-                Mail::raw(
+                Mail::send('emails.message-paxevent', ['texte' => 
                     "Votre ticket pour \"{$ticket->evenement->titre}\" a été remboursé.\n\n".
                     "Code ticket : {$ticket->code_unique}\n".
                     'Montant remboursé : '.number_format($ticket->montant, 0, ',', ' ')." F\n".
                     "Motif : {$demande->motif}\n\n".
-                    "Si vous avez des questions, contactez l'organisateur.",
+                    "Si vous avez des questions, contactez l'organisateur."],
                     function ($m) use ($ticket) {
                         $m->to($ticket->email_acheteur)
-                            ->subject("[PaxEvent] Remboursement effectué - {$ticket->evenement->titre}");
+                            ->subject("Remboursement effectué : {$ticket->evenement->titre} — PaxEvent");
                     }
                 );
             } catch (\Exception $e) {
@@ -3029,15 +3030,15 @@ class SuperAdminController extends Controller
         }
 
         try {
-            Mail::raw(
+            Mail::send('emails.message-paxevent', ['texte' => 
                 "Bonjour {$demande->organisateur->nom},\n\n".
                 "La demande de remboursement pour {$demande->evenement?->titre} a été confirmée.\n".
                 "Tickets concernés : {$nomsTickets}\n".
                 "Montant total : {$montant} F\n\n".
-                'Le remboursement a été traité via FedaPay.',
+                'Le remboursement a été traité via FedaPay.'],
                 function ($m) use ($demande) {
                     $m->to($demande->organisateur->email)
-                        ->subject("[PaxEvent] Remboursement confirmé - {$demande->evenement?->titre}");
+                        ->subject("Remboursement confirmé : {$demande->evenement?->titre} — PaxEvent");
                 }
             );
         } catch (\Exception $e) {
@@ -3076,14 +3077,14 @@ class SuperAdminController extends Controller
         ]);
 
         try {
-            Mail::raw(
+            Mail::send('emails.message-paxevent', ['texte' => 
                 "Bonjour {$demande->organisateur->nom},\n\n".
                 "Votre demande de remboursement pour {$demande->evenement?->titre} a été refusée.\n\n".
                 "Motif : {$validated['motif_refus']}\n\n".
-                "Contactez PaxEvent pour plus d'informations.",
+                "Contactez PaxEvent pour plus d'informations."],
                 function ($m) use ($demande) {
                     $m->to($demande->organisateur->email)
-                        ->subject('[PaxEvent] Demande de remboursement refusée');
+                        ->subject('Demande de remboursement refusée — PaxEvent');
                 }
             );
         } catch (\Exception $e) {

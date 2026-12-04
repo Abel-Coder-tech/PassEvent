@@ -28,7 +28,7 @@ class ListeAttentePlacesDisponibles extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Des places sont disponibles pour {$this->evenement->titre} - PaxEvent");
+        return new Envelope(subject: "Des places sont disponibles pour {$this->evenement->titre} — PaxEvent");
     }
 
     public function content(): Content

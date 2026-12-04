@@ -25,7 +25,7 @@ class RegistrationCorrections extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[PaxEvent] Corrections demandées sur votre profil',
+            subject: 'Corrections demandées sur votre profil — PaxEvent',
         );
     }
 
