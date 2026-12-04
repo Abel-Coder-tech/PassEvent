@@ -16,6 +16,7 @@ class CheckPermissionEquipe
         'organisateurs@approuver' => ['organisateurs.valider'],
         'organisateurs@rejeter' => ['organisateurs.valider'],
         'organisateurs@corrections' => ['organisateurs.valider'],
+        'organisateurs@rappel' => ['organisateurs.valider'],
         'organisateurs@suspendre' => ['organisateurs.suspendre'],
         'organisateurs@reactiver' => ['organisateurs.suspendre'],
         'organisateurs@controles' => ['organisateurs.valider'],

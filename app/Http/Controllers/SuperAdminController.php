@@ -2404,6 +2404,29 @@ class SuperAdminController extends Controller
             ->with('success', "Organisateur {$user->nom} supprimé définitivement.");
     }
 
+    // Relance manuelle d'un organisateur qui n'a pas soumis ses pièces
+    public function rappelProfilOrganisateur(User $user)
+    {
+        if ($user->role !== 'admin' || $user->statut !== 'incomplet' || !$user->email) {
+            return back()->with('error', 'Rappel possible uniquement pour un profil incomplet.');
+        }
+
+        Mail::to($user->email)->send(new \App\Mail\RappelProfilIncomplet($user));
+
+        Log::create([
+            'type_operation' => 'rappel_profil_incomplet',
+            'ticket_id' => null,
+            'details' => [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'envoye_par' => auth('superadmin')->user()->email,
+            ],
+            'ip' => request()->ip(),
+        ]);
+
+        return back()->with('success', "Rappel envoyé à {$user->nom}.");
+    }
+
     // Envoie un email personnalisé à un organisateur
     public function envoyerEmailOrganisateur(Request $request, User $user)
     {

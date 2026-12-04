@@ -570,6 +570,12 @@
                         <i class="bi bi-x-lg"></i> Rejeter
                     </button>
                 @endif
+                @if($user->statut === 'incomplet')
+                    <form action="{{ route('superadmin.organisateurs.rappel', $user) }}" method="POST" onsubmit="return confirm('Envoyer un rappel à {{ $user->nom }} pour compléter son profil ?')">
+                        @csrf
+                        <button type="submit" class="sa-btn sa-btn-primary"><i class="bi bi-bell"></i> Envoyer un rappel</button>
+                    </form>
+                @endif
                 @if($user->statut === 'actif')
                     <form action="{{ route('superadmin.organisateurs.suspendre', $user) }}" method="POST" onsubmit="return confirm('Suspendre {{ $user->nom }} ? Ses événements seront annulés.')">
                         @csrf
