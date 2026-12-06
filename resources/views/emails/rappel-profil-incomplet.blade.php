@@ -29,7 +29,7 @@
             Voici les pièces justificatives requises :</p>
             <ul class="pieces">
                 <li><strong>Particulier :</strong> CIP ou passeport valide</li>
-                <li><strong>Étudiant :</strong> CIP ou carte d'étudiant</li>
+                <li><strong>Étudiant :</strong> CIP ou carte d'étudiant valide</li>
                 <li><strong>Organisation :</strong> CIP et Registre de commerce (RCCM) valides</li>
             </ul>
             <p style="text-align: center;">
