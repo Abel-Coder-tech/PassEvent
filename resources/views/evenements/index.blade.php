@@ -11,9 +11,10 @@
 
 @section('content')
 <div class="page-content">
-    @if(session('evenement_suppression_bloquee'))
+    @if($evenementBloque = session('evenement_suppression_bloquee'))
         <div class="alert alert-warning" role="alert">
-            Cet événement ne peut pas être annulé car des billets payants ont déjà été vendus. Pour demander une assistance, <a href="{{ route('contact') }}" class="alert-link">contactez l’équipe PaxEvent</a>.
+            Cet événement ne peut pas être annulé car des billets payants ont déjà été vendus. Pour demander une assistance,
+            <button type="button" class="alert-link btn btn-link p-0 align-baseline" onclick='contacterAssistanceAnnulation(@js($evenementBloque["id"]), @js($evenementBloque["titre"]))'>contactez l’équipe PaxEvent</button>.
         </div>
     @endif
 
@@ -179,7 +180,8 @@
 
                     @if($suppressionBloquee)
                         <div class="alert alert-warning py-2 px-3 small mb-3" role="alert">
-                            L’annulation est bloquée car des billets payants ont déjà été vendus. <a href="{{ route('contact') }}" class="alert-link">Contacter l’équipe PaxEvent</a>.
+                            L’annulation est bloquée car des billets payants ont déjà été vendus.
+                            <button type="button" class="alert-link btn btn-link p-0 align-baseline" onclick='contacterAssistanceAnnulation({{ $evenement->id }}, @js($evenement->titre))'>Contacter l’équipe PaxEvent</button>.
                         </div>
                     @endif
 
@@ -253,6 +255,18 @@
 
 @section('scripts')
 <script>
+// Annulation bloquée : ouvre la demande interne à l'équipe PaxEvent
+// (avec l'événement et un message pré-remplis) au lieu de la page de contact publique.
+window.contacterAssistanceAnnulation = function (evenementId, titre) {
+    if (typeof window.openDemande !== 'function') return;
+    const nom = titre ? '« ' + titre + ' »' : 'mon événement';
+    window.openDemande(
+        'probleme_technique',
+        evenementId,
+        'Bonjour, je souhaite annuler l’événement ' + nom + ', mais l’annulation est bloquée car des billets payants ont déjà été vendus. Merci de m’indiquer la marche à suivre pour rembourser les acheteurs et clôturer l’événement.'
+    );
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
     const filterBtns = document.querySelectorAll('.filter-btn');

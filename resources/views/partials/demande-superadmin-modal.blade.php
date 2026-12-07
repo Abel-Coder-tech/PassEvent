@@ -615,11 +615,27 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Ouvre le modal avec un objet pré-sélectionné (boutons contextuels des pages)
-    window.openDemande = function (objet) {
+    // Ouvre le modal avec un objet pré-sélectionné (boutons contextuels des pages),
+    // éventuellement l'événement concerné et un message pré-rempli.
+    window.openDemande = function (objet, evenementId, message) {
         if (!OBJET_EVENEMENT.includes(objet) && objet !== 'probleme_technique') return;
         demandeObjet.value = objet;
         demandeObjet.dispatchEvent(new Event('change'));
+
+        if (evenementId) {
+            const option = Array.from(demandeEvenement.options)
+                .find((o) => o.value === String(evenementId));
+            if (option) {
+                demandeEvenementGroup.style.display = '';
+                demandeEvenement.value = option.value;
+                demandeEvenement.dispatchEvent(new Event('change'));
+            }
+        }
+
+        if (message) {
+            demandeMessage.value = message;
+        }
+
         bootstrap.Modal.getOrCreateInstance(modal).show();
     };
 

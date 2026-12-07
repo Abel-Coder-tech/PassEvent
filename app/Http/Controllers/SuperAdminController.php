@@ -683,17 +683,30 @@ class SuperAdminController extends Controller
         return view('superadmin.organisateurs', compact('organisateurs'));
     }
 
-    // Liste de tous les événements
-    public function evenements()
+    // Liste de tous les événements, avec recherche par nom et filtre par organisateur
+    public function evenements(Request $request)
     {
+        $q = trim((string) $request->input('q'));
+        $organisateur = trim((string) $request->input('organisateur'));
+
         $evenements = Evenement::with('user')
             ->where('interne', false)
-            ->withCount(['tickets as tickets_vendus' => fn ($q) => $q->where('statut_paiement', 'payé')])
-            ->withSum(['tickets as recettes' => fn ($q) => $q->where('statut_paiement', 'payé')], 'montant')
+            ->when($q !== '', fn ($query) => $query->where('titre', 'like', "%{$q}%"))
+            ->when($organisateur !== '', fn ($query) => $query->where('user_id', $organisateur))
+            ->withCount(['tickets as tickets_vendus' => fn ($query) => $query->where('statut_paiement', 'payé')])
+            ->withSum(['tickets as recettes' => fn ($query) => $query->where('statut_paiement', 'payé')], 'montant')
             ->orderByDesc('created_at')
-            ->paginate(PerPage::resolve());
+            ->paginate(PerPage::resolve())
+            ->withQueryString();
 
-        return view('superadmin.evenements', compact('evenements'));
+        // Organisateurs ayant au moins un événement public, pour la liste déroulante
+        $organisateurs = User::where('role', 'admin')
+            ->where('interne', false)
+            ->whereHas('evenements', fn ($query) => $query->where('interne', false))
+            ->orderBy('nom')
+            ->get(['id', 'nom', 'prenom', 'email']);
+
+        return view('superadmin.evenements', compact('evenements', 'organisateurs', 'q', 'organisateur'));
     }
 
     // Liste des transactions financières

@@ -909,7 +909,7 @@ class EvenementController extends Controller
         if ($evenement->suppressionOrganisateurBloquee()) {
             return redirect()->route('admin.evenements.index')
                 ->with('error', 'Cet événement ne peut pas être annulé car des billets payants ont déjà été vendus. Contactez l’équipe PaxEvent pour demander une assistance.')
-                ->with('evenement_suppression_bloquee', true);
+                ->with('evenement_suppression_bloquee', ['id' => $evenement->id, 'titre' => $evenement->titre]);
         }
 
         // Suppression par PaxEvent au nom de l'organisateur (sur sa demande) : seulement

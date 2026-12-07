@@ -3,6 +3,85 @@
 @section('title', $evenement->titre . ' — Événement')
 @section('page-title', Str::limit($evenement->titre, 40))
 
+@push('styles')
+<style>
+    .sa-detail-champ-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.35rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #211c31;
+    }
+    .sa-detail-champ-label i { color: var(--sa-primary); font-size: 0.85rem; }
+    .sa-detail-aide {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.7rem;
+        color: var(--sa-text-muted);
+    }
+    .sa-detail-suffixe {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.8rem;
+        color: var(--sa-text-muted);
+        pointer-events: none;
+    }
+    .sa-detail-liste form { margin: 0; }
+    .sa-detail-groupe {
+        padding: 0.5rem 1rem 0.3rem;
+        background: #faf9fb;
+        border-bottom: 1px solid var(--sa-border);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sa-text-muted);
+    }
+    .sa-detail-groupe.est-danger {
+        background: rgba(231, 76, 60, 0.04);
+        color: var(--sa-danger);
+    }
+    .sa-detail-ligne {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.68rem 1rem;
+        border: 0;
+        border-bottom: 1px solid var(--sa-border);
+        background: transparent;
+        color: #211c31;
+        font-size: 0.83rem;
+        font-weight: 600;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .sa-detail-ligne:hover { background: #faf8fc; color: #211c31; }
+    .sa-detail-ligne > i {
+        width: 1.15rem;
+        flex-shrink: 0;
+        text-align: center;
+        color: var(--sa-primary);
+    }
+    .sa-detail-ligne small {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 400;
+        color: var(--sa-text-muted);
+    }
+    .sa-detail-ligne.est-success, .sa-detail-ligne.est-success > i { color: var(--sa-success); }
+    .sa-detail-ligne.est-warning > i { color: #d68910; }
+    .sa-detail-ligne.est-danger, .sa-detail-ligne.est-danger > i { color: var(--sa-danger); }
+    .sa-detail-ligne.est-danger:hover { background: rgba(231, 76, 60, 0.06); }
+</style>
+@endpush
+
 @section('content')
 <div class="mb-3 d-flex justify-content-between align-items-center">
     <a href="{{ route('superadmin.evenements') }}" class="text-decoration-none small" style="color: var(--sa-primary);">
@@ -108,41 +187,61 @@
     <div class="col-md-7">
         <div class="sa-card h-100">
             <div class="sa-card-header">
-                <span><i class="bi bi-sliders me-2" style="color: var(--sa-primary);"></i>Contrôles de l'événement</span>
-                <span class="text-muted" style="font-size:0.8rem;">Spécifique &gt; organisateur &gt; défaut</span>
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-sliders" style="color: var(--sa-primary);"></i>
+                    Contrôles de l’événement
+                </span>
+                <span class="text-muted" style="font-size:0.76rem;">Spécifique › organisateur › défaut</span>
             </div>
             <div class="sa-card-body">
                 <form action="{{ route('superadmin.evenements.controles', $evenement) }}" method="POST">
                     @csrf
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold mb-1">Ventes espèces</label>
-                            <select name="ventes_especes" class="sa-form-control">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="sa-detail-champ-label" for="ventes_especes">
+                                <i class="bi bi-cash-coin" aria-hidden="true"></i> Ventes espèces
+                            </label>
+                            <select id="ventes_especes" name="ventes_especes" class="sa-form-control">
                                 <option value="">Héritage ({{ $labelEspecesEffectif }})</option>
                                 <option value="toujours" @selected($evenement->ventes_especes === 'toujours')>Toujours autorisées</option>
                                 <option value="jamais" @selected($evenement->ventes_especes === 'jamais')>Jamais (bloquées)</option>
                             </select>
+                            <small class="sa-detail-aide">Effectif : {{ $labelEspecesEffectif }}</small>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold mb-1">Commission (%)</label>
-                            <input type="number" name="commission_pourcentage" class="sa-form-control" min="0" max="5" step="0.5" value="{{ $evenement->commission_pourcentage }}" placeholder="Héritage ({{ $labelCommissionEffectif }} %)">
+                        <div class="col-md-6">
+                            <label class="sa-detail-champ-label" for="commission_pourcentage">
+                                <i class="bi bi-percent" aria-hidden="true"></i> Commission
+                            </label>
+                            <div class="position-relative">
+                                <input type="number" id="commission_pourcentage" name="commission_pourcentage" class="sa-form-control"
+                                       min="0" max="5" step="0.5" value="{{ $evenement->commission_pourcentage }}"
+                                       placeholder="Héritage ({{ $labelCommissionEffectif }} %)" style="padding-right:2.2rem;">
+                                <span class="sa-detail-suffixe">%</span>
+                            </div>
+                            <small class="sa-detail-aide">Effectif : {{ $labelCommissionEffectif }} %</small>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold mb-1">Agents de vente (max)</label>
-                            <select name="max_agents_vente" class="sa-form-control">
+                        <div class="col-md-6">
+                            <label class="sa-detail-champ-label" for="max_agents_vente">
+                                <i class="bi bi-people" aria-hidden="true"></i> Agents de vente (max)
+                            </label>
+                            <select id="max_agents_vente" name="max_agents_vente" class="sa-form-control">
                                 <option value="">Défaut (2 agents)</option>
                                 <option value="5" @selected($evenement->max_agents_vente === 5)>5 agents</option>
                                 <option value="10" @selected($evenement->max_agents_vente === 10)>10 agents</option>
                                 <option value="0" @selected($evenement->max_agents_vente === 0)>Illimité</option>
                             </select>
+                            <small class="sa-detail-aide">Effectif : {{ $labelAgentsEffectif }}</small>
                         </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="sa-btn sa-btn-primary w-100"><i class="bi bi-check-lg"></i> Enregistrer</button>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="sa-btn sa-btn-primary w-100 justify-content-center">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer les contrôles
+                            </button>
                         </div>
                     </div>
                 </form>
-                <div class="mt-3 small text-muted">
-                    <i class="bi bi-info-circle me-1"></i>Effectif actuel : espèces « {{ $labelEspecesEffectif }} », commission {{ $labelCommissionEffectif }} %, agents de vente : {{ $labelAgentsEffectif }}.
+                <div class="mt-3 pt-3" style="border-top:1px solid var(--sa-border);font-size:0.76rem;color:var(--sa-text-muted);">
+                    <i class="bi bi-info-circle me-1" style="color:var(--sa-primary);" aria-hidden="true"></i>
+                    Une valeur « Héritage / Défaut » suit la règle de l’organisateur, sinon le défaut PaxEvent.
                 </div>
             </div>
         </div>
@@ -150,60 +249,94 @@
     <div class="col-md-5">
         <div class="sa-card h-100">
             <div class="sa-card-header">
-                <span><i class="bi bi-shield-exclamation me-2" style="color: var(--sa-danger);"></i>Actions</span>
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-exclamation" style="color:var(--sa-danger);" aria-hidden="true"></i>
+                    Actions
+                </span>
             </div>
-            <div class="sa-card-body">
-                <div class="d-flex flex-wrap gap-2">
-                    <form action="{{ route('superadmin.evenements.suspendre', $evenement) }}" method="POST" onsubmit="return confirm('Suspendre {{ $evenement->titre }} ?')">
-                        @csrf
-                        <button type="submit" class="sa-btn sa-btn-danger"><i class="bi bi-pause-fill"></i> Suspendre</button>
-                    </form>
-                    <form action="{{ route('superadmin.evenements.masquer', $evenement) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="sa-btn sa-btn-outline"><i class="bi bi-eye-slash"></i> Masquer</button>
-                    </form>
+            <div class="sa-card-body p-0">
+                @php
+                    $nlObjet = '🎉 '.$evenement->titre.' — réservez vos billets !';
+                    $nlMessage = '🎉 '.$evenement->titre." arrive bientôt !\n\n"
+                        .($evenement->date_event ? '📅 '.$evenement->date_event->isoFormat('D MMM YYYY HH:mm')."\n" : '')
+                        .($evenement->lieu ? '📍 '.$evenement->lieu."\n" : '')
+                        ."\nRéservez vos billets dès maintenant sur PaxEvent :\n"
+                        .route('evenements.public.show', $evenement)."\n\nÉquipe PaxEvent";
+                @endphp
+                <div class="sa-detail-liste">
+                    <div class="sa-detail-groupe">Gestion de l’événement</div>
+
                     @if($evenement->statut !== 'publié')
                         <form action="{{ route('superadmin.evenements.mettre-en-avant', $evenement) }}" method="POST">
                             @csrf
-                            <button type="submit" class="sa-btn" style="background:var(--sa-success);color:#fff;border:none;"><i class="bi bi-check-lg"></i> Publier</button>
+                            <button type="submit" class="sa-detail-ligne est-success">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                <span>Publier<small>Rendre l’événement visible du public</small></span>
+                            </button>
                         </form>
                     @else
                         <form action="{{ route('superadmin.evenements.a-la-une', $evenement) }}" method="POST">
                             @csrf
-                            <button type="submit" class="sa-btn {{ $evenement->a_la_une ? 'sa-btn-danger' : 'sa-btn-outline' }}">
-                                <i class="bi bi-{{ $evenement->a_la_une ? 'star-fill' : 'star' }}"></i>
-                                {{ $evenement->a_la_une ? 'Retirer de la une' : 'Mettre à la une' }}
+                            <button type="submit" class="sa-detail-ligne est-warning">
+                                <i class="bi bi-{{ $evenement->a_la_une ? 'star-fill' : 'star' }}" aria-hidden="true"></i>
+                                <span>
+                                    {{ $evenement->a_la_une ? 'Retirer de la une' : 'Mettre à la une' }}
+                                    <small>{{ $evenement->a_la_une ? 'Ne plus afficher sur la page d’accueil' : 'Afficher sur la page d’accueil' }}</small>
+                                </span>
                             </button>
                         </form>
                         @if($evenement->a_la_une)
-                            <form action="{{ route('superadmin.evenements.a-la-une.ordre', [$evenement, 'haut']) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="sa-btn sa-btn-sm sa-btn-outline" title="Monter dans la une"><i class="bi bi-arrow-up"></i></button>
-                            </form>
-                            <form action="{{ route('superadmin.evenements.a-la-une.ordre', [$evenement, 'bas']) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="sa-btn sa-btn-sm sa-btn-outline" title="Descendre dans la une"><i class="bi bi-arrow-down"></i></button>
-                            </form>
+                            <div class="sa-detail-ligne">
+                                <i class="bi bi-arrow-down-up" aria-hidden="true"></i>
+                                <span class="flex-grow-1">Ordre d’affichage<small>Position dans la une</small></span>
+                                <form action="{{ route('superadmin.evenements.a-la-une.ordre', [$evenement, 'haut']) }}" method="POST" class="me-1">
+                                    @csrf
+                                    <button type="submit" class="sa-btn sa-btn-sm sa-btn-outline" title="Monter dans la une"><i class="bi bi-arrow-up"></i></button>
+                                </form>
+                                <form action="{{ route('superadmin.evenements.a-la-une.ordre', [$evenement, 'bas']) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="sa-btn sa-btn-sm sa-btn-outline" title="Descendre dans la une"><i class="bi bi-arrow-down"></i></button>
+                                </form>
+                            </div>
                         @endif
                     @endif
-                    @php
-                        $nlObjet = '🎉 '.$evenement->titre.' — réservez vos billets !';
-                        $nlMessage = '🎉 '.$evenement->titre." arrive bientôt !\n\n"
-                            .($evenement->date_event ? '📅 '.$evenement->date_event->isoFormat('D MMM YYYY HH:mm')."\n" : '')
-                            .($evenement->lieu ? '📍 '.$evenement->lieu."\n" : '')
-                            ."\nRéservez vos billets dès maintenant sur PaxEvent :\n"
-                            .route('evenements.public.show', $evenement)."\n\nÉquipe PaxEvent";
-                    @endphp
-                    <button type="button" class="sa-btn" style="background:var(--sa-primary);color:#fff;border:none;"
-                        data-prefill-id="single" onclick="ouvrirNewsletter(this)" title="Envoyer une newsletter">
-                        <i class="bi bi-send-fill"></i> Newsletter
+
+                    <form action="{{ route('superadmin.evenements.masquer', $evenement) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="sa-detail-ligne">
+                            <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                            <span>Masquer<small>Passer en brouillon, invisible du public</small></span>
+                        </button>
+                    </form>
+
+                    <button type="button" class="sa-detail-ligne" data-prefill-id="single" onclick="ouvrirNewsletter(this)" title="Préparer une newsletter">
+                        <i class="bi bi-send" aria-hidden="true"></i>
+                        <span>Newsletter<small>Préparer un email pour les abonnés</small></span>
                     </button>
-                    <a href="{{ route('superadmin.campagnes-marketing') }}" class="sa-btn sa-btn-outline" style="text-decoration:none;" title="Voir les demandes de campagne">
-                        <i class="bi bi-megaphone-fill"></i> Campagnes
+
+                    <a href="{{ route('superadmin.campagnes-marketing') }}" class="sa-detail-ligne" title="Voir les demandes de campagne">
+                        <i class="bi bi-megaphone" aria-hidden="true"></i>
+                        <span>Campagnes<small>Consulter les demandes de campagne</small></span>
                     </a>
-                    <form action="{{ route('superadmin.evenements.supprimer', $evenement) }}" method="POST" onsubmit="return confirm('Supprimer définitivement {{ $evenement->titre }} ? Cette action est irréversible.')">
+
+                    <div class="sa-detail-groupe est-danger">Actions sensibles</div>
+
+                    <form action="{{ route('superadmin.evenements.suspendre', $evenement) }}" method="POST"
+                          onsubmit='return confirm(@js("Suspendre « ".$evenement->titre." » ?"))'>
+                        @csrf
+                        <button type="submit" class="sa-detail-ligne est-danger">
+                            <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                            <span>Suspendre<small>Annuler l’événement et bloquer la billetterie</small></span>
+                        </button>
+                    </form>
+
+                    <form action="{{ route('superadmin.evenements.supprimer', $evenement) }}" method="POST"
+                          onsubmit='return confirm(@js("Supprimer définitivement « ".$evenement->titre." » ? Cette action est irréversible."))'>
                         @csrf @method('DELETE')
-                        <button type="submit" class="sa-btn sa-btn-danger"><i class="bi bi-trash-fill"></i> Supprimer</button>
+                        <button type="submit" class="sa-detail-ligne est-danger">
+                            <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                            <span>Supprimer<small>Effacer définitivement l’événement et ses données</small></span>
+                        </button>
                     </form>
                 </div>
             </div>
