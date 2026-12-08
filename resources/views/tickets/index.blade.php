@@ -11,6 +11,15 @@
 
 @section('content')
 <div class="page-content">
+    <x-hero chip="Tickets" icone="bi-ticket-perforated"
+        titre="Vos tickets"
+        texte="Du paiement jusqu'au scan."
+        :etapes="[
+            ['val' => number_format($totalTickets, 0, ',', ' '), 'lib' => 'Vendus'],
+            ['val' => number_format($scannes, 0, ',', ' '), 'lib' => 'Scannés'],
+            ['val' => $tauxReussite.'%', 'lib' => 'Réussite', 'accent' => true],
+        ]" />
+
     <!-- Header -->
     <p class="text-muted mb-4" style="font-size: 0.9rem; margin-top: -0.5rem;">
         {{ $totalTickets }} ticket{{ $totalTickets > 1 ? 's' : '' }} genere{{ $totalTickets > 1 ? 's' : '' }} &middot; Tous evenements confondus &middot; Prestataire <strong>FedaPay</strong>
@@ -36,17 +45,7 @@
     @endif
 
     <!-- Stat Cards -->
-    <div class="row g-2 mt-3 mb-4">
-        <div class="col-6 col-md">
-            <div class="metric-card" style="border-top-color: var(--violet);">
-                <div class="metric-icon" style="background: rgba(123,63,160,0.08); color: var(--violet);">
-                    <i class="bi bi-ticket-perforated"></i>
-                </div>
-                <div class="metric-label">Total tickets</div>
-                <div class="metric-value">{{ $totalTickets }}</div>
-                <div class="metric-subtitle">tous evenements</div>
-            </div>
-        </div>
+    <div class="row g-2 mb-4">
         <div class="col-6 col-md">
             <div class="metric-card" style="border-top-color: var(--vert);">
                 <div class="metric-icon" style="background: rgba(18,151,110,0.08); color: var(--vert);">
@@ -55,16 +54,6 @@
                 <div class="metric-label">Valides</div>
                 <div class="metric-value" style="color: var(--vert);">{{ $valides }}</div>
                 <div class="metric-subtitle">non encore scannes</div>
-            </div>
-        </div>
-        <div class="col-6 col-md">
-            <div class="metric-card" style="border-top-color: var(--teal);">
-                <div class="metric-icon" style="background: rgba(66,140,121,0.08); color: var(--teal);">
-                    <i class="bi bi-qr-code-scan"></i>
-                </div>
-                <div class="metric-label">Scannes</div>
-                <div class="metric-value" style="color: var(--teal);">{{ $scannes }}</div>
-                <div class="metric-subtitle">entrees validees</div>
             </div>
         </div>
         @if(Auth::user()->type === 'universitaire')
@@ -87,16 +76,6 @@
                 <div class="metric-label">Annules</div>
                 <div class="metric-value" style="color: var(--danger);">{{ $annules }}</div>
                 <div class="metric-subtitle">rembourses</div>
-            </div>
-        </div>
-        <div class="col-6 col-md">
-            <div class="metric-card" style="border-top-color: var(--violet);">
-                <div class="metric-icon" style="background: rgba(123,63,160,0.08); color: var(--violet);">
-                    <i class="bi bi-graph-up"></i>
-                </div>
-                <div class="metric-label">Taux de reussite</div>
-                <div class="metric-value" style="color: var(--violet);">{{ $tauxReussite }}%</div>
-                <div class="metric-subtitle">{{ $transactionsReussies }} reussies / {{ $transactionsEchouees }} echouees</div>
             </div>
         </div>
     </div>

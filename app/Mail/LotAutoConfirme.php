@@ -19,7 +19,7 @@ class LotAutoConfirme extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Vos QR codes sont prêts — PaxEvent',
+            subject: 'Vos tickets sont prêts — PaxEvent',
             replyTo: [new Address('contact@paxevent.com', 'PaxEvent')],
         );
     }

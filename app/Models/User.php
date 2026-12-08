@@ -187,6 +187,7 @@ class User extends Authenticatable
             'mandat_actif' => 'boolean',
             'mandat_accorde_le' => 'datetime',
             'mandat_retire_le' => 'datetime',
+            'tutoriel_vu_le' => 'datetime',
         ];
     }
 

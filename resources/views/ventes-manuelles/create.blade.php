@@ -12,181 +12,198 @@
 @section('page-subtitle', 'Vendre un billet sur place — espèces ou paiement mobile via FedaPay')
 
 @section('content')
+
 <div class="page-content">
+    @php
+        $etapesVente = [
+            'evenement' => 'Événement',
+            'acheteur' => 'Acheteur',
+            'billets' => 'Billets',
+            'paiement' => 'Paiement',
+            'recap' => 'Récapitulatif',
+        ];
+    @endphp
+    <form id="venteForm" class="wz" novalidate>
+        @csrf
+        <div class="wz-layout">
+            <nav class="wz-side" aria-label="Étapes">
+                @foreach($etapesVente as $id => $libelle)
+                    <button type="button" class="wz-stepbtn" data-aller="{{ $id }}">
+                        <span class="wz-dot" data-dot>{{ $loop->iteration }}</span><span>{{ $libelle }}</span>
+                    </button>
+                @endforeach
+            </nav>
 
-    <div class="row g-3">
-        <!-- Left Column: Form + Summary -->
-        <div class="col-12 col-lg-7">
-            <form id="venteForm" novalidate>
-                @csrf
+            <div class="wz-main">
+                <div class="wz-progress"><div class="wz-bar" id="wz-bar"></div></div>
+                <div class="wz-kicker"><span id="wz-kicker">Étape 1</span><span id="wz-indication"></span></div>
 
-                <!-- Section 1: Event Selection -->
-                <div class="panel-card mb-3">
-                    <div class="panel-card-header">
-                        <h5><span style="display:inline-flex;align-items-center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--violet);color:#fff;font-size:0.75rem;font-weight:700;margin-right:0.5rem;">1</span> Sélectionner l'événement</h5>
+                <section class="wz-step" data-etape="evenement">
+                    <h2 class="wz-h">Sélectionner l'événement</h2>
+                    <p class="wz-sub">Choisissez l'événement pour lequel vous enregistrez cette vente.</p>
+                    <div data-erreurs-client></div>
+                    <div class="mb-0">
+                        <label for="evenement_id" class="form-label fw-semibold">Événement <span class="text-danger">*</span></label>
+                        <select class="form-select" id="evenement_id" name="evenement_id" required>
+                            <option value="">Choisir un événement —</option>
+                            @foreach($evenements as $evt)
+                                <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
+                            @endforeach
+                        </select>
+                        @error('evenement_id') <div class="text-danger mt-1" style="font-size:0.85rem;">{{ $message }}</div> @enderror
                     </div>
-                    <div class="panel-card-body">
-                        <div class="mb-0">
-                            <label for="evenement_id" class="form-label fw-semibold">Événement <span class="text-danger">*</span></label>
-                            <select class="form-select" id="evenement_id" name="evenement_id" required>
-                                <option value="">Choisir un événement —</option>
-                                @foreach($evenements as $evt)
-                                    <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
-                                @endforeach
+                </section>
+
+                <section class="wz-step d-none" data-etape="acheteur">
+                    <h2 class="wz-h">Informations de l'acheteur</h2>
+                    <p class="wz-sub">Ces informations serviront à envoyer le billet QR.</p>
+                    <div data-erreurs-client></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nom_acheteur" class="form-label fw-semibold">Nom complet <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nom_acheteur" name="nom_acheteur" placeholder="Ex: Adja Koné" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="whatsapp" class="form-label fw-semibold">N° WhatsApp <span class="text-muted fw-normal">(facultatif)</span></label>
+                            <input type="tel" class="form-control" id="whatsapp" name="whatsapp" placeholder="+229 62 83 66 29">
+                        </div>
+                        <div class="col-12">
+                            <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="adja@email.com" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="wz-step d-none" data-etape="billets" id="sectionTarif">
+                    <h2 class="wz-h">Choisissez les billets</h2>
+                    <p class="wz-sub">Sélectionnez un ou plusieurs tarifs, puis indiquez la quantité.</p>
+                    <div data-erreurs-client></div>
+                    <div class="row g-3">
+                        <div class="col-md-6 d-none" id="fieldStatut"></div>
+                        <div class="col-12" id="fieldTarif">
+                            <span class="form-label fw-semibold d-block">Billets <span class="text-danger">*</span></span>
+                            <div id="listeBillets" class="vm-billets">
+                                <div class="text-muted small">Sélectionnez d'abord un événement.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" id="fieldQuantite">
+                            <label for="quantite" class="form-label fw-semibold">Nombre de places</label>
+                            <div class="input-group" style="max-width: 160px;">
+                                <button type="button" class="btn btn-outline-secondary btn-qty" id="qtyMinus" style="border-radius: 6px 0 0 6px;">−</button>
+                                <input type="number" class="form-control text-center" id="quantite" name="quantite" value="1" min="1" max="20" style="border-left:0;border-right:0;">
+                                <button type="button" class="btn btn-outline-secondary btn-qty" id="qtyPlus" style="border-radius: 0 6px 6px 0;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="wz-step d-none" data-etape="paiement">
+                    <h2 class="wz-h">Moyen de paiement</h2>
+                    <p class="wz-sub">Choisissez comment l'acheteur règle cette vente.</p>
+                    <div data-erreurs-client></div>
+                    <div class="row g-3">
+                        <div class="col-md-6" id="fieldPaiement">
+                            <label for="methode_paiement" class="form-label fw-semibold">Moyen de paiement <span class="text-danger">*</span></label>
+                            <select class="form-select" id="methode_paiement" name="methode_paiement" required>
+                                <option value="especes" id="optEspeces">Espèces</option>
+                                <option value="mobile">Mobile</option>
                             </select>
-                            @error('evenement_id') <div class="text-danger mt-1" style="font-size:0.85rem;">{{ $message }}</div> @enderror
+                            <div id="alertEspeces" class="mt-2" style="display:none;"></div>
+                        </div>
+                        <div class="col-md-6" id="fieldPromo">
+                            <label for="code_promo" class="form-label fw-semibold">Code promo <span class="text-muted fw-normal">(facultatif)</span></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="code_promo" name="code_promo" placeholder="Ex: BIENVENUE10" maxlength="50">
+                                <button type="button" class="btn btn-outline-secondary" id="btnVerifierPromo" style="border-radius:0 6px 6px 0;">Vérifier</button>
+                            </div>
+                            <div id="promoFeedback" class="mt-1" style="font-size:0.85rem;"></div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Section 2: Buyer Info -->
-                <div class="panel-card mb-3">
-                    <div class="panel-card-header">
-                        <h5><span style="display:inline-flex;align-items-center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:0.75rem;font-weight:700;margin-right:0.5rem;">2</span> Informations de l'acheteur</h5>
-                    </div>
-                    <div class="panel-card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="nom_acheteur" class="form-label fw-semibold">Nom complet <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="nom_acheteur" name="nom_acheteur" placeholder="Ex: Adja Koné" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="whatsapp" class="form-label fw-semibold">N° WhatsApp <span class="text-muted fw-normal">(facultatif)</span></label>
-                                <input type="tel" class="form-control" id="whatsapp" name="whatsapp" placeholder="+229 62 83 66 29">
-                            </div>
-                            <div class="col-12">
-<label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-<input type="email" class="form-control" id="email" name="email" placeholder="adja@email.com" required>
-                            </div>
+                <section class="wz-step d-none" data-etape="recap">
+                    <h2 class="wz-h">Récapitulatif</h2>
+                    <p class="wz-sub">Vérifiez la commande avant de l'enregistrer.</p>
+                    <div data-erreurs-client></div>
+                    <div class="wz-block" id="recapContent" style="font-size:0.9rem;">
+                        <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
+                            <span class="text-muted">Événement</span>
+                            <span class="fw-semibold" id="recapEvent">—</span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Section 3: Status, Tariff, Payment -->
-                <div class="panel-card mb-3" id="sectionTarif">
-                    <div class="panel-card-header">
-                        <h5><span style="display:inline-flex;align-items-center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--menthe);color:var(--sombre);font-size:0.75rem;font-weight:700;margin-right:0.5rem;">3</span> Statut et tarif</h5>
-                    </div>
-                    <div class="panel-card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6 d-none" id="fieldStatut"></div>
-                            <div class="col-12" id="fieldTarif">
-                                <span class="form-label fw-semibold d-block">Billets <span class="text-danger">*</span></span>
-                                <div id="listeBillets" class="vm-billets">
-                                    <div class="text-muted small">Sélectionnez d'abord un événement.</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6" id="fieldQuantite">
-                                <label for="quantite" class="form-label fw-semibold">Nombre de places</label>
-                                <div class="input-group" style="max-width: 160px;">
-                                    <button type="button" class="btn btn-outline-secondary btn-qty" id="qtyMinus" style="border-radius: 6px 0 0 6px;">−</button>
-                                    <input type="number" class="form-control text-center" id="quantite" name="quantite" value="1" min="1" max="20" style="border-left:0;border-right:0;">
-                                    <button type="button" class="btn btn-outline-secondary btn-qty" id="qtyPlus" style="border-radius: 0 6px 6px 0;">+</button>
-                                </div>
-                            </div>
-                            <div class="col-md-6" id="fieldPaiement">
-                                <label for="methode_paiement" class="form-label fw-semibold">Moyen de paiement <span class="text-danger">*</span></label>
-                                <select class="form-select" id="methode_paiement" name="methode_paiement" required>
-                                    <option value="especes" id="optEspeces">Espèces</option>
-                                    <option value="mobile">Mobile</option>
-                                </select>
-                                <div id="alertEspeces" class="mt-2" style="display:none;"></div>
-                            </div>
+                        <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
+                            <span class="text-muted">Statut</span>
+                            <span class="fw-semibold" id="recapStatut">Externe</span>
                         </div>
-                        <div class="row mt-3">
-                            <div class="col-md-6" id="fieldPromo">
-                                <label for="code_promo" class="form-label fw-semibold">Code promo <span class="text-muted fw-normal">(facultatif)</span></label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="code_promo" name="code_promo" placeholder="Ex: BIENVENUE10" maxlength="50">
-                                    <button type="button" class="btn btn-outline-secondary" id="btnVerifierPromo" style="border-radius:0 6px 6px 0;">Vérifier</button>
-                                </div>
-                                <div id="promoFeedback" class="mt-1" style="font-size:0.85rem;"></div>
-                            </div>
+                        <div class="py-2" style="border-bottom:1px solid var(--gris-clair);" id="recapBillets">
+                            <div id="recapLignes"><span class="text-muted">Aucun billet</span></div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Summary Block -->
-                <div class="panel-card mb-3">
-                    <div class="panel-card-header">
-                        <h5>Récapitulatif</h5>
-                    </div>
-                    <div class="panel-card-body">
-                        <div id="recapContent" style="font-size:0.9rem;">
-                            <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
-                                <span class="text-muted">Événement</span>
-                                <span class="fw-semibold" id="recapEvent">—</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
-                                <span class="text-muted">Statut</span>
-                                <span class="fw-semibold" id="recapStatut">Externe</span>
-                            </div>
-                            <div class="py-2" style="border-bottom:1px solid var(--gris-clair);" id="recapBillets">
-                                <div id="recapLignes"><span class="text-muted">Aucun billet</span></div>
-                            </div>
-                            <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);" id="recapQuantiteRow">
-                                <span class="text-muted">Quantité</span>
-                                <span class="fw-semibold" id="recapQuantite">1</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
-                                <span class="text-muted">Moyen de paiement</span>
-                                <span class="fw-semibold" id="recapPaiement">Espèces</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 d-none" id="recapPromoRow" style="border-bottom:1px solid var(--gris-clair);">
-                                <span class="text-muted">Code promo</span>
-                                <span class="fw-semibold" id="recapPromo" style="color: var(--vert);">—</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-3 mt-1" style="border-top:2px solid var(--gris-clair);">
-                                <span class="fw-bold" style="font-size:1rem;" id="recapTotalLabel">Total à encaisser</span>
-                                <span class="fw-bold" style="font-size:1.2rem; color: var(--vert);" id="recapTotal">0 FCFA</span>
-                            </div>
+                        <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);" id="recapQuantiteRow">
+                            <span class="text-muted">Quantité</span>
+                            <span class="fw-semibold" id="recapQuantite">1</span>
                         </div>
-
-                        <button type="submit" class="btn w-100 py-3 fw-bold text-white mt-3" id="btnSubmit" style="background: var(--vert); border: none; border-radius: 8px; transition: background 0.2s ease;" disabled>
-                            <i class="bi bi-check-circle me-2"></i><span id="btnLabel">Enregistrer la vente</span>
-                        </button>
-                        <p class="text-center mt-2 mb-0" style="font-size:0.82rem;">
+                        <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--gris-clair);">
+                            <span class="text-muted">Moyen de paiement</span>
+                            <span class="fw-semibold" id="recapPaiement">Espèces</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 d-none" id="recapPromoRow" style="border-bottom:1px solid var(--gris-clair);">
+                            <span class="text-muted">Code promo</span>
+                            <span class="fw-semibold" id="recapPromo" style="color: var(--vert);">—</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-3 mt-1" style="border-top:2px solid var(--gris-clair);">
+                            <span class="fw-bold" style="font-size:1rem;" id="recapTotalLabel">Total à encaisser</span>
+                            <span class="fw-bold" style="font-size:1.2rem; color: var(--vert);" id="recapTotal">0 FCFA</span>
+                        </div>
+                        <p class="text-center mt-3 mb-0" style="font-size:0.82rem;">
                             <span id="submitInfo" class="text-muted"><i class="bi bi-whatsapp me-1" style="color: #25D366;"></i>Le billet QR sera envoyé par mail</span>
                         </p>
                         <div id="digitalInfo" class="alert alert-info py-2 px-3 mt-2 mb-0 d-none" style="font-size:0.82rem; border-radius:8px;">
                             <i class="bi bi-phone me-1"></i> L'acheteur sera redirigé pour payer via son téléphone.
                         </div>
                     </div>
-                </div>
-            </form>
-        </div>
+                </section>
 
-        <!-- Right Column: Today's Sales History -->
-        <div class="col-12 col-lg-5">
-            <div class="panel-card" style="height: 100%;">
-                <div class="panel-card-header">
-                    <h5>Ventes manuelles du jour</h5>
-                    <span style="font-size:0.82rem; color: var(--gris);">
-                        {{ $totalVentesJour }} vente{{ $totalVentesJour > 1 ? 's' : '' }} — {{ number_format($montantVentesJour, 0, ',', ' ') }} FCFA
-                    </span>
-                </div>
-                <div class="panel-card-body" style="padding: 0; max-height: 600px; overflow-y: auto;">
-                    @forelse($ventesJour as $vente)
-                        <div class="px-3 py-3" style="border-bottom: 1px solid var(--gris-clair);">
-                            <div class="d-flex justify-content-between align-items-start mb-1">
-                                <div class="fw-semibold" style="font-size: 0.92rem;">{{ $vente->nom_acheteur }}</div>
-                                <div class="fw-bold" style="font-size: 0.9rem; color: var(--vert);">{{ number_format($vente->montant, 0, ',', ' ') }} FCFA</div>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.82rem;">
-                                {{ $vente->evenement?->titre ?? '—' }} — {{ $vente->nom_tarif }} · {{ \App\Models\Ticket::methodePaiementLabel($vente->methode_paiement) }}
-                            </div>
-                            <div style="font-size: 0.75rem; color: var(--gris); margin-top: 0.25rem;">
-                                {{ $vente->date_achat->diffForHumans() }}
-                            </div>
-                        </div>
-                    @empty
-                        <div class="text-center py-5" style="color: var(--gris);">
-                            <i class="bi bi-bag d-block mb-2" style="font-size: 2rem;"></i>
-                            <small>Aucune vente manuelle aujourd'hui</small>
-                        </div>
-                    @endforelse
+                <div class="wz-nav">
+                    <div><button type="button" class="btn btn-secondary-custom" id="wz-prec">Précédent</button></div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-primary-custom" id="wz-suiv">Continuer <i class="bi bi-arrow-right ms-1"></i></button>
+                        <span id="wz-fin" class="d-none">
+                            <button type="submit" class="btn btn-primary-custom" id="btnSubmit" disabled>
+                                <i class="bi bi-check-circle me-2"></i><span id="btnLabel">Enregistrer la vente</span>
+                            </button>
+                        </span>
+                    </div>
                 </div>
             </div>
+        </div>
+    </form>
+
+    <div class="panel-card mt-3">
+        <div class="panel-card-header">
+            <h5>Ventes manuelles du jour</h5>
+            <span style="font-size:0.82rem; color: var(--gris);">
+                {{ $totalVentesJour }} vente{{ $totalVentesJour > 1 ? 's' : '' }} — {{ number_format($montantVentesJour, 0, ',', ' ') }} FCFA
+            </span>
+        </div>
+        <div class="panel-card-body" style="padding: 0; max-height: 600px; overflow-y: auto;">
+            @forelse($ventesJour as $vente)
+                <div class="px-3 py-3" style="border-bottom: 1px solid var(--gris-clair);">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div class="fw-semibold" style="font-size: 0.92rem;">{{ $vente->nom_acheteur }}</div>
+                        <div class="fw-bold" style="font-size: 0.9rem; color: var(--vert);">{{ number_format($vente->montant, 0, ',', ' ') }} FCFA</div>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.82rem;">
+                        {{ $vente->evenement?->titre ?? '—' }} — {{ $vente->nom_tarif }} · {{ \App\Models\Ticket::methodePaiementLabel($vente->methode_paiement) }}
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--gris); margin-top: 0.25rem;">
+                        {{ $vente->date_achat->diffForHumans() }}
+                    </div>
+                </div>
+            @empty
+                <div class="text-center py-5" style="color: var(--gris);">
+                    <i class="bi bi-bag d-block mb-2" style="font-size: 2rem;"></i>
+                    <small>Aucune vente manuelle aujourd'hui</small>
+                </div>
+            @endforelse
         </div>
     </div>
 </div>
@@ -207,10 +224,34 @@
         </div>
     </div>
 </div>
+
 @endsection
 
 @section('scripts')
 <style>
+.wz{--wz-violet:var(--violet);--wz-violet-clair:var(--violet-clair);--wz-vert:var(--teal);--wz-bord:var(--ligne);--wz-texte2:var(--gris-fonce)}
+.wz-layout{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.wz-side{flex:1 1 220px;max-width:260px;background:#fff;border-radius:14px;padding:12px;border:1px solid var(--wz-bord);position:sticky;top:90px}
+.wz-main{flex:999 1 560px;min-width:0;background:#fff;border-radius:14px;border:1px solid var(--wz-bord);padding:28px}
+@media (max-width:991.98px){.wz-side{position:static;max-width:none;width:100%;display:flex;overflow-x:auto;gap:4px}.wz-stepbtn{width:auto!important;white-space:nowrap}}
+@media (max-width:575.98px){.wz-stepbtn:not(.is-on) > span:last-child{display:none}}
+@media (max-width:575.98px){.wz-main{padding:18px}}
+.wz-stepbtn{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;background:none;border-radius:10px;text-align:left;font-size:.9rem;color:#5d5766;min-height:44px}
+.wz-stepbtn:hover{background:var(--violet-pale)}
+.wz-stepbtn.is-on{background:var(--violet-pale);color:var(--wz-violet);font-weight:600}
+.wz-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;background:var(--fond);color:#5d5766;flex:none}
+.wz-stepbtn.is-on .wz-dot{background:var(--wz-violet);color:#fff}
+.wz-stepbtn.is-done .wz-dot{background:var(--wz-vert);color:#fff}
+.wz-progress{height:6px;background:var(--fond);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.wz-bar{height:100%;width:0;background:var(--wz-violet);border-radius:99px;transition:width .25s}
+.wz-kicker{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--wz-texte2);margin-bottom:18px}
+.wz-kicker span:last-child{text-transform:none;letter-spacing:0;font-weight:400}
+.wz-h{font-size:1.35rem;font-weight:700;margin:0 0 6px}
+.wz-sub{color:var(--wz-texte2);margin:0 0 22px;font-size:.9rem;line-height:1.5}
+.wz-block{border:1px solid var(--wz-bord);border-radius:12px;padding:16px;margin-bottom:16px}
+.wz-alert{background:#fdf0ef;border-radius:10px;padding:12px 14px;font-size:.85rem;color:#9c2f27;margin-bottom:16px}
+.wz-alert ul{margin:4px 0 0;padding-left:18px}
+.wz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--ligne);flex-wrap:wrap}
 .vm-billets{display:flex;flex-direction:column;gap:8px}
 .vm-section{font-size:.75rem;font-weight:700;color:var(--violet);text-transform:uppercase;letter-spacing:.03em;margin-top:6px}
 .vm-ligne{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1.5px solid var(--ligne);border-radius:12px;padding:10px 12px;background:#fff}
@@ -483,6 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (isFreeEvent) {
             toggleFieldsPayants(true);
             updateRecap();
+            if (courante === 'paiement') allerA('billets', false);
             return;
         }
 
@@ -672,6 +714,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 listeBillets.innerHTML = '<div class="text-muted small">Sélectionnez d\'abord un événement.</div>';
                 toggleFieldsPayants(false);
                 updateRecap();
+                allerA('evenement', false);
 
                 setTimeout(() => location.reload(), 2000);
                 return;
@@ -686,6 +729,96 @@ document.addEventListener('DOMContentLoaded', function() {
             btnSubmit.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + (isMobile() ? 'Payer avec Mobile Money' : 'Enregistrer la vente');
         });
     });
+
+
+    // ---------- Navigation en étapes (même design que « Nouvel événement ») ----------
+    const ETAPES = ['evenement', 'acheteur', 'billets', 'paiement', 'recap'];
+    const LIBELLES = {
+        evenement: 'Événement', acheteur: 'Acheteur', billets: 'Billets',
+        paiement: 'Paiement', recap: 'Récapitulatif',
+    };
+    let courante = 'evenement';
+
+    const etapesVisibles = () => isFreeEvent ? ETAPES.filter((e) => e !== 'paiement') : ETAPES;
+
+    function afficherErreursEtape(etape, erreurs) {
+        const section = document.querySelector('.wz-step[data-etape="' + etape + '"]');
+        if (!section) return;
+        let box = section.querySelector('[data-erreurs-client]');
+        if (!box) {
+            box = document.createElement('div');
+            box.dataset.erreursClient = '';
+            section.appendChild(box);
+        }
+        box.innerHTML = erreurs.length
+            ? '<div class="wz-alert" role="alert"><strong>À compléter :</strong><ul>' + erreurs.map((m) => '<li>' + escapeHtml(m) + '</li>').join('') + '</ul></div>'
+            : '';
+    }
+
+    function validerEtape(etape) {
+        const erreurs = [];
+        if (etape === 'evenement' && !eventSelect.value) erreurs.push('Choisissez un événement.');
+        if (etape === 'acheteur') {
+            if (!document.getElementById('nom_acheteur').value.trim()) erreurs.push('Indiquez le nom de l’acheteur.');
+            if (!emailInput.value.trim()) erreurs.push('Indiquez l’email de l’acheteur.');
+            else if (!emailInput.checkValidity()) erreurs.push('L’email est invalide.');
+        }
+        if (etape === 'billets') {
+            if (isFreeEvent) {
+                if ((parseInt(quantiteInput.value, 10) || 0) < 1) erreurs.push('Indiquez au moins une place.');
+            } else if (!Object.keys(panier).length) {
+                erreurs.push('Choisissez au moins un billet.');
+            }
+        }
+        if (etape === 'paiement' && !methodeSelect.value) erreurs.push('Choisissez un moyen de paiement.');
+        return erreurs;
+    }
+
+    function allerA(etape, defiler = true) {
+        const visibles = etapesVisibles();
+        if (!visibles.includes(etape)) etape = visibles[visibles.length - 1];
+        courante = etape;
+        const idx = visibles.indexOf(etape);
+
+        document.querySelectorAll('.wz-step').forEach((s) => s.classList.toggle('d-none', s.dataset.etape !== etape));
+        document.querySelectorAll('.wz-stepbtn').forEach((b) => {
+            const pos = visibles.indexOf(b.dataset.aller);
+            b.classList.toggle('d-none', pos === -1);
+            b.classList.toggle('is-on', pos === idx);
+            b.classList.toggle('is-done', pos > -1 && pos < idx);
+            b.setAttribute('aria-current', pos === idx ? 'step' : 'false');
+            const dot = b.querySelector('[data-dot]');
+            dot.innerHTML = pos > -1 && pos < idx ? '<i class="bi bi-check-lg" aria-hidden="true"></i>' : String(pos + 1);
+        });
+
+        document.getElementById('wz-bar').style.width = Math.round(((idx + 1) / visibles.length) * 100) + '%';
+        document.getElementById('wz-kicker').textContent = 'Étape ' + (idx + 1) + ' sur ' + visibles.length + ' · ' + LIBELLES[etape];
+        document.getElementById('wz-prec').classList.toggle('invisible', idx === 0);
+        document.getElementById('wz-suiv').classList.toggle('d-none', idx === visibles.length - 1);
+        document.getElementById('wz-fin').classList.toggle('d-none', idx !== visibles.length - 1);
+        document.getElementById('wz-indication').textContent = isFreeEvent
+            ? 'Événement gratuit — paiement non requis'
+            : '';
+        if (etape === 'recap') updateRecap();
+        if (defiler) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.querySelectorAll('[data-aller]').forEach((b) => {
+        b.addEventListener('click', () => allerA(b.dataset.aller));
+    });
+    document.getElementById('wz-prec').addEventListener('click', () => {
+        const visibles = etapesVisibles();
+        allerA(visibles[Math.max(0, visibles.indexOf(courante) - 1)]);
+    });
+    document.getElementById('wz-suiv').addEventListener('click', () => {
+        const erreurs = validerEtape(courante);
+        afficherErreursEtape(courante, erreurs);
+        if (erreurs.length) return;
+        const visibles = etapesVisibles();
+        allerA(visibles[Math.min(visibles.length - 1, visibles.indexOf(courante) + 1)]);
+    });
+
+    allerA('evenement', false);
 
     toggleFieldsPayants(false);
     updateUI();

@@ -724,8 +724,11 @@
             .sidebar.active { transform: translateX(0); }
             .main-content { margin-left: 0; }
             .hamburger-btn { display: inline-flex; }
-            .top-bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-            .top-bar-right { flex: 1; justify-content: flex-end; }
+            .top-bar { padding: 0.75rem 1rem; flex-wrap: nowrap; }
+            .top-bar > .d-flex { flex: 1 1 auto; min-width: 0; }
+            .top-bar-left { min-width: 0; }
+            .top-bar-left h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .top-bar-right { flex: 0 0 auto; justify-content: flex-end; }
             .top-bar-left h2 { font-size: 1.05rem; }
             .top-bar-left p { font-size: 0.7rem; }
             .page-content { padding: 1rem 1rem 2rem; }
@@ -870,6 +873,15 @@
             <a href="{{ route('admin.evenements.index') }}" class="nav-link {{ request()->routeIs('admin.evenements.*') ? 'active' : '' }}">
                 <i class="bi bi-calendar-event"></i> Événements
             </a>
+            <a href="{{ route('admin.lots-physiques.index') }}" class="nav-link {{ request()->routeIs('admin.lots-physiques.*') ? 'active' : '' }}">
+                <i class="bi bi-ticket-perforated-fill"></i> Vente physique
+            </a>
+            <a href="{{ route('ventes-manuelles.create') }}" class="nav-link {{ request()->routeIs('ventes-manuelles.*') ? 'active' : '' }}">
+                <i class="bi bi-bag"></i> Vente manuelle
+            </a>
+            <a href="{{ route('scan.index') }}" class="nav-link {{ request()->routeIs('scan.*', 'admin.scan-codes.*') ? 'active' : '' }}">
+                <i class="bi bi-qr-code-scan"></i> Scan QR code
+            </a>
             <a href="{{ route('admin.messages.index') }}" class="nav-link {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}">
                 <i class="bi bi-envelope"></i> Messages
                 @php $unreadMessages = \App\Models\Message::where('lu', false)->where('user_id', auth()->id())->count(); @endphp
@@ -877,25 +889,13 @@
                     <span class="badge bg-danger ms-auto" style="font-size: 0.65rem;">{{ $unreadMessages }}</span>
                 @endif
             </a>
-            <a href="{{ route('ventes-manuelles.create') }}" class="nav-link {{ request()->routeIs('ventes-manuelles.*') ? 'active' : '' }}">
-                <i class="bi bi-bag"></i> Vente manuelle
-            </a>
 
             <div class="sidebar-section-label">Billetterie</div>
-            <a href="{{ route('admin.scan-codes.index') }}" class="nav-link {{ request()->routeIs('admin.scan-codes.*') ? 'active' : '' }}">
-                <i class="bi bi-key"></i> Générer code d'accès
-            </a>
-            <a href="{{ route('scan.index') }}" class="nav-link {{ request()->routeIs('scan.*') ? 'active' : '' }}">
-                <i class="bi bi-qr-code-scan"></i> Scan QR
-            </a>
-            <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">
-                <i class="bi bi-people"></i> Agents de scan
-            </a>
             <a href="{{ route('admin.agents-vente.index') }}" class="nav-link {{ request()->routeIs('admin.agents-vente.*') ? 'active' : '' }}">
                 <i class="bi bi-cart-check"></i> Agents de vente
             </a>
-            <a href="{{ route('admin.lots-physiques.index') }}" class="nav-link {{ request()->routeIs('admin.lots-physiques.*') ? 'active' : '' }}">
-                <i class="bi bi-ticket-perforated-fill"></i> Vente physique
+            <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i> Agents de scan
             </a>
             <a href="{{ route('admin.codes-promos.index') }}" class="nav-link {{ request()->routeIs('admin.codes-promos.*') ? 'active' : '' }}">
                 <i class="bi bi-tag"></i> Codes promos
@@ -907,17 +907,15 @@
                 <i class="bi bi-arrow-return-left"></i> Remboursements
             </a>
 
-            <div class="sidebar-section-label">Finances</div>
-            <a href="{{ route('admin.retraits.index') }}" class="nav-link {{ request()->routeIs('admin.retraits.*') ? 'active' : '' }}">
-                <i class="bi bi-cash-stack"></i> Retraits
+            <div class="sidebar-section-label">Finance &amp; analyse</div>
+            <a href="{{ route('statistiques.index') }}" class="nav-link {{ request()->routeIs('statistiques.*') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-line"></i> Statistiques
             </a>
             <a href="{{ route('admin.affiliations.index') }}" class="nav-link {{ request()->routeIs('admin.affiliations.*') ? 'active' : '' }}">
                 <i class="bi bi-share"></i> Affiliation
             </a>
-
-            <div class="sidebar-section-label">Analyse</div>
-            <a href="{{ route('statistiques.index') }}" class="nav-link {{ request()->routeIs('statistiques.*') ? 'active' : '' }}">
-                <i class="bi bi-bar-chart-line"></i> Statistiques
+            <a href="{{ route('admin.retraits.index') }}" class="nav-link {{ request()->routeIs('admin.retraits.*') ? 'active' : '' }}">
+                <i class="bi bi-cash-stack"></i> Retraits
             </a>
 
         </nav>
@@ -963,6 +961,9 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ route('parametres.index') }}"><i class="bi bi-gear"></i> Paramètres</a></li>
+                    @if(auth()->user()->role !== 'super_admin')
+                    <li><a class="dropdown-item" href="{{ route('dashboard', ['visite' => 1]) }}"><i class="bi bi-signpost-2"></i> Visite guidée</a></li>
+                    @endif
                     <li><a class="dropdown-item" href="{{ route('evenements.public') }}" target="_blank"><i class="bi bi-globe2"></i> Voir le site</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal"><i class="bi bi-box-arrow-left"></i> Déconnexion</button></li>
@@ -1083,6 +1084,15 @@ function copierTexte(texte, apres) {
     </button>
     @endif
     @include('partials.demande-superadmin-modal')
+
+    {{-- Visite guidée : première connexion d'un organisateur, sur le tableau de bord --}}
+    @if(request()->routeIs('dashboard') && auth()->user()->role !== 'super_admin'
+        && ! session()->has('gestion')
+        && (auth()->user()->tutoriel_vu_le === null   // première connexion
+            || request()->boolean('visite')            // relancée depuis le menu du profil
+            || app()->isLocal()))                      // en local : à chaque actualisation, pour la tester
+        @include('partials.tutoriel')
+    @endif
 
     {{-- Confirmation de déconnexion --}}
     <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">

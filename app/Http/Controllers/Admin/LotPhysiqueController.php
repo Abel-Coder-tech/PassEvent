@@ -59,6 +59,27 @@ class LotPhysiqueController extends Controller
             'nbScannes' => $nbScannes,
             'recettesPhysiques' => $physique['valeur'],
             'commissionTotale' => $physique['commissionTotale'],
+        ]);
+    }
+
+    // Pleine page en étapes : générer soi-même ses tickets (QR posés automatiquement)
+    public function generer()
+    {
+        return $this->assistant('generer');
+    }
+
+    // Pleine page en étapes : demander ses tickets à l'équipe PaxEvent (template fourni)
+    public function demander()
+    {
+        return $this->assistant('demander');
+    }
+
+    private function assistant(string $mode)
+    {
+        $user = Auth::user();
+
+        return view('admin.lots-physiques.assistant', [
+            'mode' => $mode,
             'evenementsAuto' => $this->evenementsAuto($user),
             'tauxCommission' => $user->commissionPhysiquePourcentage(),
             'emailDefaut' => $user->email,

@@ -6,13 +6,28 @@
         ->get();
 
     // Réouverture automatique du modal si le serveur a renvoyé des erreurs pour cette demande
-    $restaurationDemande = $errors->any() && old('objet');
+    $restaurationDemande = $errors->any() && old('objet')
+        && ! request()->routeIs('admin.lots-physiques.demander'); // la demande de tickets a sa propre page
 @endphp
 
 <style>
     .champ-erreur { display: block; color: #dc3545; font-size: 0.74rem; margin-top: 0.25rem; }
     .champ-erreur:empty { display: none; }
     .demande-badge-etape { font-size: 0.66rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px; background: #f3ecfa; color: #7B3FA0; vertical-align: middle; }
+    .wz-layout { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    .wz-side { flex: 1 1 140px; max-width: 160px; background: #fbfafc; border-radius: 10px; padding: 8px; border: 1px solid #ece8f0; }
+    .wz-main { flex: 1 1 360px; min-width: 0; }
+    @media (max-width: 575.98px) { .wz-side { display: flex; max-width: none; width: 100%; overflow-x: auto; gap: 4px; } .wz-stepbtn { width: auto !important; white-space: nowrap; } }
+    .wz-stepbtn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: none; border-radius: 8px; text-align: left; font-size: 0.78rem; color: #5d5766; min-height: 38px; }
+    .wz-stepbtn:hover { background: #f3ecfa; }
+    .wz-stepbtn.is-on { background: #f3ecfa; color: #7B3FA0; font-weight: 600; }
+    .wz-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; background: #eeeaf2; color: #5d5766; flex: none; }
+    .wz-stepbtn.is-on .wz-dot { background: #7B3FA0; color: #fff; }
+    .wz-stepbtn.is-done .wz-dot { background: #27ae60; color: #fff; }
+    .wz-progress { height: 5px; background: #eeeaf2; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+    .wz-bar { height: 100%; width: 0; background: #7B3FA0; border-radius: 99px; transition: width .25s; }
+    .wz-kicker { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6c757d; margin-bottom: 12px; }
+    .wz-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #eee8f0; }
 </style>
 
 <script>
@@ -46,6 +61,16 @@
                 <div class="modal-body" style="padding:1.25rem;">
                     {{-- Étape 1 : formulaire --}}
                     <div id="demandeEtape1">
+                        <div class="wz-layout" id="qrWizard">
+                            <nav class="wz-side d-none" id="qrStepper" aria-label="Étapes de la demande de QR codes">
+                                <button type="button" class="wz-stepbtn" data-qr-aller="infos"><span class="wz-dot" data-dot>1</span><span>Événement et billets</span></button>
+                                <button type="button" class="wz-stepbtn" data-qr-aller="template"><span class="wz-dot" data-dot>2</span><span>Template du ticket</span></button>
+                            </nav>
+                            <div class="wz-main">
+                                <div class="wz-progress d-none" id="qrProgress"><div class="wz-bar" id="qrBar"></div></div>
+                                <div class="wz-kicker d-none" id="qrKicker"><span id="qrKickerTexte">Étape 1</span><span></span></div>
+
+                        <section class="qr-bloc" data-qr-step="infos">
                         <div class="mb-3">
                             <label class="form-label fw-semibold" style="font-size:0.82rem;">Motif de la demande</label>
                             <select name="objet" id="demande_objet" class="form-select form-select-sm" required>
@@ -78,6 +103,9 @@
                             <div class="champ-erreur" id="err_quantites">@error('quantites'){{ $message }}@enderror</div>
                         </div>
 
+                        </section>
+
+                        <section class="qr-bloc d-none" data-qr-step="template">
                         {{-- Template du ticket (demande de QR codes) --}}
                         <div class="mb-3" id="demande_template_group" style="display:none;">
                             <label class="form-label fw-semibold" style="font-size:0.82rem;">
@@ -164,9 +192,15 @@
                         <div id="demande_info_commission" class="mt-2" style="display:none;">
                             <div class="alert alert-info py-2 px-3 mb-0" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                La commission sur les tickets physiques (QR Code) est de <strong>5 %</strong>.
-                                Votre demande est envoyée avec votre template, puis vous êtes redirigé vers le paiement de la commission.
-                                Après le paiement, notre équipe positionne les QR codes sur votre template et vous transmet la planche.
+                                Commission : <strong>5 %</strong>. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
+                            </div>
+                        </div>
+                        </section>
+
+                        <div class="wz-nav d-none" id="qrNav">
+                            <button type="button" class="btn btn-sm" id="qrPrec" style="border:1px solid #e0dde3;border-radius:8px;visibility:hidden;">Précédent</button>
+                            <button type="button" class="btn btn-sm" id="qrSuiv" style="background:#7B3FA0;color:#fff;border-radius:8px;font-weight:600;">Suivant</button>
+                        </div>
                             </div>
                         </div>
                     </div>
@@ -209,8 +243,7 @@
 
                         <div class="alert alert-info py-2 px-3 mb-0 mt-2" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                             <i class="bi bi-info-circle me-1"></i>
-                            Commission PaxEvent : <strong>5 %</strong> du prix du ticket. Le paiement s'effectue via FedaPay ;
-                            vos QR codes sont positionnés par notre équipe après confirmation du paiement.
+                            <strong>5 %</strong> du prix du ticket, payés via FedaPay. Les QR codes sont posés après confirmation.
                         </div>
                     </div>
                 </div>
@@ -283,6 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     let etapeCourante = 1;
+    let qrSousEtape = 0;
     let enRestauration = false;
 
     function erreur(id, texte) {
@@ -305,8 +339,69 @@ document.addEventListener('DOMContentLoaded', function () {
         return demandeObjet.value === OBJET_QR;
     }
 
+    const QR_SOUS_ETAPES = ['infos', 'template'];
+
+    function syncQrWizard() {
+        const wizard = estWizard() && etapeCourante === 1;
+        document.getElementById('qrStepper').classList.toggle('d-none', !wizard);
+        document.getElementById('qrProgress').classList.toggle('d-none', !wizard);
+        document.getElementById('qrKicker').classList.toggle('d-none', !wizard);
+        document.getElementById('qrNav').classList.toggle('d-none', !wizard);
+
+        document.querySelectorAll('.qr-bloc').forEach((b) => {
+            b.classList.toggle('d-none', wizard && b.dataset.qrStep !== QR_SOUS_ETAPES[qrSousEtape]);
+        });
+
+        if (!wizard) return;
+        const idx = qrSousEtape;
+        document.querySelectorAll('#qrStepper .wz-stepbtn').forEach((b) => {
+            const pos = QR_SOUS_ETAPES.indexOf(b.dataset.qrAller);
+            b.classList.toggle('is-on', pos === idx);
+            b.classList.toggle('is-done', pos < idx);
+            b.setAttribute('aria-current', pos === idx ? 'step' : 'false');
+            const dot = b.querySelector('[data-dot]');
+            dot.innerHTML = pos < idx ? '<i class="bi bi-check-lg"></i>' : String(pos + 1);
+        });
+        document.getElementById('qrBar').style.width = Math.round(((idx + 1) / QR_SOUS_ETAPES.length) * 100) + '%';
+        document.getElementById('qrKickerTexte').textContent = 'Étape ' + (idx + 1) + ' sur ' + QR_SOUS_ETAPES.length;
+        document.getElementById('qrPrec').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        document.getElementById('qrSuiv').textContent = idx === QR_SOUS_ETAPES.length - 1 ? 'Vérifier le récapitulatif' : 'Suivant';
+    }
+
+    function allerQr(etape) {
+        if (!estWizard()) return;
+        qrSousEtape = Math.max(0, QR_SOUS_ETAPES.indexOf(etape));
+        syncQrWizard();
+        const corps = document.querySelector('#demandeSuperadminForm .modal-body');
+        if (corps) corps.scrollTop = 0;
+    }
+
+    document.querySelectorAll('[data-qr-aller]').forEach((b) => {
+        b.addEventListener('click', () => allerQr(b.dataset.qrAller));
+    });
+    document.getElementById('qrPrec').addEventListener('click', () => {
+        allerQr(QR_SOUS_ETAPES[Math.max(0, qrSousEtape - 1)]);
+    });
+    document.getElementById('qrSuiv').addEventListener('click', () => {
+        let ok = true;
+        if (qrSousEtape === 0) {
+            viderToutesLesErreurs();
+            if (!demandeEvenement.value) { erreur('err_evenement_id', 'Sélectionnez l’événement concerné.'); ok = false; }
+            if (!validerQuantites()) ok = false;
+        } else {
+            ok = validerEtape1();
+        }
+        if (!ok) return;
+        if (qrSousEtape === QR_SOUS_ETAPES.length - 1) {
+            afficherEtape(2);
+            return;
+        }
+        allerQr(QR_SOUS_ETAPES[qrSousEtape + 1]);
+    });
+
     function afficherEtape(num) {
         etapeCourante = num;
+        syncQrWizard();
         const wizard = estWizard();
 
         etape1.style.display = num === 1 ? '' : 'none';
@@ -524,6 +619,8 @@ document.addEventListener('DOMContentLoaded', function () {
             demandeFormat.required = true;
             syncDimensionsTemplate();
         }
+        qrSousEtape = 0;
+        syncQrWizard();
     });
 
     // Dimensions personnalisées : affichées uniquement si le format « custom » est choisi

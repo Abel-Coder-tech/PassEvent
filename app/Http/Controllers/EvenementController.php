@@ -462,7 +462,7 @@ class EvenementController extends Controller
     }
 
     // Génère un code d'accès unique au format SCAN-XXXXXXXX
-    public function genererCodeAcces(Evenement $evenement)
+    public function genererCodeAcces(Request $request, Evenement $evenement)
     {
         abort_if($evenement->user_id !== Auth::id(), 403); // Vérification de propriété
 
@@ -471,6 +471,13 @@ class EvenementController extends Controller
         } while (\App\Models\ScanAccessCode::where('code', $code)->exists()); // Évite les doublons
 
         $evenement->scanAccessCodes()->create(['code' => $code]);
+
+        // Génération depuis le menu « Scan QR code » (étape 1) : on y revient
+        // avec le code prêt à coller à l'étape 2.
+        if ($request->input('retour') === 'scan') {
+            return redirect()->route('scan.index')
+                ->with('code_acces_genere', ['code' => $code, 'evenement_id' => $evenement->id]);
+        }
 
         return redirect()->route('admin.scan-codes.index')
             ->with('success', 'Code d\'accès généré : ' . $code . ' — Rendez-vous dans le menu "Scan QR" pour commencer à scanner les tickets.');

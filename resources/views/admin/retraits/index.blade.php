@@ -36,53 +36,28 @@
 
 @section('content')
 <div class="page-content">
-    <!-- Cartes stats -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--violet);">
-                <div class="metric-icon" style="background: rgba(123,63,160,0.1);"><i class="bi bi-phone" style="color: var(--violet);"></i></div>
-                <div class="metric-label">Mobile Money (FedaPay)</div>
-                <div class="metric-value" style="font-size:1.3rem;">{{ number_format($mobileRecettes, 0, ',', ' ') }} F</div>
-                <div class="metric-subtitle">Recettes totales</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--gris);">
-                <div class="metric-icon" style="background: rgba(152,145,155,0.1);"><i class="bi bi-percent" style="color: var(--gris);"></i></div>
-                <div class="metric-label">Commission ({{ $commissionPct }}%)</div>
-                <div class="metric-value" style="font-size:1.3rem;">{{ number_format($commissionTotale, 0, ',', ' ') }} F</div>
-                <div class="metric-subtitle">
-                    Sur tous les tickets
-                    @if($commissionAffiliation > 0)
-                        <br>+ {{ number_format($commissionAffiliation, 0, ',', ' ') }} F affiliés
-                    @endif
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--vert);">
-                <div class="metric-icon" style="background: rgba(18,151,110,0.1);"><i class="bi bi-wallet2" style="color: var(--vert);"></i></div>
-                <div class="metric-label">Solde disponible</div>
-                <div class="metric-value" style="font-size:1.3rem; color: var(--vert);">{{ number_format($soldeDisponible, 0, ',', ' ') }} F</div>
-                <div class="metric-subtitle">
-                    Net ({{ number_format(max(0, $mobileRecettes - $commissionTotale - $commissionAffiliation), 0, ',', ' ') }})
-                    - Retiré ({{ number_format($totalRetraits, 0, ',', ' ') }})
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3 d-flex align-items-center justify-content-center">
-            @if($soldeDisponible > 0)
-                <button type="button" class="btn" style="background: linear-gradient(135deg, var(--violet-clair), var(--violet-clair)); color: #fff; font-weight: 700; padding: 0.85rem 1rem; border-radius: 12px; border: none; width: 100%; box-shadow: 0 4px 16px rgba(123,63,160,0.3); font-size: 0.82rem; white-space: normal;" data-bs-toggle="modal" data-bs-target="#retraitModal">
-                    <i class="bi bi-send me-1"></i> Demander un retrait
-                </button>
-            @else
-                <div class="text-center" style="color: var(--gris); font-size: 0.82rem;">
-                    <i class="bi bi-lock d-block mb-1" style="font-size:1.5rem;"></i>
-                    Solde insuffisant
-                </div>
-            @endif
-        </div>
+    <x-hero chip="Retraits" icone="bi-cash-stack"
+        titre="Vos retraits"
+        texte="Ventes Mobile Money, moins la commission."
+        :etapes="[
+            ['val' => number_format($mobileRecettes, 0, ',', ' ').' F', 'lib' => 'Recettes'],
+            ['val' => number_format($commissionTotale, 0, ',', ' ').' F', 'lib' => 'Commission'],
+            ['val' => number_format($soldeDisponible, 0, ',', ' ').' F', 'lib' => 'Disponible', 'accent' => true],
+        ]" />
+
+    <div class="d-flex align-items-center justify-content-end gap-3 flex-wrap mb-4">
+        @if($totalRetraits > 0)
+            <span class="small text-muted">Déjà retiré : <strong>{{ number_format($totalRetraits, 0, ',', ' ') }} F</strong></span>
+        @endif
+        @if($soldeDisponible > 0)
+            <button type="button" class="btn text-white fw-semibold" style="background: var(--violet-clair); border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#retraitModal">
+                <i class="bi bi-send me-1"></i> Demander un retrait
+            </button>
+        @else
+            <span class="small text-muted"><i class="bi bi-lock me-1"></i> Solde insuffisant pour un retrait</span>
+        @endif
     </div>
+
 
     <!-- Modal demande retrait -->
     <div class="modal fade" id="retraitModal" tabindex="-1">

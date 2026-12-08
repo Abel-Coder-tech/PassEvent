@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vos QR codes sont prêts — PaxEvent</title>
+    <title>Vos tickets sont prêts — PaxEvent</title>
     <style>
         body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6;color:#1d1d1f;margin:0;padding:0;background:#f5f3f0}
         .container{max-width:560px;margin:24px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.06)}
@@ -33,7 +33,7 @@
         </div>
         <div class="content">
             <p class="greeting">Bonjour,</p>
-            <p class="intro">Votre paiement a été confirmé. Vos planches de QR codes sont disponibles dans votre espace organisateur.</p>
+            <p class="intro">Votre paiement a été confirmé. Vos planches de tickets sont disponibles dans votre espace organisateur.</p>
 
             <div class="detail-box">
                 <div class="detail-row">
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('admin.lots-physiques.index') }}" class="btn">Télécharger mes planches de QR codes</a>
+            <a href="{{ route('admin.lots-physiques.index') }}" class="btn">Télécharger mes planches de tickets</a>
 
             <div class="info-box">
                 <h3>À savoir</h3>

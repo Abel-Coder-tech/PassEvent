@@ -30,72 +30,18 @@
 
 @section('content')
 <div class="page-content">
-    <p class="text-muted mb-4" style="font-size: 0.9rem;">
-        <i class="bi bi-calendar3 me-1"></i>
-        Période sélectionnée : <strong>{{ $stats['periode_label'] }}</strong>
-        <span class="mx-1">·</span> Profil : <strong>{{ Auth::user()->type_libelle }}</strong>
-    </p>
+    @php
+        $signe = fn ($v) => ($v >= 0 ? '+' : '−').abs($v).' %';
+    @endphp
+    <x-hero chip="Statistiques" icone="bi-bar-chart-line"
+        titre="Vos performances"
+        texte="{{ ucfirst($stats['periode_label']) }} · {{ $signe($stats['tickets_vendus_evolution']) }} de tickets"
+        :etapes="[
+            ['val' => number_format($stats['tickets_vendus'], 0, ',', ' '), 'lib' => 'Tickets vendus'],
+            ['val' => number_format($stats['revenus'], 0, ',', ' ').' F', 'lib' => 'Revenus'],
+            ['val' => $stats['taux_scan'].'%', 'lib' => 'Taux de scan', 'accent' => true],
+        ]" />
 
-    {{-- KPIs --}}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--vert);">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="metric-icon" style="background: rgba(18,151,110,0.1); color: var(--vert);">
-                        <i class="bi bi-ticket-perforated"></i>
-                    </div>
-                    <span class="badge {{ $stats['tickets_vendus_evolution'] >= 0 ? 'bg-success' : 'bg-danger' }}" style="font-size: 0.7rem; white-space: nowrap;">
-                        {{ $stats['tickets_vendus_evolution'] >= 0 ? '+' : '-' }}{{ abs($stats['tickets_vendus_evolution']) }}%
-                    </span>
-                </div>
-                <div class="metric-label">Tickets vendus</div>
-                <div class="metric-value" style="font-size: 1.5rem;">{{ number_format($stats['tickets_vendus']) }}</div>
-                <div class="metric-subtitle">vs {{ $stats['periode_label'] }} precedent</div>
-            </div>
-        </div>
-
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--violet);">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="metric-icon" style="background: rgba(123,63,160,0.1); color: var(--violet);">
-                        <i class="bi bi-currency-exchange"></i>
-                    </div>
-                    <span class="badge {{ $stats['revenus_evolution'] >= 0 ? 'bg-success' : 'bg-danger' }}" style="font-size: 0.7rem; white-space: nowrap;">
-                        {{ $stats['revenus_evolution'] >= 0 ? '+' : '-' }}{{ abs($stats['revenus_evolution']) }}%
-                    </span>
-                </div>
-                <div class="metric-label">Revenus FedaPay</div>
-                <div class="metric-value" style="font-size: 1.5rem;">{{ number_format($stats['revenus'], 0, ',', ' ') }} F</div>
-                <div class="metric-subtitle">vs {{ $stats['periode_label'] }} precedent</div>
-            </div>
-        </div>
-
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--teal);">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="metric-icon" style="background: rgba(66,140,121,0.1); color: var(--teal);">
-                        <i class="bi bi-qr-code-scan"></i>
-                    </div>
-                </div>
-                <div class="metric-label">Taux de scan</div>
-                <div class="metric-value" style="font-size: 1.5rem;">{{ $stats['taux_scan'] }}%</div>
-                <div class="metric-subtitle">Tickets utilisés / vendus</div>
-            </div>
-        </div>
-
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color: var(--danger);">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="metric-icon" style="background: rgba(231,76,60,0.1); color: var(--danger);">
-                        <i class="bi bi-x-circle"></i>
-                    </div>
-                </div>
-                <div class="metric-label">Taux echec paiement</div>
-                <div class="metric-value" style="font-size: 1.5rem;">{{ $stats['taux_echec'] }}%</div>
-                <div class="metric-subtitle">Paiements non confirmés</div>
-            </div>
-        </div>
-    </div>
 
     {{-- Charts Row 1 --}}
     <div class="row g-3 mb-4">

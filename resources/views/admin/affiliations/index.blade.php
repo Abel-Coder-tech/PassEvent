@@ -38,29 +38,15 @@
     @endif
 
     {{-- En-tête : résumé de la performance --}}
-    <section class="cp-hero">
-        <div class="cp-hero-texte">
-            <span class="cp-hero-chip"><i class="bi bi-share me-1"></i> Co-parrainage</span>
-            <h2>Vos affiliés font la promotion de vos événements</h2>
-            <p>Chaque vente obtenue grâce à un lien d'affilié lui rapporte une commission, déduite de vos recettes.</p>
-        </div>
-        <div class="cp-entonnoir" aria-label="Parcours des visiteurs envoyés par vos affiliés">
-            <div class="cp-etape">
-                <span class="cp-etape-val">{{ $nb($stats['clics']) }}</span>
-                <span class="cp-etape-lib">Clics</span>
-            </div>
-            <i class="bi bi-chevron-right cp-fleche"></i>
-            <div class="cp-etape">
-                <span class="cp-etape-val">{{ $nb($stats['ventes']) }}</span>
-                <span class="cp-etape-lib">Ventes</span>
-            </div>
-            <i class="bi bi-chevron-right cp-fleche"></i>
-            <div class="cp-etape cp-etape-accent">
-                <span class="cp-etape-val">{{ str_replace('.', ',', $stats['conversion']) }}%</span>
-                <span class="cp-etape-lib">Conversion</span>
-            </div>
-        </div>
-    </section>
+    <x-hero chip="Co-parrainage" icone="bi-share"
+        titre="Vos affiliés vendent pour vous"
+        texte="Une commission par vente, déduite de vos recettes."
+        aria-label="Parcours des visiteurs envoyés par vos affiliés"
+        :etapes="[
+            ['val' => $nb($stats['clics']), 'lib' => 'Clics'],
+            ['val' => $nb($stats['ventes']), 'lib' => 'Ventes'],
+            ['val' => str_replace('.', ',', $stats['conversion']).'%', 'lib' => 'Conversion', 'accent' => true],
+        ]" />
 
     {{-- Indicateurs --}}
     <div class="cp-kpis">
@@ -246,22 +232,6 @@
 .cp { --cp-violet: var(--violet); --cp-bord: #ebe7ef; --cp-texte2: var(--gris-fonce); }
 .cp h2, .cp h3, .cp h4 { margin: 0; }
 
-/* En-tête */
-.cp-hero {
-    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
-    padding: 1.6rem 1.8rem; margin-bottom: 1.25rem; border-radius: 18px; color: #fff;
-    background: radial-gradient(circle at 85% 20%, rgba(153,114,176,.55), transparent 55%), linear-gradient(135deg, #2c1745 0%, var(--violet) 100%);
-}
-.cp-hero-texte { max-width: 520px; }
-.cp-hero-chip { display: inline-block; padding: .25rem .7rem; border-radius: 999px; background: rgba(255,255,255,.14); font-size: .75rem; font-weight: 600; margin-bottom: .6rem; }
-.cp-hero h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: .35rem; }
-.cp-hero p { margin: 0; font-size: .88rem; color: rgba(255,255,255,.75); }
-.cp-entonnoir { display: flex; align-items: center; gap: .6rem; }
-.cp-etape { display: flex; flex-direction: column; align-items: center; min-width: 84px; padding: .7rem .9rem; border-radius: 14px; background: rgba(255,255,255,.1); }
-.cp-etape-accent { background: var(--accent); color: var(--sombre); }
-.cp-etape-val { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
-.cp-etape-lib { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
-.cp-fleche { opacity: .5; }
 
 /* Indicateurs */
 .cp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
@@ -352,10 +322,6 @@
 @media (max-width: 1199.98px) { .cp-kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 991.98px) { .cp-colonnes { grid-template-columns: 1fr; } }
 @media (max-width: 575.98px) {
-    .cp-hero { padding: 1.2rem; }
-    .cp-entonnoir { width: 100%; justify-content: space-between; }
-    .cp-etape { min-width: 0; flex: 1; padding: .6rem .4rem; }
-    .cp-etape-val { font-size: 1.2rem; }
     .cp-kpis { gap: .6rem; }
     .cp-kpi { flex-direction: column; align-items: flex-start; gap: .5rem; padding: .85rem; }
     .cp-kpi-val { font-size: 1.1rem; }

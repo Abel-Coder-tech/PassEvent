@@ -427,6 +427,7 @@ Route::get('/app/paxagent/agent/{type}/{agent}', [AppReleaseController::class, '
 // ============================================================
 Route::middleware(['auth', 'gestion.org', 'compte_actif', 'no_cache', 'compte_incomplet'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/tutoriel/termine', [\App\Http\Controllers\TutorielController::class, 'terminer'])->name('tutoriel.termine');
     Route::post('/gestion/quitter', [\App\Http\Controllers\GestionOrganisateurController::class, 'quitter'])->name('admin.gestion.quitter');
     Route::post('/mandat/accorder', [\App\Http\Controllers\MandatGestionController::class, 'accorder'])->name('admin.mandat.accorder');
     Route::post('/mandat/retirer', [\App\Http\Controllers\MandatGestionController::class, 'retirer'])->name('admin.mandat.retirer');
@@ -501,6 +502,8 @@ Route::middleware(['auth', 'gestion.org', 'compte_actif', 'no_cache', 'compte_in
 
         Route::prefix('lots-physiques')->name('lots-physiques.')->group(function () {
             Route::get('/', [AdminLotPhysiqueController::class, 'index'])->name('index');
+            Route::get('/generer', [AdminLotPhysiqueController::class, 'generer'])->name('generer');
+            Route::get('/demander', [AdminLotPhysiqueController::class, 'demander'])->name('demander');
             Route::post('/commander', [AdminLotPhysiqueController::class, 'commander'])->name('commander');
             Route::get('/paiement/{reference}', [AdminLotPhysiqueController::class, 'checkout'])->name('checkout');
             Route::get('/{lot}/telecharger', [AdminLotPhysiqueController::class, 'download'])->name('download');
@@ -555,6 +558,7 @@ Route::middleware(['auth', 'gestion.org', 'compte_actif', 'no_cache', 'compte_in
     Route::post('/tickets/{ticket}/annuler-remboursement', [RemboursementController::class, 'annulerRemboursement'])->name('tickets.annuler-remboursement');
 
     Route::get('/admin/codes-promos', [CodePromoController::class, 'globalIndex'])->name('admin.codes-promos.index');
+    Route::get('/admin/codes-promos/creer', [CodePromoController::class, 'create'])->name('admin.codes-promos.create');
     Route::post('/admin/codes-promos', [CodePromoController::class, 'store'])->name('admin.codes-promos.store');
     Route::delete('/admin/codes-promos/{codePromo}', [CodePromoController::class, 'destroy'])->name('admin.codes-promos.destroy');
     Route::get('/admin/codes-promos/export', [CodePromoController::class, 'export'])->name('admin.codes-promos.export');

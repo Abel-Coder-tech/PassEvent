@@ -2,10 +2,16 @@
 
 @section('title', 'Agents de vente')
 
+@section('page-title', "Agents de vente")
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Tableau de bord</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Agents de vente</li>
+@endsection
+
 @section('content')
 <div class="container-fluid py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h5 class="fw-bold mb-0"><i class="bi bi-people"></i> Agents de vente</h5>
+    <div class="d-flex justify-content-end align-items-center mb-3 flex-wrap gap-2">
         <div class="d-flex gap-2 flex-wrap">
             <button type="button" class="btn btn-sm text-white" style="background: var(--violet-clair);" onclick="openDemande('augmentation_agents')">
                 <i class="bi bi-plus-circle"></i> Demander plus d'agents

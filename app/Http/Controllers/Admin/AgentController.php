@@ -11,6 +11,7 @@ use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -37,7 +38,6 @@ class AgentController extends Controller
             $request->validate([
                 'nom' => 'required|string|max:255',
                 'email' => 'required|email|max:255|unique:agents,email',
-                'password' => 'required|string|min:8|max:255',
                 'evenement_id' => ['required', Rule::exists('evenement', 'id')->where(function ($q) {
                     $q->where('user_id', auth()->id());
                 })],
@@ -45,8 +45,6 @@ class AgentController extends Controller
                 'nom.required' => 'Le nom est obligatoire.',
                 'email.required' => 'L\'email est obligatoire.',
                 'email.unique' => 'Cet email est déjà utilisé par un autre agent.',
-                'password.required' => 'Le mot de passe est obligatoire.',
-                'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
                 'evenement_id.required' => 'Veuillez sélectionner un événement.',
                 'evenement_id.exists' => 'L\'événement sélectionné est invalide.',
             ]);
@@ -80,19 +78,20 @@ class AgentController extends Controller
             return back()->with('error', 'Cet email est déjà utilisé par un agent de vente. Un agent ne peut pas être à la fois scan et vente.');
         }
 
+        $motDePasse = Str::random(10); // Mot de passe aléatoire envoyé par email
         $codeAcces = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT); // Code PIN à 4 chiffres
 
         $agent = Agent::create([
             'nom' => $request->nom,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'password' => Hash::make($motDePasse),
             'evenement_id' => $evenement->id,
             'code_acces' => Hash::make($codeAcces),
             'actif' => true,
         ]);
 
         try {
-            Mail::to($agent->email)->send(new AgentAssigned($agent, $request->password, $codeAcces));
+            Mail::to($agent->email)->send(new AgentAssigned($agent, $motDePasse, $codeAcces));
         } catch (\Exception $e) {
             // L'agent est créé même si l'email échoue
         }

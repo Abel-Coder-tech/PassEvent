@@ -9,10 +9,6 @@
 
 @section('styles')
 <style>
-    .dash-hello h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; margin: 0; }
-    .dash-hello p { font-size: .82rem; color: var(--gris-fonce); margin: .25rem 0 0; }
-    .dash-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .dash-actions .app-btn { flex: 1 1 auto; }
 
     .flux { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .flux-item { padding: 1rem 1.1rem; border-right: 1px solid var(--ligne); min-width: 0; }
@@ -37,8 +33,9 @@
         .flux-item:nth-child(2) { border-right: 0; }
         .flux-item:nth-child(-n+2) { border-bottom: 1px solid var(--ligne); }
     }
+    .dash-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .dash-actions .app-btn { flex: 0 1 auto; }
     @media (max-width: 575.98px) {
-        .dash-hello h1 { font-size: 1.25rem; }
         .dash-actions .app-btn { flex: 1 1 45%; justify-content: center; }
         .flux-item { padding: .8rem; }
         .flux-value { font-size: .9rem; }
@@ -84,23 +81,25 @@
         </div>
     @endif
 
-    {{-- Accueil --}}
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-        <div class="dash-hello">
-            <div class="section-title mb-1"><i class="bi bi-grid-1x2"></i> Vue d’ensemble</div>
-            <h1>Bonjour {{ Auth::user()->nom }} 👋</h1>
-            <p><i class="bi bi-calendar3 me-1"></i> {{ now()->isoFormat('dddd D MMMM YYYY') }}</p>
-        </div>
-        <div class="dash-actions">
-            <a href="{{ route('admin.evenements.create') }}" class="app-btn vert"><i class="bi bi-plus-lg"></i> Nouvel événement</a>
-            <a href="{{ route('admin.evenements.index') }}" class="app-btn"><i class="bi bi-calendar-week"></i> Mes événements</a>
-            <a href="{{ route('scan.index') }}" class="app-btn"><i class="bi bi-qr-code-scan"></i> Scanner</a>
-            @if($appRelease)
-            <a href="{{ URL::temporarySignedRoute('app.download', now()->addMinutes(15), ['release' => $appRelease->id, 'uid' => Auth::id()]) }}" class="app-btn primary" title="Télécharger l'application PaxAgent {{ $appRelease->version_name }} pour vos agents (Android)">
-                <i class="bi bi-download"></i> App PaxAgent
-            </a>
-            @endif
-        </div>
+    {{-- Accueil : bandeau de synthèse --}}
+    <x-hero chip="Vue d’ensemble" icone="bi-grid-1x2"
+        titre="Bonjour {{ Auth::user()->nom }} 👋"
+        texte="{{ ucfirst(now()->isoFormat('dddd D MMMM YYYY')) }} · {{ $evenementsActifs }} événement{{ $evenementsActifs > 1 ? 's' : '' }} actif{{ $evenementsActifs > 1 ? 's' : '' }}"
+        :etapes="[
+            ['val' => number_format($ticketsVendus, 0, ',', ' '), 'lib' => 'Tickets vendus'],
+            ['val' => number_format($recettesTotales, 0, ',', ' ').' F', 'lib' => 'Revenu brut'],
+            ['val' => number_format($retirable, 0, ',', ' ').' F', 'lib' => 'Net retirable', 'accent' => true],
+        ]" />
+
+    <div class="dash-actions mb-4">
+        <a href="{{ route('admin.evenements.create') }}" class="app-btn vert"><i class="bi bi-plus-lg"></i> Nouvel événement</a>
+        <a href="{{ route('admin.evenements.index') }}" class="app-btn"><i class="bi bi-calendar-week"></i> Mes événements</a>
+        <a href="{{ route('scan.index') }}" class="app-btn"><i class="bi bi-qr-code-scan"></i> Scanner</a>
+        @if($appRelease)
+        <a href="{{ URL::temporarySignedRoute('app.download', now()->addMinutes(15), ['release' => $appRelease->id, 'uid' => Auth::id()]) }}" class="app-btn primary" title="Télécharger l'application PaxAgent {{ $appRelease->version_name }} pour vos agents (Android)">
+            <i class="bi bi-download"></i> App PaxAgent
+        </a>
+        @endif
     </div>
 
     @if(($evenementsSoldes ?? 0) > 0)
@@ -111,54 +110,6 @@
         </div>
     @endif
 
-    {{-- Indicateurs clés --}}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color:var(--violet);">
-                <div class="metric-icon" style="background:var(--violet-pale);color:var(--violet);"><i class="bi bi-calendar-event"></i></div>
-                <div class="metric-label">Événements</div>
-                <div class="metric-value">{{ $totalEvenements }}</div>
-                <div class="metric-subtitle">{{ $evenementsActifs }} actifs</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            @php
-                $thisMonth = App\Models\Ticket::whereHas('evenement', fn($q) => $q->where('user_id', auth()->id()))
-                    ->where('statut_paiement', 'payé')->whereNull('lot_physique_id')
-                    ->where('date_achat', '>=', now()->startOfMonth())->count();
-                $lastMonth = App\Models\Ticket::whereHas('evenement', fn($q) => $q->where('user_id', auth()->id()))
-                    ->where('statut_paiement', 'payé')->whereNull('lot_physique_id')
-                    ->whereBetween('date_achat', [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()])->count();
-                $pct = $lastMonth > 0 ? round((($thisMonth - $lastMonth) / $lastMonth) * 100) : 0;
-            @endphp
-            <div class="metric-card" style="border-top-color:var(--vert);">
-                <div class="metric-icon" style="background:var(--vert-pale);color:var(--vert);"><i class="bi bi-ticket-perforated"></i></div>
-                <div class="metric-label">Tickets vendus</div>
-                <div class="metric-value">{{ number_format($ticketsVendus, 0, ',', ' ') }}</div>
-                <div class="metric-subtitle">
-                    @if($pct > 0)<span style="color:var(--vert);font-weight:700;">+{{ $pct }}%</span> vs mois dernier
-                    @elseif($pct < 0)<span style="color:var(--danger);font-weight:700;">{{ $pct }}%</span> vs mois dernier
-                    @else vs mois dernier @endif
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color:var(--info);">
-                <div class="metric-icon" style="background:var(--info-pale);color:var(--info);"><i class="bi bi-cash-coin"></i></div>
-                <div class="metric-label">Revenu brut</div>
-                <div class="metric-value" style="font-size:1.4rem;">{{ number_format($recettesTotales, 0, ',', ' ') }}</div>
-                <div class="metric-subtitle">FCFA · Commission {{ $commissionPct }}%</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="metric-card" style="border-top-color:var(--vert);">
-                <div class="metric-icon" style="background:var(--vert-pale);color:var(--vert);"><i class="bi bi-wallet2"></i></div>
-                <div class="metric-label">Net retirable</div>
-                <div class="metric-value" style="font-size:1.4rem;color:var(--vert);">{{ number_format($retirable, 0, ',', ' ') }}</div>
-                <div class="metric-subtitle">FCFA · après commission</div>
-            </div>
-        </div>
-    </div>
 
     {{-- Flux d'argent : une seule bande --}}
     @php

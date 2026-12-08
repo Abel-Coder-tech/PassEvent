@@ -22,12 +22,6 @@ class CodePromoController extends Controller
             ->orderBy('date_event', 'desc')
             ->get();
 
-        // Formulaire de création : uniquement les événements à venir
-        $evenementsCreation = Evenement::where('user_id', $user->id)
-            ->ouvertsAuxActions()
-            ->orderBy('date_event')
-            ->get();
-
         $selectedEvent = $request->input('evenement_id');
         $q = $request->input('q');
         $statut = $request->input('statut');
@@ -72,13 +66,33 @@ class CodePromoController extends Controller
         return view('admin.codes-promos.index', compact(
             'codesPromos',
             'evenements',
-            'evenementsCreation',
             'selectedEvent',
             'q',
             'statut',
             'stats',
             'tarifs'
         ));
+    }
+
+    /**
+     * Page de création (pleine page) d'un ou plusieurs codes promo
+     */
+    public function create(Request $request)
+    {
+        $evenements = Evenement::where('user_id', Auth::id())
+            ->ouvertsAuxActions()
+            ->with('tarifs')
+            ->orderBy('date_event')
+            ->get();
+
+        $tarifsData = $evenements->mapWithKeys(fn ($event) => [
+            $event->id => $event->tarifs->where('statut', 'actif')
+                ->map(fn ($t) => ['id' => $t->id, 'label' => $t->getLabel()])->values(),
+        ]);
+
+        $selectedEvent = $request->input('evenement_id');
+
+        return view('admin.codes-promos.create', compact('evenements', 'tarifsData', 'selectedEvent'));
     }
 
     /**
