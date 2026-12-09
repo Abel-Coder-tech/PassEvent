@@ -109,14 +109,16 @@
                                 @error('montant')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" style="font-size:0.82rem; font-weight:600;">Nom du bénéficiaire</label>
-                                <input type="text" name="nom" id="beneficiaireNom" class="form-control" readonly style="background:var(--gris-clair); cursor:not-allowed;">
-                                <small class="text-muted">Renseigné automatiquement depuis vos numéros enregistrés</small>
-                            </div>
-                            <div class="mb-3">
                                 <label class="form-label" style="font-size:0.82rem; font-weight:600;">Numéro Mobile Money</label>
                                 <input type="text" name="mobile" id="beneficiaireMobile" class="form-control" readonly style="background:var(--gris-clair); cursor:not-allowed;">
                                 <small class="text-muted">Renseigné automatiquement depuis vos numéros enregistrés</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" style="font-size:0.82rem; font-weight:600;">Nom du bénéficiaire</label>
+                                <input type="text" name="nom" id="beneficiaireNom" class="form-control" readonly
+                                       value="{{ trim(Auth::user()->prenom.' '.Auth::user()->nom) ?: Auth::user()->nom }}"
+                                       style="background:var(--gris-clair); cursor:not-allowed;">
+                                <small class="text-muted">Prérempli avec votre nom, remplacé par celui du numéro choisi</small>
                             </div>
                             @if(! Auth::user()->google_only)
                                 <div class="mb-3">
@@ -128,10 +130,6 @@
                                         </button>
                                     </div>
                                     @error('password')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
-                                </div>
-                            @else
-                                <div class="alert alert-info py-2 px-3 mb-3 small">
-                                    <i class="bi bi-google me-1"></i> Votre compte Google ne demande pas de mot de passe : votre session connectée suffit pour demander un retrait.
                                 </div>
                             @endif
                             <button type="submit" class="btn w-100 py-2" style="background: linear-gradient(135deg, var(--violet-clair), var(--violet-clair)); color: #fff; font-weight:700; border-radius:10px; border:none;">
@@ -342,7 +340,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const benefMobile = document.getElementById('beneficiaireMobile');
 
     function resetBeneficiaire() {
-        if (benefNom) benefNom.value = '';
+        // Le nom est prérempli avec celui de l'utilisateur ; on restaure cette
+        // valeur par défaut tant qu'aucun numéro enregistré n'est choisi.
+        if (benefNom) benefNom.value = benefNom.defaultValue;
         if (benefMobile) benefMobile.value = '';
         if (numeroSelect) {
             numeroSelect.innerHTML = '<option value="">Choisir le numéro —</option>';
