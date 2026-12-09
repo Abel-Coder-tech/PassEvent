@@ -91,6 +91,21 @@
             ['val' => number_format($retirable, 0, ',', ' ').' F', 'lib' => 'Net retirable', 'accent' => true],
         ]" />
 
+    @php
+        $minimumRetrait = 1000;
+        $manqueRetrait = max(0, $minimumRetrait - (float) $retirable);
+    @endphp
+    @if($manqueRetrait > 0 && $recettesTotales > 0)
+        <div class="app-alert alert-info mb-4">
+            <div>
+                <i class="bi bi-info-circle me-1"></i>
+                Encore <strong>{{ number_format($manqueRetrait, 0, ',', ' ') }} F</strong> pour atteindre le minimum de retrait ({{ number_format($minimumRetrait, 0, ',', ' ') }} F).
+                Votre solde retirable est de <strong>{{ number_format($retirable, 0, ',', ' ') }} F</strong>.
+            </div>
+            <a href="{{ route('admin.retraits.index') }}" class="app-btn">Voir les retraits</a>
+        </div>
+    @endif
+
     <div class="dash-actions mb-4">
         <a href="{{ route('admin.evenements.create') }}" class="app-btn vert"><i class="bi bi-plus-lg"></i> Nouvel événement</a>
         <a href="{{ route('admin.evenements.index') }}" class="app-btn"><i class="bi bi-calendar-week"></i> Mes événements</a>

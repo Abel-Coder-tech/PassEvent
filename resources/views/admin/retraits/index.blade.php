@@ -40,14 +40,17 @@
         titre="Vos retraits"
         texte="Ventes Mobile Money, moins la commission."
         :etapes="[
-            ['val' => number_format($mobileRecettes, 0, ',', ' ').' F', 'lib' => 'Recettes'],
+            ['val' => number_format($mobileRecettes, 0, ',', ' ').' F', 'lib' => 'Revenu'],
             ['val' => number_format($commissionTotale, 0, ',', ' ').' F', 'lib' => 'Commission'],
-            ['val' => number_format($soldeDisponible, 0, ',', ' ').' F', 'lib' => 'Disponible', 'accent' => true],
+            ['val' => number_format($soldeDisponible, 0, ',', ' ').' F', 'lib' => 'Retirable', 'accent' => true],
         ]" />
 
     <div class="d-flex align-items-center justify-content-end gap-3 flex-wrap mb-4">
-        @if($totalRetraits > 0)
-            <span class="small text-muted">Déjà retiré : <strong>{{ number_format($totalRetraits, 0, ',', ' ') }} F</strong></span>
+        @if($retraitsPayes > 0)
+            <span class="small text-muted">Déjà retiré : <strong>{{ number_format($retraitsPayes, 0, ',', ' ') }} F</strong></span>
+        @endif
+        @if($retraitsEnCours > 0)
+            <span class="small text-muted"><i class="bi bi-hourglass-split me-1"></i> En cours de traitement : <strong>{{ number_format($retraitsEnCours, 0, ',', ' ') }} F</strong> <span class="text-muted">(déjà déduits du solde retirable)</span></span>
         @endif
         @if($soldeDisponible > 0)
             <button type="button" class="btn text-white fw-semibold" style="background: var(--violet-clair); border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#retraitModal">
