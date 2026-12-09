@@ -355,7 +355,8 @@ document.addEventListener('DOMContentLoaded', function() {
             resetBeneficiaire();
             const reseau = this.value;
             if (!reseau) return;
-            const nums = numerosData.filter(n => n.reseau === reseau);
+            // Le champ du modèle s'appelle `operateur` (pas `reseau`).
+            const nums = numerosData.filter(n => (n.operateur || n.reseau) === reseau);
             if (nums.length === 0) return;
             nums.forEach(n => {
                 const opt = document.createElement('option');
@@ -366,7 +367,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 numeroSelect.appendChild(opt);
             });
             numeroSelectWrap.style.display = '';
-            if (nums.length === 1) {
+
+            // Affichage immédiat : on sélectionne automatiquement le premier
+            // numéro du réseau, même s'il y en a plusieurs (l'utilisateur peut
+            // encore en changer dans la liste).
+            if (numeroSelect && nums.length > 0) {
                 numeroSelect.value = nums[0].id;
                 numeroSelect.dispatchEvent(new Event('change'));
             }
