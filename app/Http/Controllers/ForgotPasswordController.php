@@ -156,6 +156,7 @@ class ForgotPasswordController extends Controller
         }
 
         $user->mot_de_passe = Hash::make($validated['mot_de_passe']);
+        $user->google_only = false; // Le compte a désormais un mot de passe connu
         $user->save();
 
         $request->session()->forget([

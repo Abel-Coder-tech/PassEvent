@@ -93,6 +93,7 @@ class ParametresController extends Controller
 
         Auth::user()->update([
             'mot_de_passe' => Hash::make($validated['mot_de_passe']),
+            'google_only' => false,
         ]);
 
         return back()->with('success', 'Mot de passe modifie avec succes.');
@@ -154,24 +155,36 @@ class ParametresController extends Controller
     // Ajoute un numéro de retrait pour l'utilisateur connecté
     public function storeNumeroRetrait(Request $request)
     {
-        $validated = $request->validate([
+        $user = Auth::user();
+
+        $rules = [
             'operateur' => 'required|in:mtn,moov,celtiis',
             'nom' => 'required|string|max:255',
             'mobile' => 'required|string|max:50',
-            'password_numero' => 'required|string',
-        ], [
-            'password_numero.required' => 'Saisissez votre mot de passe pour confirmer.',
+        ];
+        $messages = [
             'operateur.required' => 'Veuillez choisir un opérateur.',
             'operateur.in' => 'L\'opérateur choisi est invalide.',
             'nom.required' => 'Le nom du bénéficiaire est obligatoire.',
             'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
             'mobile.required' => 'Le numéro Mobile Money est obligatoire.',
             'mobile.max' => 'Le numéro ne doit pas dépasser 50 caractères.',
-        ]);
+        ];
+
+        // Un compte créé via Google n'a pas de mot de passe connu de l'utilisateur :
+        // la session Google authentifiée suffit. Dès qu'il définit un mot de passe,
+        // le champ est de nouveau exigé (google_only est remis à false).
+        if (! $user->google_only) {
+            $rules['password_numero'] = 'required|string';
+            $messages['password_numero.required'] = 'Saisissez votre mot de passe pour confirmer.';
+        }
+
+        $validated = $request->validate($rules, $messages);
 
         // Sécurité : un numéro de retrait reçoit l'argent de l'organisateur.
-        // Le mot de passe est exigé, même avec une session ouverte.
-        if (! Hash::check($validated['password_numero'], (string) Auth::user()->getAuthPassword())) {
+        // Le mot de passe est exigé, même avec une session ouverte, sauf pour
+        // les comptes 100 % Google qui n'en ont jamais eu.
+        if (! $user->google_only && ! Hash::check($validated['password_numero'], (string) $user->getAuthPassword())) {
             return redirect(route('parametres.index').'#paiement')
                 ->withErrors(['password_numero' => 'Mot de passe incorrect.'])
                 ->withInput($request->except('password_numero'));

@@ -459,12 +459,12 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center mb-3" style="border-top: 1px solid var(--gris-clair); padding-top: 1.25rem;">
-                            <div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3" style="border-top: 1px solid var(--gris-clair); padding-top: 1.25rem;">
+                            <div style="min-width: 0; flex: 1 1 260px;">
                                 <div class="fw-bold" style="font-size: 0.95rem;">Numéros de retrait</div>
                                 <div class="text-muted" style="font-size: 0.78rem;">Veuillez ajouter vos numéros de retraits. Ils seront utilisé lors d'une demande de retrait.</div>
                             </div>
-                            <button type="button" class="btn btn-vert" style="border-radius: 8px; white-space: nowrap;" data-bs-toggle="modal" data-bs-target="#modalAjouterNumero">
+                            <button type="button" class="btn btn-vert flex-shrink-0" style="border-radius: 8px; white-space: nowrap;" data-bs-toggle="modal" data-bs-target="#modalAjouterNumero">
                                 <i class="bi bi-plus-lg me-1"></i> Ajouter
                             </button>
                         </div>
@@ -629,7 +629,7 @@
 </script>
 @endif
 <div class="modal fade" id="modalAjouterNumero" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="border-radius: 14px; border: none;">
             <div class="modal-header border-0 pb-0">
                 <h5 class="fw-bold" style="color: var(--sombre);"><i class="bi bi-wallet2 me-2" style="color: var(--violet);"></i> Ajouter un numéro de retrait</h5>
@@ -664,12 +664,18 @@
                         @error('mobile')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
                         <small class="text-muted">Doit correspondre au réseau sélectionné</small>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" style="font-size:0.82rem; font-weight:600;" for="password_numero">Votre mot de passe <span class="text-danger">*</span></label>
-                        <input type="password" name="password_numero" id="password_numero" class="form-control @error('password_numero') is-invalid @enderror" autocomplete="current-password" required>
-                        @error('password_numero')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
-                        <small class="text-muted">Pour votre sécurité, l'ajout d'un numéro qui recevra vos retraits est confirmé par votre mot de passe.</small>
-                    </div>
+                    @if(! Auth::user()->google_only)
+                        <div class="mb-3">
+                            <label class="form-label" style="font-size:0.82rem; font-weight:600;" for="password_numero">Votre mot de passe <span class="text-danger">*</span></label>
+                            <input type="password" name="password_numero" id="password_numero" class="form-control @error('password_numero') is-invalid @enderror" autocomplete="current-password" required>
+                            @error('password_numero')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
+                            <small class="text-muted">Pour votre sécurité, l'ajout d'un numéro qui recevra vos retraits est confirmé par votre mot de passe.</small>
+                        </div>
+                    @else
+                        <div class="alert alert-info py-2 px-3 mb-3 small">
+                            <i class="bi bi-google me-1"></i> Votre compte Google ne demande pas de mot de passe : votre session connectée suffit pour ajouter un numéro de retrait.
+                        </div>
+                    @endif
                     <button type="submit" class="btn w-100 py-2" style="background: linear-gradient(135deg, var(--violet-clair), var(--violet-clair)); color: #fff; font-weight:700; border-radius:10px; border:none;">
                         <i class="bi bi-check-lg me-1"></i> Sauvegarder
                     </button>

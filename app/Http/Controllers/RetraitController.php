@@ -101,12 +101,16 @@ class RetraitController extends Controller
 
             $data = $this->getSoldeDisponible($user);
 
-            $validated = $request->validate([
+            $rules = [
                 'reseau' => 'required|in:mtn,moov,celtiis',
                 'numero_id' => 'required|integer',
                 'montant' => 'required|numeric|min:1000|max:'.$data['soldeDisponible'],
-                'password' => 'required|string',
-            ]);
+            ];
+            // Un compte 100 % Google n'a pas de mot de passe connu : la session suffit.
+            if (! $user->google_only) {
+                $rules['password'] = 'required|string';
+            }
+            $validated = $request->validate($rules);
 
             $numero = $user->numerosRetrait()
                 ->where('id', $validated['numero_id'])
@@ -117,7 +121,7 @@ class RetraitController extends Controller
                 return ['error' => true, 'message' => 'Numéro de retrait invalide.'];
             }
 
-            if (! Hash::check($validated['password'], $user->getAuthPassword())) {
+            if (! $user->google_only && ! Hash::check($validated['password'], $user->getAuthPassword())) {
                 return ['error' => true, 'message' => 'Mot de passe incorrect.'];
             }
 

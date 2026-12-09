@@ -215,6 +215,7 @@ class InscriptionController extends Controller
 
         if ($reg['from_google'] ?? false) {
             $userData['mot_de_passe'] = Hash::make(Str::random(32)); // Mot de passe aléatoire pour les comptes Google
+            $userData['google_only'] = true; // Aucun mot de passe connu de l'utilisateur
         } else {
             $userData['mot_de_passe'] = Hash::make($validated['mot_de_passe']);
         }

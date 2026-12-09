@@ -64,7 +64,7 @@
 
     <!-- Modal demande retrait -->
     <div class="modal fade" id="retraitModal" tabindex="-1">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content" style="border-radius: 14px; border: none;">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="fw-bold" style="color: var(--sombre);"><i class="bi bi-send me-2" style="color: var(--violet);"></i> Demande de retrait</h5>
@@ -118,16 +118,22 @@
                                 <input type="text" name="mobile" id="beneficiaireMobile" class="form-control" readonly style="background:var(--gris-clair); cursor:not-allowed;">
                                 <small class="text-muted">Renseigné automatiquement depuis vos numéros enregistrés</small>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label" style="font-size:0.82rem; font-weight:600;">Confirmez votre mot de passe <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <input type="password" name="password" id="retraitPassword" class="form-control @error('password') is-invalid @enderror" placeholder="Saisissez votre mot de passe" required autocomplete="new-password" style="border-radius:8px 0 0 8px;">
-                                    <button class="btn btn-outline-secondary" type="button" id="toggleRetraitPwd" style="border-color:#ede5f0; color:var(--gris-fonce);">
-                                        <i class="bi bi-eye" id="retraitPwdIcon"></i>
-                                    </button>
+                            @if(! Auth::user()->google_only)
+                                <div class="mb-3">
+                                    <label class="form-label" style="font-size:0.82rem; font-weight:600;">Confirmez votre mot de passe <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" name="password" id="retraitPassword" class="form-control @error('password') is-invalid @enderror" placeholder="Saisissez votre mot de passe" required autocomplete="new-password" style="border-radius:8px 0 0 8px;">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleRetraitPwd" style="border-color:#ede5f0; color:var(--gris-fonce);">
+                                            <i class="bi bi-eye" id="retraitPwdIcon"></i>
+                                        </button>
+                                    </div>
+                                    @error('password')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
                                 </div>
-                                @error('password')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
-                            </div>
+                            @else
+                                <div class="alert alert-info py-2 px-3 mb-3 small">
+                                    <i class="bi bi-google me-1"></i> Votre compte Google ne demande pas de mot de passe : votre session connectée suffit pour demander un retrait.
+                                </div>
+                            @endif
                             <button type="submit" class="btn w-100 py-2" style="background: linear-gradient(135deg, var(--violet-clair), var(--violet-clair)); color: #fff; font-weight:700; border-radius:10px; border:none;">
                                 <i class="bi bi-send me-1"></i> Envoyer la demande
                             </button>
@@ -378,9 +384,9 @@ document.addEventListener('DOMContentLoaded', function() {
             form.reset();
             if (reseauSelect) reseauSelect.value = '';
             resetBeneficiaire();
-            document.getElementById('retraitPassword').value = '';
-            document.getElementById('retraitPassword').type = 'password';
-            document.getElementById('retraitPwdIcon').className = 'bi bi-eye';
+            if (pwdInput) pwdInput.value = '';
+            if (pwdInput) pwdInput.type = 'password';
+            if (pwdIcon) pwdIcon.className = 'bi bi-eye';
         }, 100);
     });
     const successModal = document.getElementById('successRetraitModal');

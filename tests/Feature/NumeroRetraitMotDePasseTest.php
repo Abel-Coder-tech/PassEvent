@@ -33,6 +33,20 @@ class NumeroRetraitMotDePasseTest extends TestCase
         $this->assertSame(0, $org->numerosRetrait()->count());
     }
 
+    public function test_un_compte_cree_avec_google_ajoute_un_numero_sans_mot_de_passe(): void
+    {
+        $org = User::factory()->create([
+            'role' => 'admin',
+            'statut' => 'actif',
+            'google_only' => true,
+        ]);
+
+        $this->actingAs($org)->post(route('parametres.numeros-retrait.store'), $this->donnees())
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $org->numerosRetrait()->count());
+    }
+
     public function test_le_bon_mot_de_passe_ajoute_le_numero(): void
     {
         $org = $this->organisateur();
