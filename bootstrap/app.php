@@ -33,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
         ]);
 
+        // Canonicalisation de l'hôte : www.paxevent.com → paxevent.com (301),
+        // avec re-signature des URL signées envoyées par email.
+        $middleware->append(\App\Http\Middleware\CanonicaliserHote::class);
+
         // En-têtes de sécurité sur toutes les réponses
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
