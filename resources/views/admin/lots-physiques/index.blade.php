@@ -162,7 +162,7 @@
 
     <div class="alert alert-light border mt-3 py-2 small text-muted">
         <i class="bi bi-info-circle me-1"></i>
-        Hors capacité de l'événement, scannables à l'entrée comme les tickets en ligne.
+        Comptés dans la capacité de l'événement, scannables à l'entrée comme les tickets en ligne.
     </div>
 </div>
 

@@ -20,6 +20,31 @@ class RetraitDemandeTest extends TestCase
         Mail::fake();
     }
 
+    public function test_la_confirmation_du_retrait_envoie_un_mail_a_l_organisateur(): void
+    {
+        $organisateur = User::factory()->create(['role' => 'admin', 'statut' => 'actif']);
+        $superadmin = User::factory()->create(['role' => 'super_admin', 'statut' => 'actif']);
+
+        $retrait = Withdrawal::create([
+            'user_id' => $organisateur->id,
+            'montant' => 1000,
+            'commission_percentage' => 5,
+            'nom' => $organisateur->nom,
+            'mobile' => '0197000000',
+            'reseau' => 'mtn',
+            'status' => 'en_cours',
+        ]);
+
+        $this->actingAs($superadmin, 'superadmin')
+            ->post(route('superadmin.retraits.confirmer', $retrait))
+            ->assertRedirect();
+
+        $this->assertSame('payé', $retrait->fresh()->status);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\RetraitConfirmed::class, function ($mail) use ($organisateur) {
+            return $mail->hasTo($organisateur->email);
+        });
+    }
+
     public function test_le_bouton_envoyer_enregistre_la_demande_de_retrait(): void
     {
         $organisateur = User::factory()->create([

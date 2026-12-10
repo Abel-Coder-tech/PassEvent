@@ -38,9 +38,9 @@
     // Lignes du formulaire d'achat : un tarif par jour (multijours) ou les
     // tarifs de l'événement (un jour), puis les packs valables tous les jours.
     $lignesAchat = $tarifs->map(function ($tarif) use ($evenement, $multiJour, $nbJours, $fmtPrix) {
-        $stock = $tarif->quantite_disponible === null
-            ? PHP_INT_MAX
-            : max(0, (int) $tarif->quantite_disponible - (int) $tarif->quantite_vendue);
+        // stockRestant() tient compte des billets actifs, y compris les billets
+        // physiques des lots plateforme et les réservations non expirées.
+        $stock = $tarif->stockRestant();
         $pack = $multiJour && $tarif->evenement_date_id === null;
 
         return [

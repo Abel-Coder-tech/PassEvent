@@ -218,9 +218,7 @@
                         <tbody>
                             @foreach($tarifs as $tarif)
                                 @php
-                                    $stockTarif = $tarif->quantite_disponible === null
-                                        ? null
-                                        : max(0, (int) $tarif->quantite_disponible - (int) $tarif->quantite_vendue);
+                                    $stockTarif = $tarif->stockRestant();
                                     $restantesJour = $evenement->placesRestantesPourTarif($tarif);
                                     $dispoTarif = $stockTarif === null ? $restantesJour : min($stockTarif, $restantesJour);
                                 @endphp

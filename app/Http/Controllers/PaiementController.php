@@ -395,17 +395,10 @@ class PaiementController extends Controller
                 );
             }
 
+            // Aucun mail ici : un statut non approuvé (fenêtre fermée, refus, attente,
+            // API injoignable) ne prouve aucun débit. Le mail d'incident part seulement
+            // quand le webhook confirme un paiement approuvé sans ticket délivrable.
             if ($ticket->statut_paiement === 'en_attente') {
-                try {
-                    Mail::to($ticket->email_acheteur)->send(new PaymentErrorAlert(
-                        $ticket->nom_acheteur,
-                        $ticket->evenement->titre,
-                        $transactionId
-                    ));
-                } catch (\Exception $e) {
-                    FacadesLog::error('Email incident paiement non envoye : '.$e->getMessage());
-                }
-
                 // Ne supprime les tickets que si le paiement a DÉFINITIVEMENT échoué.
                 // En cas de statut indéterminé (API injoignable, pending…), on garde les tickets :
                 // le webhook FedaPay (vérifié) confirmera la vente si le paiement a réellement abouti.
@@ -1075,6 +1068,41 @@ class PaiementController extends Controller
 
         if ($confirme) {
             SendTicketEmailJob::dispatchAfterResponse($groupTickets->pluck('id')->all(), $ticket->email_acheteur);
+        } elseif (! Ticket::whereIn('id', $groupTickets->pluck('id'))->where('statut_paiement', 'payé')->exists()) {
+            // (Si un billet du groupe est déjà payé, c'est un webhook en double : rien à signaler.)
+            // Débit confirmé par FedaPay, mais la commande n'est plus confirmable
+            // (expirée, annulée ou marquée échouée entre-temps) : seul cas où
+            // l'acheteur a payé sans recevoir de ticket. On le prévient et on alerte le support.
+            $this->paymentMonitoring->record(
+                'paiement_debite_sans_ticket',
+                [
+                    'a_faire' => 'Débit confirmé par FedaPay mais aucun ticket émis : délivrer le ticket à l\'acheteur ou le rembourser. Il a été prévenu par e-mail.',
+                    'acheteur' => $ticket->nom_acheteur.' <'.$ticket->email_acheteur.'>',
+                    'transaction_id' => $transactionId,
+                    'ticket_id' => $ticket->id,
+                    'ticket_group' => $ticket->transaction_id,
+                    'ticket_status' => $ticket->fresh()?->statut_paiement,
+                    'amount' => $montantTx,
+                    'currency' => 'XOF',
+                    'source' => 'webhook',
+                ],
+                $request,
+                $ticket->id,
+                'erreur_paiement',
+                'critical',
+                true,
+            );
+
+            try {
+                Mail::to($ticket->email_acheteur)->send(new PaymentErrorAlert(
+                    $ticket->nom_acheteur,
+                    $ticket->evenement->titre,
+                    $transactionId,
+                    $montantTx
+                ));
+            } catch (\Exception $e) {
+                FacadesLog::error('Email incident paiement non envoye : '.$e->getMessage());
+            }
         }
 
         return response()->json(['status' => 'ok']);

@@ -12,6 +12,9 @@ use Throwable;
 
 class PaymentMonitoringService
 {
+    // Chacune exige une action du support pour un acheteur : jamais limitée à une par quart d'heure.
+    private const ALERTES_PAR_TRANSACTION = ['paiement_debite_sans_ticket'];
+
     public function record(
         string $action,
         array $details = [],
@@ -133,7 +136,12 @@ class PaymentMonitoringService
 
     private function sendAlertOnce(string $action, array $details): void
     {
-        $key = 'payment-monitoring:alert:'.hash('sha256', $action);
+        // Alertes qui concernent un acheteur précis : une par transaction, jamais
+        // regroupées avec celles des autres acheteurs.
+        $parTransaction = in_array($action, self::ALERTES_PAR_TRANSACTION, true);
+        $key = 'payment-monitoring:alert:'.hash('sha256', $parTransaction
+            ? $action.'|'.($details['transaction_id'] ?? '')
+            : $action);
         $cooldown = max(1, (int) config('services.payment_monitoring.alert_cooldown_minutes', 15));
 
         try {

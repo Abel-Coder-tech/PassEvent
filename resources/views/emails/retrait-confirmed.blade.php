@@ -38,7 +38,7 @@
                 <p>Votre retrait a été effectué avec succès.</p>
             </div>
 
-            <p class="intro">Le montant a bien été transféré sur votre compte Mobile Money. Vérifiez votre boîte de réception.</p>
+            <p class="intro">Le montant a bien été transféré sur votre compte Mobile Money. Pensez à vérifier votre solde sur votre portail opérateur.</p>
 
             <div class="detail-box">
                 <div class="detail-row">

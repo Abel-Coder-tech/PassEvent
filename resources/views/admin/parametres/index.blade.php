@@ -671,10 +671,6 @@
                             @error('password_numero')<div class="text-danger mt-1" style="font-size:0.78rem;">{{ $message }}</div>@enderror
                             <small class="text-muted">Pour votre sécurité, l'ajout d'un numéro qui recevra vos retraits est confirmé par votre mot de passe.</small>
                         </div>
-                    @else
-                        <div class="alert alert-info py-2 px-3 mb-3 small">
-                            <i class="bi bi-google me-1"></i> Votre compte Google ne demande pas de mot de passe : votre session connectée suffit pour ajouter un numéro de retrait.
-                        </div>
                     @endif
                     <button type="submit" class="btn w-100 py-2" style="background: linear-gradient(135deg, var(--violet-clair), var(--violet-clair)); color: #fff; font-weight:700; border-radius:10px; border:none;">
                         <i class="bi bi-check-lg me-1"></i> Sauvegarder

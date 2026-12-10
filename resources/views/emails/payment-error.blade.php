@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Incident technique - PaxEvent</title>
+    <title>Paiement bien reçu - PaxEvent</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -33,7 +33,7 @@
             position: absolute;
             bottom: 0; left: 0; right: 0;
             height: 4px;
-            background: linear-gradient(90deg, #c0392b, #FED514, #c0392b);
+            background: linear-gradient(90deg, #7B3FA0, #FED514, #7B3FA0);
         }
         .header img {
             display: inline-block;
@@ -52,16 +52,16 @@
             margin: 0 0 24px;
         }
         .alert-box {
-            background: #fef5f5;
+            background: #eefaf5;
             border-radius: 12px;
             padding: 16px 20px;
             margin: 0 0 20px;
-            border-left: 4px solid #c0392b;
+            border-left: 4px solid #12976e;
         }
         .alert-box h3 {
             margin: 0 0 4px;
             font-size: 14px;
-            color: #c0392b;
+            color: #12976e;
         }
         .alert-box p {
             margin: 0;
@@ -134,29 +134,29 @@
 
         <div class="content">
             <p class="greeting">Bonjour <strong>{{ $nomAcheteur }}</strong>,</p>
-            <p class="intro">Lors de votre tentative d'achat pour l'événement <strong>{{ $titreEvenement }}</strong>, une perturbation sur le réseau de l'opérateur télécom a interrompu la finalisation de votre commande.</p>
+            <p class="intro">Nous avons bien reçu votre paiement{{ $montant ? ' de '.number_format($montant, 0, ',', ' ').' F' : '' }} pour <strong>{{ $titreEvenement }}</strong>. Votre commande a cependant été interrompue avant sa confirmation : votre e-ticket n'a pas pu être émis automatiquement.</p>
 
             <div class="alert-box">
-                <h3>Ne tentez pas un nouveau paiement immédiatement</h3>
-                <p>Si votre compte Mobile Money a été débité, pas d'inquiétude : votre argent n'est pas perdu. Nous vérifions votre paiement auprès de notre partenaire FedaPay. Votre e-ticket vous sera envoyé dès la confirmation.</p>
+                <h3>Votre argent n'est pas perdu</h3>
+                <p>Notre équipe reprend votre commande. Vous n'avez rien à faire, et surtout ne payez pas une seconde fois.</p>
             </div>
 
             <div class="info-box">
-                <h3>Ce que nous allons faire</h3>
-                <p><strong>Si des places sont encore disponibles :</strong> votre e-ticket vous sera envoyé par e-mail dès que le paiement aura été confirmé, dans les plus brefs délais.</p>
-                <p style="margin-top: 8px;"><strong>Si l'événement est complet :</strong> vous serez intégralement remboursé sur votre compte Mobile Money.</p>
+                <h3>La suite</h3>
+                <p><strong>S'il reste des places :</strong> vous recevez votre e-ticket par e-mail.</p>
+                <p style="margin-top: 8px;"><strong>Si l'événement est complet :</strong> vous êtes intégralement remboursé sur votre compte Mobile Money.</p>
             </div>
 
             @if($transactionId)
             <p class="help-text">
-                R&eacute;f&eacute;rence de la transaction : <strong>{{ $transactionId }}</strong>
+                Référence de la transaction : <strong>{{ $transactionId }}</strong>
             </p>
             @endif
 
             <p class="help-text">
-                Pour acc&eacute;l&eacute;rer le traitement, r&eacute;pondez &agrave; cet e-mail en fournissant l'ID de la transaction re&ccedil;u par SMS de votre op&eacute;rateur et le num&eacute;ro de t&eacute;l&eacute;phone utilis&eacute; pour le d&eacute;bit.<br><br>
-                Nous nous excusons pour ce d&eacute;sagr&eacute;ment ind&eacute;pendant de notre volont&eacute;.<br><br>
-                <strong>Le support technique PaxEvent</strong>
+                Une question ? Répondez simplement à cet e-mail en indiquant cette référence.<br><br>
+                Merci pour votre patience,<br>
+                <strong>L'équipe PaxEvent</strong>
             </p>
         </div>
 

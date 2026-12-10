@@ -83,45 +83,39 @@
                                 <td><small>{{ $retrait->commission_percentage }}%</small></td>
                                 <td>{{ $retrait->nom }}</td>
                                 <td>{{ $retrait->mobile }}</td>
-                                <td>
-                                    @if($retrait->status === 'en_attente')
-                                        <span class="sa-badge sa-badge-warning">En attente</span>
-                                    @elseif($retrait->status === 'en_cours')
-                                        <span class="sa-badge sa-badge-info">En cours</span>
-                                    @elseif($retrait->status === 'payé')
-                                        <span class="sa-badge sa-badge-success">Payé</span>
-                                    @else
-                                        <span class="sa-badge sa-badge-danger">Rejeté</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($retrait->status === 'en_attente')
-                                        <form action="{{ route('superadmin.retraits.approuver', $retrait) }}" method="POST" style="display:inline;">
-                                            @csrf
-                                            <button type="submit" class="sa-btn sa-btn-sm sa-btn-primary" title="Approuver" onclick="return confirm('Approuver ce retrait ?')">
-                                                <i class="bi bi-check-lg"></i>
-                                            </button>
-                                        </form>
-                                        <button type="button" class="sa-btn sa-btn-sm sa-btn-danger" title="Rejeter"
-                                            onclick="document.getElementById('rejectModal{{ $retrait->id }}').style.display='flex'">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                    @elseif($retrait->status === 'en_cours')
-                                        <form action="{{ route('superadmin.retraits.confirmer', $retrait) }}" method="POST" style="display:inline;">
-                                            @csrf
-                                            <button type="submit" class="sa-btn sa-btn-sm sa-btn-primary" title="Confirmer le paiement" style="background:var(--sa-success);border-color:var(--sa-success);" onclick="return confirm('Confirmer le paiement ?')">
-                                                <i class="bi bi-check-circle"></i>
-                                            </button>
-                                        </form>
-                                        <button type="button" class="sa-btn sa-btn-sm sa-btn-danger" title="Rejeter"
-                                            onclick="document.getElementById('rejectModal{{ $retrait->id }}').style.display='flex'">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                    @endif
-                                    <button class="sa-btn sa-btn-sm sa-btn-info" title="Voir les détails"
-                                        onclick="document.getElementById('detailModal{{ $retrait->id }}').style.display='flex'">
-                                        <i class="bi bi-eye"></i>
+                                <td class="text-center" style="width:1%;">
+                                    <button type="button" class="sa-retrait-trigger" data-retrait-actions="{{ $retrait->id }}"
+                                            title="Actions sur le retrait" aria-label="Actions sur le retrait de {{ $retrait->user->nom }}"
+                                            aria-haspopup="menu" aria-expanded="false">
+                                        <i class="bi bi-gear-fill" aria-hidden="true"></i>
                                     </button>
+
+                                    <div class="dropdown-menu sa-retrait-menu" id="actionsRetrait{{ $retrait->id }}" data-retrait-actions="{{ $retrait->id }}">
+                                        @if($retrait->status === 'en_attente')
+                                            <form action="{{ route('superadmin.retraits.approuver', $retrait) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="sa-retrait-item is-primary" onclick="return confirm('Approuver ce retrait ?')">
+                                                    <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approuver</span>
+                                                </button>
+                                            </form>
+                                            <button type="button" class="sa-retrait-item is-danger" onclick="ouvrirRejetRetrait({{ $retrait->id }})">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i><span>Rejeter</span>
+                                            </button>
+                                        @elseif($retrait->status === 'en_cours')
+                                            <form action="{{ route('superadmin.retraits.confirmer', $retrait) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="sa-retrait-item is-success" onclick="return confirm('Confirmer le paiement ?')">
+                                                    <i class="bi bi-check-circle" aria-hidden="true"></i><span>Confirmer le paiement</span>
+                                                </button>
+                                            </form>
+                                            <button type="button" class="sa-retrait-item is-danger" onclick="ouvrirRejetRetrait({{ $retrait->id }})">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i><span>Rejeter</span>
+                                            </button>
+                                        @endif
+                                        <button type="button" class="sa-retrait-item" onclick="ouvrirDetailRetrait({{ $retrait->id }})">
+                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Voir les détails</span>
+                                        </button>
+                                    </div>
 
                                     <div id="detailModal{{ $retrait->id }}" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
                                         <div class="modal-box">
@@ -367,5 +361,103 @@
     outline: none;
     box-shadow: 0 0 0 3px rgba(107,63,160,0.1);
 }
+
+.sa-retrait-trigger {
+    padding: 0; border: 0; background: transparent; color: var(--sa-primary);
+    font-size: 1.05rem; line-height: 1; cursor: pointer;
+}
+.sa-retrait-trigger:hover { color: #5a35a0; }
+.sa-retrait-menu {
+    position: fixed; inset: auto; z-index: 1500; display: none;
+    min-width: 220px; margin: 0; padding: 0;
+    border: 1px solid #e6e6e6; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(33,28,49,.14); background: #fff;
+}
+.sa-retrait-menu.show { display: block; }
+.sa-retrait-menu form { margin: 0; }
+.sa-retrait-item {
+    display: flex; align-items: center; gap: .75rem; width: 100%;
+    padding: .7rem 1rem; border: 0; border-top: 1px solid var(--sa-border);
+    background: transparent; color: #211c31; font-size: .83rem; font-weight: 500;
+    text-align: left; text-decoration: none; cursor: pointer;
+}
+.sa-retrait-item:first-child { border-top: 0; }
+.sa-retrait-item:hover { background: #faf8fc; color: #211c31; }
+.sa-retrait-item i { width: 1.1rem; flex-shrink: 0; text-align: center; color: var(--sa-primary); }
+.sa-retrait-item.is-primary, .sa-retrait-item.is-primary i { color: var(--sa-primary); }
+.sa-retrait-item.is-success, .sa-retrait-item.is-success i { color: var(--sa-success); }
+.sa-retrait-item.is-danger, .sa-retrait-item.is-danger i { color: var(--sa-danger); }
+.sa-retrait-item.is-danger:hover { background: rgba(231,76,60,.06); }
 </style>
+
+<script>
+function fermerMenusRetraits(sauf) {
+    document.querySelectorAll('.sa-retrait-menu.show').forEach(function (menu) {
+        if (menu === sauf) return;
+        menu.classList.remove('show');
+        const bouton = document.querySelector('.sa-retrait-trigger[data-retrait-actions="' + menu.dataset.retraitActions + '"]');
+        if (bouton) bouton.setAttribute('aria-expanded', 'false');
+    });
+}
+
+function ouvrirDetailRetrait(id) {
+    fermerMenusRetraits();
+    const modal = document.getElementById('detailModal' + id);
+    if (modal) modal.style.display = 'flex';
+}
+
+function ouvrirRejetRetrait(id) {
+    fermerMenusRetraits();
+    const detail = document.getElementById('detailModal' + id);
+    if (detail) detail.style.display = 'none';
+    const modal = document.getElementById('rejectModal' + id);
+    if (modal) modal.style.display = 'flex';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    function placer(menu, bouton) {
+        const rect = bouton.getBoundingClientRect();
+        const largeur = menu.offsetWidth;
+        const hauteur = menu.offsetHeight;
+        let gauche = rect.left + rect.width / 2 - largeur / 2;
+        gauche = Math.max(8, Math.min(gauche, window.innerWidth - largeur - 8));
+        let haut = rect.bottom + 6;
+        if (haut + hauteur > window.innerHeight - 8) haut = Math.max(8, rect.top - hauteur - 6);
+        menu.style.left = gauche + 'px';
+        menu.style.top = haut + 'px';
+    }
+
+    document.querySelectorAll('.sa-retrait-trigger').forEach(function (bouton) {
+        bouton.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation(); // empêche tout handler de ligne
+            const menu = document.getElementById('actionsRetrait' + bouton.dataset.retraitActions);
+            const dejaOuvert = menu.classList.contains('show');
+            fermerMenusRetraits();
+            if (dejaOuvert) return;
+            menu.classList.add('show');
+            bouton.setAttribute('aria-expanded', 'true');
+            placer(menu, bouton);
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.sa-retrait-menu') && !e.target.closest('.sa-retrait-trigger')) {
+            fermerMenusRetraits();
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') fermerMenusRetraits();
+    });
+    function repositionner() {
+        document.querySelectorAll('.sa-retrait-menu.show').forEach(function (menu) {
+            const bouton = document.querySelector('.sa-retrait-trigger[data-retrait-actions="' + menu.dataset.retraitActions + '"]');
+            if (bouton) placer(menu, bouton);
+        });
+    }
+    window.addEventListener('resize', repositionner);
+    window.addEventListener('scroll', repositionner, true);
+});
+</script>
+
 @endsection

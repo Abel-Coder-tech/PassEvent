@@ -183,6 +183,21 @@ class CapaciteBilletsPhysiquesTest extends TestCase
         $this->assertSame(1, $evenement->fresh()->placesRestantesTotales());
     }
 
+    public function test_un_tarif_epuise_par_des_billets_physiques_saffiche_epuise_sur_la_page_publique(): void
+    {
+        [, $evenement, $tarif] = $this->evenementSimple(20, 5);
+        $this->creerTicket($evenement->id, $tarif->id, 5);
+
+        // L'événement a encore de la place, mais le stock du tarif est épuisé
+        // par les billets physiques : la ligne doit être marquée « Épuisé ».
+        $this->assertSame(0, $tarif->fresh()->stockRestant());
+        $this->assertSame(15, $evenement->fresh()->placesRestantesTotales());
+
+        $this->get(route('evenements.public.show', $evenement))
+            ->assertOk()
+            ->assertSee(__('Épuisé'));
+    }
+
     public function test_les_qr_hors_plateforme_restent_hors_jauge(): void
     {
         [, $evenement, $tarif] = $this->evenementSimple(5, 5);

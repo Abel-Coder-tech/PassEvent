@@ -17,18 +17,21 @@ class PaymentErrorAlert extends Mailable
     public string $nomAcheteur;
     public string $titreEvenement;
     public string $transactionId;
+    public ?float $montant;
 
-    public function __construct(string $nomAcheteur, string $titreEvenement, string $transactionId = '')
+    // Envoyé seulement quand FedaPay a confirmé le débit mais que le ticket n'a pas pu être émis
+    public function __construct(string $nomAcheteur, string $titreEvenement, string $transactionId = '', ?float $montant = null)
     {
         $this->nomAcheteur = $nomAcheteur;
         $this->titreEvenement = $titreEvenement;
         $this->transactionId = $transactionId;
+        $this->montant = $montant;
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Incident technique sur votre tentative de paiement — PaxEvent',
+            subject: 'Paiement bien reçu : nous finalisons votre ticket — PaxEvent',
             replyTo: [new Address('contact@paxevent.com', 'PaxEvent')],
         );
     }
@@ -51,6 +54,7 @@ class PaymentErrorAlert extends Mailable
                 'nomAcheteur' => $this->nomAcheteur,
                 'titreEvenement' => $this->titreEvenement,
                 'transactionId' => $this->transactionId,
+                'montant' => $this->montant,
             ],
         );
     }
