@@ -98,6 +98,7 @@
         .sidebar {
             width: 236px;
             height: 100vh;
+            height: 100dvh; /* prend en compte la barre d'adresse des navigateurs mobiles */
             background: var(--sombre);
             position: fixed;
             left: 0;
@@ -161,9 +162,14 @@
         }
 
         .sidebar-nav {
-            flex: 1;
+            flex: 1 1 auto;
+            /* Sans min-height:0, un enfant flex ne peut pas rétrécir sous sa
+               hauteur de contenu : le scroll ne fonctionne jamais sur mobile. */
+            min-height: 0;
             padding: 0.65rem 0.6rem;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: thin;
             scrollbar-color: rgba(255,255,255,.18) transparent;
         }
