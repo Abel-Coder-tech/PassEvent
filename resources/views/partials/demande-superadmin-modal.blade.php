@@ -376,8 +376,27 @@ document.addEventListener('DOMContentLoaded', function () {
         if (corps) corps.scrollTop = 0;
     }
 
+    // La barre d'étapes ne permet pas d'aller à l'étape suivante sans
+    // avoir rempli celle en cours (même en cliquant directement dessus).
     document.querySelectorAll('[data-qr-aller]').forEach((b) => {
-        b.addEventListener('click', () => allerQr(b.dataset.qrAller));
+        b.addEventListener('click', () => {
+            const cible = QR_SOUS_ETAPES.indexOf(b.dataset.qrAller);
+            if (cible > qrSousEtape) {
+                viderToutesLesErreurs();
+                let ok = true;
+                if (qrSousEtape === 0) {
+                    if (!demandeEvenement.value) {
+                        erreur('err_evenement_id', 'Sélectionnez l’événement concerné.');
+                        ok = false;
+                    }
+                    if (!validerQuantites()) ok = false;
+                } else {
+                    ok = validerEtape1();
+                }
+                if (!ok) return;
+            }
+            allerQr(b.dataset.qrAller);
+        });
     });
     document.getElementById('qrPrec').addEventListener('click', () => {
         allerQr(QR_SOUS_ETAPES[Math.max(0, qrSousEtape - 1)]);

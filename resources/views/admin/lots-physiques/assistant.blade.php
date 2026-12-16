@@ -207,7 +207,10 @@ let totaux = { totalBillets: 0, totalCommission: 0 };
 
 function allerA(nom) {
     const idx = ETAPES.indexOf(nom);
-    if (idx < 0 || idx > etapeMaxAccessible()) return;
+    if (idx < 0 || idx > etapeMaxAccessible()) {
+        if (typeof showToast === 'function') showToast('error', 'Complétez les étapes précédentes avant de continuer.');
+        return;
+    }
     etape = idx;
     if (nom === 'recap') remplirRecap();
     document.querySelectorAll('.wz-step').forEach(s => s.classList.toggle('d-none', s.dataset.etape !== nom));

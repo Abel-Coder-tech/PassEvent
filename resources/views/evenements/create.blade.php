@@ -952,12 +952,29 @@
         if (box && box.innerHTML) afficherErreurs(courante, valider(courante));
     }
 
+    // La barre d'étapes ne permet pas de sauter une étape non validée :
+    // on contrôle toutes les étapes intermédiaires, puis on renvoie à la
+    // première incomplète avec ses erreurs affichées.
+    function allerAvecGarde(etape) {
+        const visibles = etapesVisibles();
+        const cible = visibles.indexOf(etape);
+        const pos = visibles.indexOf(courante);
+        if (cible <= pos) { allerA(etape); return; }
+        for (let i = pos; i < cible; i++) {
+            const nom = visibles[i];
+            const erreurs = valider(nom);
+            afficherErreurs(nom, erreurs);
+            if (erreurs.length) { allerA(nom); return; }
+        }
+        allerA(etape);
+    }
+
     // ---------- Événements ----------
     form.addEventListener('click', (ev) => {
         const cible = ev.target.closest('button');
         if (!cible) return;
 
-        if (cible.dataset.aller) { allerA(cible.dataset.aller); return; }
+        if (cible.dataset.aller) { allerAvecGarde(cible.dataset.aller); return; }
         if (cible.id === 'wz-prec') { const v = etapesVisibles(); allerA(v[Math.max(0, v.indexOf(courante) - 1)]); return; }
         if (cible.id === 'wz-suiv') {
             const erreurs = valider(courante);

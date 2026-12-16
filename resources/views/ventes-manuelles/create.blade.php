@@ -803,8 +803,25 @@ document.addEventListener('DOMContentLoaded', function() {
         if (defiler) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // Sécurité : la barre d'étapes ne permet pas de sauter une étape non validée.
+    // On vérifie toutes les étapes précédant la cible ; en cas d'erreur, on renvoie
+    // à la première étape incomplète avec ses messages affichés.
+    function allerAvecGarde(etape) {
+        const visibles = etapesVisibles();
+        const cible = visibles.indexOf(etape);
+        const pos = visibles.indexOf(courante);
+        if (cible <= pos) { allerA(etape); return; } // retour en arrière toujours autorisé
+        for (let i = pos; i < cible; i++) {
+            const nom = visibles[i];
+            const erreurs = validerEtape(nom);
+            afficherErreursEtape(nom, erreurs);
+            if (erreurs.length) { allerA(nom); return; }
+        }
+        allerA(etape);
+    }
+
     document.querySelectorAll('[data-aller]').forEach((b) => {
-        b.addEventListener('click', () => allerA(b.dataset.aller));
+        b.addEventListener('click', () => allerAvecGarde(b.dataset.aller));
     });
     document.getElementById('wz-prec').addEventListener('click', () => {
         const visibles = etapesVisibles();
