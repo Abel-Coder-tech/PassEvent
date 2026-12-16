@@ -26,6 +26,9 @@ class JournalSecurite extends Model
     public const TYPES = [
         'connexion_echouee' => ['label' => 'Connexion échouée', 'color' => 'var(--sa-warning)'],
         'connexion_bloquee' => ['label' => 'Connexion bloquée (trop d\'essais)', 'color' => 'var(--sa-danger)'],
+        'rotation_ip' => ['label' => 'Rotation d\'IP sur un compte', 'color' => 'var(--sa-danger)'],
+        'defi_reussi' => ['label' => 'Défi anti-robot réussi', 'color' => 'var(--sa-success, var(--sa-warning))'],
+        'defi_echoue' => ['label' => 'Défi anti-robot échoué', 'color' => 'var(--sa-danger)'],
         'lien_suspect' => ['label' => 'Lien suspect', 'color' => 'var(--sa-warning)'],
         'attaque' => ['label' => 'Tentative d\'attaque', 'color' => 'var(--sa-danger)'],
         'robot' => ['label' => 'Robot d\'attaque (bloqué)', 'color' => 'var(--sa-danger)'],

@@ -29,6 +29,19 @@
     <div class="alert alert-success py-2 small">{{ session('success') }}</div>
     @endif
 
+    <div class="d-flex align-items-start align-items-md-center justify-content-between gap-3 flex-wrap mb-4 p-3" style="background:#fff;border:1px solid #eee4f5;border-left:4px solid var(--violet-clair);border-radius:12px;">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-arrow-return-left mt-1" style="color:var(--violet);font-size:1.1rem;"></i>
+            <div>
+                <div class="fw-semibold" style="color:var(--sombre);font-size:.92rem;">Remboursements</div>
+                <div class="text-muted" style="font-size:.8rem;">Une demande sur un ticket payé ? Suivez ou gérez vos demandes de remboursement ici.</div>
+            </div>
+        </div>
+        <a href="{{ route('admin.remboursements.index') }}" class="btn btn-sm btn-outline-secondary" style="white-space:nowrap;">
+            Voir les remboursements <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
     <!-- Alertes transactions bloquées / anormales -->
     @if(!empty($alertes))
         <div class="mb-4">

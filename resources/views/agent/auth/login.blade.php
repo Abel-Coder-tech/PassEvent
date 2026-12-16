@@ -61,6 +61,9 @@
                 </div>
             </div>
             <button type="submit" class="btn btn-primary">Se connecter</button>
+            <p class="text-center mt-3" style="font-size:.72rem;color:#9a9a9a;line-height:1.5;">
+                <i class="bi bi-shield-check me-1"></i>PaxEvent ne vous demandera jamais votre mot de passe ni un code par email ou SMS.
+            </p>
         </form>
     </div>
 </div>

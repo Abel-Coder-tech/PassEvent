@@ -17,22 +17,74 @@ use Illuminate\Validation\ValidationException;
 
 class AgentController extends Controller
 {
-    // Liste tous les agents de scan appartenant à l'organisateur connecté
+    // Hub Agents : point d'entrée unique (scan + vente)
     public function index()
+    {
+        $user = auth()->user();
+        $evenementIds = $user->evenements->pluck('id');
+
+        $scanTotal = Agent::whereIn('evenement_id', $evenementIds)->count();
+        $scanActifs = Agent::whereIn('evenement_id', $evenementIds)->where('actif', true)->count();
+        $dernierScan = Agent::whereIn('evenement_id', $evenementIds)->whereNotNull('dernier_acces')->max('dernier_acces');
+
+        $venteTotal = \App\Models\AgentVente::whereHas('evenement', fn ($q) => $q->where('user_id', $user->id))->count();
+        $venteActifs = \App\Models\AgentVente::whereHas('evenement', fn ($q) => $q->where('user_id', $user->id))->where('actif', true)->count();
+        $venteStats = \App\Models\Ticket::whereHas('agentVente.evenement', fn ($q) => $q->where('user_id', $user->id))
+            ->delivrables()
+            ->selectRaw('COUNT(*) as tickets, COALESCE(SUM(montant),0) as montant')
+            ->first();
+
+        return view('admin.agents.hub', [
+            'scanTotal' => $scanTotal,
+            'scanActifs' => $scanActifs,
+            'dernierScan' => $dernierScan ? \Illuminate\Support\Carbon::parse($dernierScan) : null,
+            'venteTotal' => $venteTotal,
+            'venteActifs' => $venteActifs,
+            'venteTickets' => (int) ($venteStats->tickets ?? 0),
+            'venteMontant' => (float) ($venteStats->montant ?? 0),
+        ]);
+    }
+
+    // Liste des agents de scan
+    public function listeScan()
     {
         $agents = Agent::with('evenement')->whereIn('evenement_id', auth()->user()->evenements->pluck('id'))->orderBy('created_at', 'desc')->paginate(\App\Support\PerPage::resolve()); // Agents liés aux événements de l'utilisateur
         return view('admin.agents.index', compact('agents'));
     }
 
-    // Affiche le formulaire de création d'un agent de scan
-    public function create()
+    // Étape 1 : choix du type d'agent
+    public function create(Request $request)
     {
+        $type = $this->normaliserType($request->query('type'));
         $evenements = auth()->user()->evenements()->ouvertsAuxActions()->orderBy('date_event')->get();
-        return view('admin.agents.create', compact('evenements'));
+
+        return view('admin.agents.create', [
+            'evenements' => $evenements,
+            'type' => $type,
+            'etape' => $type ? 2 : 1,
+        ]);
+    }
+
+    // Étape 2 : création selon le type choisi
+    public function store(Request $request)
+    {
+        $type = $this->normaliserType($request->input('type'));
+        if (! $type) {
+            return redirect()->route('admin.agents.create')->with('error', 'Veuillez choisir un type d\'agent.');
+        }
+
+        return $type === 'vente'
+            ? $this->storeVente($request)
+            : $this->storeScan($request);
+    }
+
+    private function normaliserType(?string $type): ?string
+    {
+        return in_array($type, ['scan', 'vente'], true) ? $type : null;
     }
 
     // Crée un nouvel agent de scan après validation et vérification des limites
-    public function store(Request $request)
+    private function storeScan(Request $request)
     {
         try {
             $request->validate([
@@ -62,20 +114,20 @@ class AgentController extends Controller
         // (12 h après le début de la dernière session)
         if ($evenement->evenementPasse()) {
             ActivityLogger::failure('agent_scan.create', 'Événement déjà passé', $evenement, ['email' => $request->email], $request);
-            return back()->with('error', 'Cet événement est déjà passé : impossible d\'y affecter un agent de scan.');
+            return back()->withInput()->with('error', 'Cet événement est déjà passé : impossible d\'y affecter un agent de scan.');
         }
 
         $nbActifs = $evenement->agents()->where('actif', true)->count();
         $limite = $evenement->limiteAgentsScan();
         if ($limite !== null && $nbActifs >= $limite) {
             ActivityLogger::failure('agent_scan.create', 'Limite d\'agents de scan atteinte', $evenement, ['limite' => $limite, 'email' => $request->email], $request);
-            return back()->with('error', "Maximum de {$limite} agents de scan atteint pour cet événement. Désactivez d'abord un agent existant avant d'en créer un nouveau.");
+            return back()->withInput()->with('error', "Maximum de {$limite} agents de scan atteint pour cet événement. Désactivez d'abord un agent existant avant d'en créer un nouveau.");
         }
 
         $emailExiste = \App\Models\AgentVente::where('email', $request->email)->exists();
         if ($emailExiste) { // Un email ne peut pas être utilisé pour un scan ET une vente
             ActivityLogger::failure('agent_scan.create', 'Email déjà utilisé par un agent de vente', $evenement, ['email' => $request->email], $request);
-            return back()->with('error', 'Cet email est déjà utilisé par un agent de vente. Un agent ne peut pas être à la fois scan et vente.');
+            return back()->withInput()->with('error', 'Cet email est déjà utilisé par un agent de vente. Un agent ne peut pas être à la fois scan et vente.');
         }
 
         $motDePasse = Str::random(10); // Mot de passe aléatoire envoyé par email
@@ -102,7 +154,76 @@ class AgentController extends Controller
             'evenement_id' => $agent->evenement_id,
         ], $request);
 
-        return redirect()->route('admin.agents.index')->with('success', 'Agent créé avec succès. Un email lui a été envoyé.');
+        return redirect()->route('admin.agents.scan')->with('success', 'Agent de scan créé avec succès. Un email lui a été envoyé.');
+    }
+
+    // Crée un agent de vente
+    private function storeVente(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'nom' => 'required|string|max:255',
+                'email' => 'required|email|max:255|unique:agents_vente,email',
+                'evenement_id' => ['required', Rule::exists('evenement', 'id')->where(function ($q) {
+                    $q->where('user_id', auth()->id());
+                })],
+            ], [
+                'nom.required' => 'Le nom est obligatoire.',
+                'email.required' => 'L\'email est obligatoire.',
+                'email.unique' => 'Cet email est déjà utilisé par un autre agent de vente.',
+                'evenement_id.required' => 'Veuillez sélectionner un événement.',
+                'evenement_id.exists' => 'L\'événement sélectionné est invalide.',
+            ]);
+        } catch (ValidationException $e) {
+            ActivityLogger::failure('agent_vente.create', 'Validation échouée (création agent vente)', null, [
+                'errors' => array_keys($e->errors()),
+                'email' => $request->input('email'),
+            ], $request);
+            throw $e;
+        }
+
+        $evenement = Evenement::findOrFail($validated['evenement_id']);
+
+        if ($evenement->evenementPasse()) {
+            ActivityLogger::failure('agent_vente.create', 'Événement déjà passé', $evenement, ['email' => $validated['email']], $request);
+            return back()->withInput()->with('error', 'Cet événement est déjà passé : impossible d\'y affecter un agent de vente.');
+        }
+
+        $nbActifs = $evenement->agentsVentes()->where('actif', true)->count();
+        $limite = $evenement->limiteAgentsVente();
+        if ($limite !== null && $nbActifs >= $limite) {
+            ActivityLogger::failure('agent_vente.create', 'Limite d\'agents de vente atteinte', $evenement, ['limite' => $limite, 'email' => $validated['email']], $request);
+            return back()->withInput()->with('error', "Maximum de {$limite} agents de vente atteint pour cet événement. Désactivez d'abord un agent existant avant d'en créer un nouveau.");
+        }
+
+        $emailExiste = Agent::where('email', $validated['email'])->exists();
+        if ($emailExiste) {
+            ActivityLogger::failure('agent_vente.create', 'Email déjà utilisé par un agent de scan', $evenement, ['email' => $validated['email']], $request);
+            return back()->withInput()->with('error', 'Cet email est déjà utilisé par un agent de scan. Un agent ne peut pas être à la fois scan et vente.');
+        }
+
+        $motDePasse = Str::random(10);
+
+        $agent = \App\Models\AgentVente::create([
+            'nom' => $validated['nom'],
+            'email' => $validated['email'],
+            'password' => Hash::make($motDePasse),
+            'evenement_id' => $evenement->id,
+        ]);
+
+        try {
+            Mail::to($agent->email)->send(new \App\Mail\AgentVenteAssigned($agent, $motDePasse));
+        } catch (\Exception $e) {
+            // L'agent est créé même si l'email échoue
+        }
+
+        ActivityLogger::success('agent_vente.create', 'Agent de vente créé : ' . $agent->nom, $agent, [
+            'agent_id' => $agent->id,
+            'email' => $agent->email,
+            'evenement_id' => $agent->evenement_id,
+        ], $request);
+
+        return redirect()->route('admin.agents-vente.index')->with('success', 'Agent de vente créé avec succès. Un email lui a été envoyé.');
     }
 
     // Affiche les détails et statistiques d'un agent de scan

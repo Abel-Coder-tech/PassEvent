@@ -897,11 +897,8 @@
             </a>
 
             <div class="sidebar-section-label">Billetterie</div>
-            <a href="{{ route('admin.agents-vente.index') }}" class="nav-link {{ request()->routeIs('admin.agents-vente.*') ? 'active' : '' }}">
-                <i class="bi bi-cart-check"></i> Agents de vente
-            </a>
-            <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">
-                <i class="bi bi-people"></i> Agents de scan
+            <a href="{{ route('admin.agents.index') }}" class="nav-link {{ request()->routeIs('admin.agents.*') || request()->routeIs('admin.agents-vente.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i> Agents
             </a>
             <a href="{{ route('admin.codes-promos.index') }}" class="nav-link {{ request()->routeIs('admin.codes-promos.*') ? 'active' : '' }}">
                 <i class="bi bi-tag"></i> Codes promos
@@ -909,19 +906,16 @@
             <a href="{{ route('tickets.index') }}" class="nav-link {{ request()->routeIs('tickets.*') ? 'active' : '' }}">
                 <i class="bi bi-ticket-perforated"></i> Tickets
             </a>
-            <a href="{{ route('admin.remboursements.index') }}" class="nav-link {{ request()->routeIs('admin.remboursements.*') ? 'active' : '' }}">
-                <i class="bi bi-arrow-return-left"></i> Remboursements
-            </a>
 
             <div class="sidebar-section-label">Finance &amp; analyse</div>
+            <a href="{{ route('admin.retraits.index') }}" class="nav-link {{ request()->routeIs('admin.retraits.*') ? 'active' : '' }}">
+                <i class="bi bi-cash-stack"></i> Retraits
+            </a>
             <a href="{{ route('statistiques.index') }}" class="nav-link {{ request()->routeIs('statistiques.*') ? 'active' : '' }}">
                 <i class="bi bi-bar-chart-line"></i> Statistiques
             </a>
             <a href="{{ route('admin.affiliations.index') }}" class="nav-link {{ request()->routeIs('admin.affiliations.*') ? 'active' : '' }}">
                 <i class="bi bi-share"></i> Affiliation
-            </a>
-            <a href="{{ route('admin.retraits.index') }}" class="nav-link {{ request()->routeIs('admin.retraits.*') ? 'active' : '' }}">
-                <i class="bi bi-cash-stack"></i> Retraits
             </a>
 
         </nav>

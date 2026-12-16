@@ -41,6 +41,9 @@
         <a href="{{ route('affiliate.password.request') }}" style="color:#542680;font-size:0.82rem;font-weight:600;">Mot de passe oublié ?</a>
     </div>
     <button type="submit" class="btn-primary" style="margin-top:0;">Se connecter</button>
+    <p class="text-center mt-3" style="font-size:.72rem;color:#9a9a9a;line-height:1.5;">
+        <i class="bi bi-shield-check me-1"></i>PaxEvent ne vous demandera jamais votre mot de passe ni un code par email ou SMS.
+    </p>
 </form>
 
 <p class="login-link" style="text-align:center;">

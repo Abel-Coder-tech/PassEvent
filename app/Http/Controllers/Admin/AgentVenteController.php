@@ -38,16 +38,10 @@ class AgentVenteController extends Controller
         return view('admin.agents-vente.index', compact('evenements', 'agents'));
     }
 
-    // Affiche le formulaire de création d'un agent de vente
-    public function create(): View
+    // Redirige vers le formulaire unifié (choix du type puis formulaire)
+    public function create()
     {
-        // Règle métier : affectation d'agents uniquement sur des événements à venir
-        $evenements = Evenement::where('user_id', auth()->id())
-            ->ouvertsAuxActions()
-            ->orderBy('date_event')
-            ->get();
-
-        return view('admin.agents-vente.create', compact('evenements'));
+        return redirect()->route('admin.agents.create', ['type' => 'vente']);
     }
 
     // Crée un agent de vente avec mot de passe aléatoire et envoi d'email

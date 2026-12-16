@@ -58,6 +58,9 @@
         </div>
         <button type="submit" class="btn-primary" style="margin-top:0;">Se connecter</button>
     </form>
+    <p class="text-center mt-3" style="font-size:.75rem;color:#9a9a9a;line-height:1.5;">
+        <i class="bi bi-shield-check me-1"></i>PaxEvent ne vous demandera jamais votre mot de passe ni un code reçu par email ou SMS.
+    </p>
     <p class="text-center mt-3" style="font-size:0.85rem;color:#6c757d;">
         Pas encore de compte ? <a href="{{ route('inscriptions.organisateur') }}" style="color:#542680;font-weight:600;text-decoration:underline;">Créer un compte</a>
     </p>

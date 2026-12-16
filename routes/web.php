@@ -12,6 +12,7 @@ use App\Http\Controllers\AgentVente\AuthController as AgentVenteAuthController;
 use App\Http\Controllers\Affiliate\AuthController as AffiliateAuthController;
 use App\Http\Controllers\Affiliate\DashboardController as AffiliateDashboardController;
 use App\Http\Controllers\AppReleaseController;
+use App\Http\Controllers\Auth\DefiSecuriteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CodePromoController;
 use App\Http\Controllers\DashboardController;
@@ -99,6 +100,9 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 // ============================================================
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.post')->middleware(['connexion.verrou', 'throttle:login']);
+// Défi anti-robot après trop d'échecs : hors middleware de verrou (sinon boucle).
+Route::post('/securite/defi', [DefiSecuriteController::class, 'verifier'])
+    ->name('securite.defi')->middleware('throttle:10,1');
 Route::prefix('inscription')->name('inscriptions.')->group(function () {
     Route::get('/', [InscriptionController::class, 'step0'])->name('organisateur');
     Route::post('/email', [InscriptionController::class, 'sendOtp'])->name('send-otp')->middleware('throttle:3,1');
@@ -479,6 +483,7 @@ Route::middleware(['auth', 'gestion.org', 'compte_actif', 'no_cache', 'compte_in
 
         Route::prefix('agents')->name('agents.')->group(function () {
             Route::get('/', [AdminAgentController::class, 'index'])->name('index');
+            Route::get('/scan', [AdminAgentController::class, 'listeScan'])->name('scan');
             Route::get('/creer', [AdminAgentController::class, 'create'])->name('create')->middleware('profil_verifie');
             Route::post('/', [AdminAgentController::class, 'store'])->name('store')->middleware('profil_verifie');
             Route::get('/{agent}/modifier', [AdminAgentController::class, 'edit'])->name('edit');

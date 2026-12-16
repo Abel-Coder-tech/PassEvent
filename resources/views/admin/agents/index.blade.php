@@ -6,6 +6,7 @@
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Tableau de bord</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('admin.agents.index') }}">Agents</a></li>
     <li class="breadcrumb-item active" aria-current="page">Agents de scan</li>
 @endsection
 
@@ -13,11 +14,11 @@
 <div class="container-fluid py-3">
     <div class="d-flex justify-content-end align-items-center mb-3 flex-wrap gap-2">
         <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-sm text-white" style="background: var(--violet-clair);" onclick="openDemande('augmentation_agents')">
-                <i class="bi bi-plus-circle"></i> Demander plus d'agents
-            </button>
-            <a href="{{ route('admin.agents.create') }}" class="btn btn-sm text-white" style="background: var(--violet-clair);">
-                <i class="bi bi-plus-lg"></i> Nouvel agent
+            <a href="{{ route('admin.agents.index') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Tous les agents
+            </a>
+            <a href="{{ route('admin.agents.create', ['type' => 'scan']) }}" class="btn btn-sm text-white" style="background: var(--violet-clair);">
+                <i class="bi bi-plus-lg"></i> Nouvel agent de scan
             </a>
         </div>
     </div>
@@ -30,8 +31,8 @@
     <div class="text-center py-5 text-muted">
         <i class="bi bi-people" style="font-size: 3rem;"></i>
         <p class="mt-2">Aucun agent de scan pour le moment.</p>
-        <a href="{{ route('admin.agents.create') }}" class="btn btn-sm text-white" style="background: var(--violet-clair);">
-            Créer un agent
+        <a href="{{ route('admin.agents.create', ['type' => 'scan']) }}" class="btn btn-sm text-white" style="background: var(--violet-clair);">
+            Créer un agent de scan
         </a>
     </div>
     @else

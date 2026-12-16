@@ -41,16 +41,19 @@ class AppServiceProvider extends ServiceProvider
                 && in_array($user->role, ['admin', 'super_admin'], true);
         });
 
+        // Limite "filet de sécurité" contre la haute fréquence. Le vrai verrou
+        // (5 échecs / 15 min par compte, rotation d'IP) est dans
+        // BloquerTentativesConnexion. Les limites ici sont volontairement plus
+        // larges : un défi réussi doit pouvoir se terminer par une connexion.
         RateLimiter::for('login', function (Request $request) {
-            $identity = strtolower(trim((string) $request->input('email')));
-            $ip = (string) $request->ip();
+            $verrou = app(\App\Services\VerrouConnexionService::class);
+            $identifiant = $verrou->identifiant($request);
 
             return [
-                Limit::perMinute(5)->by('login-account:'.hash('sha256', $identity.'|'.$ip)),
-                // Par IP : assez large pour toute une équipe d'agents derrière le même
-                // wifi / la même box (une seule IP publique) qui se connecte à l'ouverture.
-                // Le vol de mot de passe reste bloqué par la limite par compte ci-dessus.
-                Limit::perMinute(30)->by('login-ip:'.$ip),
+                Limit::perMinute(30)->by('login-account:'.hash('sha256',
+                    $verrou->espace($request).'|'.strtolower(trim((string) $identifiant)))),
+                // Assez large pour toute une équipe derrière la même box.
+                Limit::perMinute(120)->by('login-ip:'.(string) $request->ip()),
             ];
         });
 
