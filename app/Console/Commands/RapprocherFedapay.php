@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Ticket;
+use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
 use App\Services\PaiementMapper;
 use App\Services\PaymentMonitoringService;
@@ -94,7 +95,7 @@ class RapprocherFedapay extends Command
 
             // Le montant payé couvre la commande entière, y compris un billet
             // déjà confirmé ou annulé : on compare donc au groupe complet.
-            $montantAttendu = (float) $tickets->sum(fn (Ticket $ticket) => (float) $ticket->montant);
+            $montantAttendu = CommissionAcheteur::totalCollection($tickets);
             $montantTransaction = (float) ($transaction['amount'] ?? 0);
 
             if ($montantTransaction <= 0 || abs($montantAttendu - $montantTransaction) >= 1) {

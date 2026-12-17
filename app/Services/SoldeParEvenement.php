@@ -61,8 +61,11 @@ class SoldeParEvenement
             ->sortBy(fn (Evenement $e) => $e->finVente()?->timestamp ?? PHP_INT_MAX)
             ->map(function (Evenement $e) use ($ventes, $affiliation) {
                 $v = $ventes->get($e->id);
+                // Commission e-ticket payée par l'acheteur sur mobile money ;
+                // sur les espèces, elle reste à la charge de l'organisateur.
+                $cash = max(0, (float) ($v->total ?? 0) - (float) ($v->mobile ?? 0));
                 $net = (float) ($v->mobile ?? 0)
-                    - (float) ($v->total ?? 0) * $e->commissionEffective() / 100
+                    - \App\Services\CommissionAcheteur::surEspeces($cash)
                     - (float) ($affiliation[$e->id] ?? 0);
 
                 return ['evenement' => $e, 'passe' => $e->evenementPasse(), 'net' => round(max(0, $net), 2)];

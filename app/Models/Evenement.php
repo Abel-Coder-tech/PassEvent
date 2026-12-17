@@ -64,6 +64,7 @@ class Evenement extends Model
         'billetterie_ouvre_le',
         'ventes_especes',
         'commission_pourcentage',
+        'commission_nouvelle_regle',
         'co_parrainage_actif',
         'co_parrainage_pourcentage',
         'max_agents_vente',
@@ -81,6 +82,7 @@ class Evenement extends Model
             'billetterie_ouverte' => 'boolean',
             'billetterie_ouvre_le' => 'datetime',
             'commission_pourcentage' => 'float',
+            'commission_nouvelle_regle' => 'boolean',
             'co_parrainage_actif' => 'boolean',
             'co_parrainage_pourcentage' => 'float',
             'max_agents_vente' => 'integer',
@@ -1040,6 +1042,22 @@ class Evenement extends Model
     public function commissionEffective(): float
     {
         return (float) ($this->commission_pourcentage ?? $this->user?->commission_pourcentage ?? Setting::commissionParDefaut());
+    }
+
+    /**
+     * Le nouveau régime (4 % payés par l'acheteur) ne s'applique qu'aux
+     * événements créés après sa mise en place. Les événements déjà présents
+     * gardent l'ancien régime, à la charge de l'organisateur.
+     */
+    public function commissionNouvelleRegle(): bool
+    {
+        // Attribut absent (schéma de test réduit ou objet non encore chargé) :
+        // on considère qu'il s'agit d'un nouvel événement.
+        if (! array_key_exists('commission_nouvelle_regle', $this->attributes)) {
+            return true;
+        }
+
+        return (bool) $this->commission_nouvelle_regle;
     }
 
     public function ventesEspecesActivees(): bool

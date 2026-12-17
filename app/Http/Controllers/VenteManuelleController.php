@@ -8,6 +8,7 @@ use App\Models\CodePromo;
 use App\Models\Evenement;
 use App\Models\Tarif;
 use App\Models\Ticket;
+use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
 use App\Services\PaymentMonitoringService;
 use Illuminate\Http\Request;
@@ -365,6 +366,9 @@ class VenteManuelleController extends Controller
                 'id' => $tickets[0]->id,
                 'transaction_id' => $groupTransactionId,
                 'montant' => (int) $montantTotal,
+                'montant_a_payer' => $evenement->commissionNouvelleRegle()
+                    ? (int) CommissionAcheteur::total($montantTotal)
+                    : (int) $montantTotal,
                 'nom_acheteur' => $tickets[0]->nom_acheteur,
                 'email_acheteur' => $tickets[0]->email_acheteur,
                 'evenement_titre' => $evenement->titre,

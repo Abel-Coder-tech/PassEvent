@@ -6,6 +6,7 @@ use App\Models\AffiliateCommission;
 use App\Models\Evenement;
 use App\Models\LotPhysique;
 use App\Models\Ticket;
+use App\Services\CommissionAcheteur;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,16 +37,16 @@ class BilanFinancier
             ->where('statut_paiement', 'payé')
             ->whereNull('lot_physique_id')
             ->where(fn ($q) => $q->whereNull('source')->orWhere('source', '!=', 'physique'))
+            ->with('evenement')
             ->get(['evenement_id', 'montant', 'methode_paiement']);
 
         $mobile = $ventes->whereNotIn('methode_paiement', self::ESPECES);
         $especes = $ventes->whereIn('methode_paiement', self::ESPECES);
 
-        $commissionVentes = 0.0;
-        foreach ($evenements as $evenement) {
-            $taux = $evenement->commissionEffective();
-            $commissionVentes += (float) $ventes->where('evenement_id', $evenement->id)->sum('montant') * $taux / 100;
-        }
+        // La commission e-ticket est payée par l'acheteur (4 %) : elle est
+        // seulement affichée, jamais déduite du revenu de l'organisateur.
+        $commissionVentes = CommissionAcheteur::surCollection($ventes);          // payée par l'acheteur
+        $commissionEspeces = CommissionAcheteur::surCollectionOrganisateur($ventes); // à la charge de l'organisateur
 
         // Billets physiques (lots)
         $physiques = Ticket::whereIn('evenement_id', $ids)
@@ -90,12 +91,13 @@ class BilanFinancier
             'physique_nb' => $physiques->count(),
             'physique' => round($physiqueValeur, 2),
             'montant_genere' => round($montantGenere, 2),
-            'commission_ventes' => round($commissionVentes, 2),
+            'commission_ventes' => $commissionVentes,
+            'commission_especes' => $commissionEspeces,
             'commission_physique' => round($commissionPhysique, 2),
             'commission_physique_payee' => round($commissionPhysiquePayee, 2),
             'commission_affiliation' => round($commissionAffiliation, 2),
-            'commission_totale' => round($commissionVentes + $commissionPhysique, 2),
-            'net_organisateur' => round($montantGenere - $commissionVentes - $commissionPhysique - $commissionAffiliation, 2),
+            'commission_totale' => round($commissionVentes + $commissionEspeces + $commissionPhysique, 2),
+            'net_organisateur' => round($montantGenere - $commissionEspeces - $commissionPhysique - $commissionAffiliation, 2),
         ];
     }
 }

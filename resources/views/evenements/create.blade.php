@@ -409,7 +409,7 @@
                                 <input type="number" step="0.5" min="1" max="{{ $maxCoParrainage }}" class="form-control" id="co_parrainage_pourcentage" name="co_parrainage_pourcentage" value="{{ old('co_parrainage_pourcentage') }}" placeholder="ex. 10">
                                 <span class="input-group-text">%</span>
                             </div>
-                            <div class="form-text">Maximum {{ $maxCoParrainage }} % (100 % moins votre commission PaxEvent).</div>
+                            <div class="form-text">Maximum {{ $maxCoParrainage }} %. La commission PaxEvent de 4 % est payée par l'acheteur et ne réduit pas ce plafond.</div>
                         </div>
                     </div>
                     @if(Auth::user()->statut !== 'actif')

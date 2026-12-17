@@ -47,7 +47,7 @@
                         <select class="form-select" id="evenement_id" name="evenement_id" required>
                             <option value="">Choisir un événement —</option>
                             @foreach($evenements as $evt)
-                                <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
+                                <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}" data-nouvelle-regle="{{ $evt->commissionNouvelleRegle() ? '1' : '0' }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
                             @endforeach
                         </select>
                         @error('evenement_id') <div class="text-danger mt-1" style="font-size:0.85rem;">{{ $message }}</div> @enderror
@@ -148,6 +148,14 @@
                         <div class="d-flex justify-content-between py-2 d-none" id="recapPromoRow" style="border-bottom:1px solid var(--gris-clair);">
                             <span class="text-muted">Code promo</span>
                             <span class="fw-semibold" id="recapPromo" style="color: var(--vert);">—</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1 d-none" id="recapSousTotalRow">
+                            <span class="text-muted">Sous-total des billets</span>
+                            <span class="fw-semibold" id="recapSousTotal">0 FCFA</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1 d-none" id="recapCommissionRow">
+                            <span class="text-muted" id="recapCommissionLabel">Frais de service (4 %)</span>
+                            <span class="fw-semibold" id="recapCommission">0 FCFA</span>
                         </div>
                         <div class="d-flex justify-content-between py-3 mt-1" style="border-top:2px solid var(--gris-clair);">
                             <span class="fw-bold" style="font-size:1rem;" id="recapTotalLabel">Total à encaisser</span>
@@ -281,6 +289,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     const fedapayPublicKey = '{{ $publicKey }}';
     const fedapaySandbox = {{ $sandbox ? 'true' : 'false' }};
+    const COMMISSION_TAUX = {{ \App\Services\CommissionAcheteur::taux() }};
     const MAX_BILLETS = 20;
 
     const isUniversitaire = {{ auth()->user()->type === 'universitaire' ? 'true' : 'false' }};
@@ -393,6 +402,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateRecap() {
         const eventOption = eventSelect.options[eventSelect.selectedIndex];
 
+        // Toujours masquer la ventilation au départ : on l'affiche seulement
+        // quand le client doit payer la commission via FedaPay.
+        document.getElementById('recapSousTotalRow').classList.add('d-none');
+        document.getElementById('recapCommissionRow').classList.add('d-none');
+        document.getElementById('recapTotalLabel').textContent = 'Total à encaisser';
+
         document.getElementById('recapEvent').textContent = eventOption.text || '—';
         document.getElementById('recapQuantite').textContent = quantiteInput.value;
 
@@ -414,7 +429,23 @@ document.addEventListener('DOMContentLoaded', function() {
             return '<div class="d-flex justify-content-between"><span>' + q + ' × ' + escapeHtml(b.nom) + '</span><span class="fw-semibold">' + (unitaire * q > 0 ? numberFormat(unitaire * q) + ' FCFA' : 'Gratuit') + '</span></div>';
         });
         document.getElementById('recapLignes').innerHTML = lignes.length ? lignes.join('') : '<span class="text-muted">Aucun billet</span>';
-        document.getElementById('recapTotal').textContent = numberFormat(total) + ' FCFA';
+
+        // Nouvelle règle + paiement mobile : l'acheteur règle le prix + la
+        // commission PaxEvent. On affiche le détail avant d'ouvrir FedaPay.
+        const nouvelleRegle = eventOption && eventOption.dataset.nouvelleRegle === '1';
+        const avecCommission = nouvelleRegle && methodeSelect.value === 'mobile' && total > 0;
+        const commission = avecCommission ? Math.round(total * COMMISSION_TAUX) / 100 : 0;
+        const totalClient = Math.round((total + commission) * 100) / 100;
+
+        if (avecCommission) {
+            document.getElementById('recapSousTotal').textContent = numberFormat(total) + ' FCFA';
+            document.getElementById('recapSousTotalRow').classList.remove('d-none');
+            document.getElementById('recapCommissionLabel').textContent = 'Frais de service (' + COMMISSION_TAUX + ' %)';
+            document.getElementById('recapCommission').textContent = numberFormat(commission) + ' FCFA';
+            document.getElementById('recapCommissionRow').classList.remove('d-none');
+            document.getElementById('recapTotalLabel').textContent = 'Total à payer';
+        }
+        document.getElementById('recapTotal').textContent = numberFormat(totalClient) + ' FCFA';
 
         const promoRow = document.getElementById('recapPromoRow');
         const promoEl = document.getElementById('recapPromo');
@@ -663,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     public_key: fedapayPublicKey,
                     environment: fedapaySandbox ? 'sandbox' : 'live',
                     transaction: {
-                        amount: t.montant,
+                        amount: t.montant_a_payer || t.montant,
                         description: 'Ticket - ' + t.evenement_titre,
                         external_id: String(t.id),
                         custom_metadata: {

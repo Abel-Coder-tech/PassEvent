@@ -80,7 +80,7 @@ class RetraitController extends Controller
 
         return view('admin.retraits.index', array_merge($data, [
             'retraits' => $retraits,
-            'commissionPct' => $user->commissionPourcentage(),
+            'commissionPct' => \App\Services\CommissionAcheteur::taux(),
             'numerosRetrait' => $user->numerosRetrait()->orderByDesc('id')->get(),
             'reseauxPaiement' => $reseauxPaiement,
             'reseauxConfig' => $reseauxConfig,
@@ -128,7 +128,7 @@ class RetraitController extends Controller
             return Withdrawal::create([
                 'user_id' => $user->id,
                 'montant' => $validated['montant'],
-                'commission_percentage' => $user->commissionPourcentage(),
+                'commission_percentage' => \App\Services\CommissionAcheteur::taux(),
                 'nom' => $numero->nom,
                 'mobile' => $numero->mobile,
                 'reseau' => $validated['reseau'],

@@ -46,7 +46,7 @@ Site : [paxevent.com](https://paxevent.com)
 **Organisateurs**
 - Inscription avec validation par PaxEvent, contrat de prestation généré en PDF
 - Agents de scan et agents de vente, attribués par événement
-- Statistiques de ventes et de scans, retraits des recettes (commission PaxEvent déduite)
+- Statistiques de ventes et de scans, retraits des recettes (la commission e-ticket de 4 % est payée par l’acheteur)
 - Gestion d'un compte par PaxEvent avec mandat (journal des actions effectuées)
 
 **Tickets physiques**

@@ -61,7 +61,7 @@ class EvenementController extends Controller
         if (! Auth::user()->peutCreerEvenement()) { // compte rejeté ou bloqué
             return redirect()->route('dashboard')->with('error', 'Votre compte ne permet pas de créer un événement pour le moment.');
         }
-        $maxCoParrainage = max(0, 100 - Auth::user()->commissionPourcentage());
+        $maxCoParrainage = 100;
         return view('evenements.create', compact('maxCoParrainage'));
     }
 
@@ -86,9 +86,9 @@ class EvenementController extends Controller
         $gratuit = $request->boolean('gratuit');
         $multi = $request->input('duree') === 'plusieurs';
 
-        // Co-parrainage : commission offerte aux affiliés, plafonnée à (100 % − commission PaxEvent)
-        $commissionPax = Auth::user()->commissionPourcentage();
-        $maxCoParrainage = max(0, 100 - $commissionPax);
+        // Co-parrainage : commission offerte aux affiliés, plafonnée à 100 %
+        // (la commission PaxEvent est payée par l'acheteur, elle ne réduit pas ce plafond).
+        $maxCoParrainage = 100;
 
         $rules = [
             'type_evenement' => 'required|in:spectacle,formation,conference',
@@ -175,7 +175,7 @@ class EvenementController extends Controller
                 'tarifs.*.jour.required' => 'Indiquez le jour de chaque billet.',
                 'co_parrainage_pourcentage.required_if' => 'Indiquez la commission à reverser aux affiliés.',
                 'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
-                'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % (100 % moins votre commission PaxEvent de {$commissionPax} %).",
+                'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % ",
             ]);
         } catch (ValidationException $e) {
             ActivityLogger::failure('evenement.create', 'Validation échouée lors de la création', null, ['errors' => array_keys($e->errors()), 'titre' => $request->input('titre')], $request);
@@ -518,7 +518,7 @@ class EvenementController extends Controller
         $evenement->load('tarifs', 'dates');
         $joursAvecScansReussis = $evenement->joursAvecScansReussis();
 
-        $maxCoParrainage = max(0, 100 - $evenement->commissionEffective());
+        $maxCoParrainage = 100;
 
         // La modification reprend l'assistant de création, prérempli avec
         // l'événement (sauf après une erreur : la saisie est alors reprise).
@@ -627,9 +627,9 @@ class EvenementController extends Controller
         $assistant = $request->has('duree');
         $donneesAssistant = $assistant ? $this->validerAssistantEdition($request) : null;
 
-        // Co-parrainage : commission offerte aux affiliés, plafonnée à (100 % − commission PaxEvent)
-        $commissionPax = $evenement->commissionEffective();
-        $maxCoParrainage = max(0, 100 - $commissionPax);
+        // Co-parrainage : commission offerte aux affiliés, plafonnée à 100 %
+        // (la commission PaxEvent est payée par l'acheteur, elle ne réduit pas ce plafond).
+        $maxCoParrainage = 100;
 
         $validated = $request->validate([
             'titre' => 'required|string|max:255',
@@ -664,7 +664,7 @@ class EvenementController extends Controller
             'statut.required' => 'Le statut est obligatoire.',
             'co_parrainage_pourcentage.required_if' => 'Indiquez la commission à reverser aux affiliés.',
             'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
-            'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % (100 % moins votre commission PaxEvent de {$commissionPax} %).",
+            'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} %.",
         ]);
 
         $totalPlacesTarifs = (int) $evenement->tarifs()->sum('quantite_disponible');
@@ -851,14 +851,14 @@ class EvenementController extends Controller
             return back()->with('success', 'Co-parrainage désactivé pour cet événement.');
         }
 
-        $maxCoParrainage = max(0, 100 - $evenement->commissionEffective());
+        $maxCoParrainage = 100;
 
         $validated = $request->validate([
             'co_parrainage_pourcentage' => "required|numeric|min:1|max:{$maxCoParrainage}",
         ], [
             'co_parrainage_pourcentage.required' => 'Indiquez la commission à reverser aux affiliés.',
             'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
-            'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % (100 % moins votre commission PaxEvent).",
+            'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % ",
         ]);
 
         $evenement->update([

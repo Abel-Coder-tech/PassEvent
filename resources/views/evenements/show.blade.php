@@ -387,7 +387,7 @@
                         @csrf
                         <div class="input-group">
                             <input type="number" name="co_parrainage_pourcentage" class="form-control @error('co_parrainage_pourcentage') is-invalid @enderror"
-                                   min="1" step="0.5" max="{{ max(0, 100 - $evenement->commissionEffective()) }}"
+                                   min="1" step="0.5" max="100"
                                    value="{{ old('co_parrainage_pourcentage') }}" placeholder="ex. 10">
                             <span class="input-group-text">%</span>
                         </div>
@@ -401,7 +401,7 @@
                 <div class="col-lg-5">
                 <div class="alert alert-warning d-flex align-items-start gap-2 mb-0" style="border:none;background:var(--warning-pale);border-radius:12px;padding:0.75rem 1rem;border-left:4px solid var(--warning);">
                     <i class="bi bi-exclamation-triangle-fill" style="color:#8b6914;"></i>
-                    <small style="color:#6c5b3a;">La commission de co-parrainage est <strong style="color:#8b6914;">à votre charge</strong> (l'organisateur) : elle est prélevée sur vos recettes et s'ajoute à la commission PaxEvent. Elle n'est jamais facturée à l'acheteur du billet.</small>
+                    <small style="color:#6c5b3a;">La commission de co-parrainage est <strong style="color:#8b6914;">à votre charge</strong> (l'organisateur) : elle est prélevée sur vos recettes. Elle n'est jamais facturée à l'acheteur du billet. La commission PaxEvent de 4 % est, elle, payée par l'acheteur et ne réduit pas vos recettes, sauf en vente manuelle espèce où elle reste à votre charge.</small>
                 </div>
                 </div>
                 </div>

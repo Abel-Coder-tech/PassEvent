@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CommissionAcheteur;
 use App\Enums\EventStatus;
 use App\Models\AppRelease;
 use App\Models\CodePromo;
@@ -60,16 +61,19 @@ class DashboardController extends Controller
         $cashRecettes = $ticketStats['recettes_especes'];
 
         // Calcul de la commission et des recettes nettes
-        $commissionPct = $user->commissionPourcentage();
+        $commissionPct = \App\Services\CommissionAcheteur::taux();
         $bilanSuivi = app(\App\Services\BilanFinancier::class)->pourEvenements($evenements->whereIn('id', $evenementsIds));
         $commission = $bilanSuivi['commission_ventes'];
         // Commissions des affiliés : à la charge de l'organisateur
         $commissionAffiliation = $bilanSuivi['commission_affiliation'];
-        $recettesNettes = $recettesTotales - $commission - $commissionAffiliation;
+        // Commission e-ticket payée par l'acheteur sur mobile money ; sur les
+        // espèces elle reste à la charge de l'organisateur.
+        $commissionEspeces = $bilanSuivi['commission_especes'] ?? 0;
+        $recettesNettes = $recettesTotales - $commissionEspeces - $commissionAffiliation;
         // Formule affichée sous le net total
         $formuleNet = $commissionAffiliation > 0
-            ? 'Brut − Commission − Commission affiliation'
-            : 'Brut − Commission';
+            ? 'Brut − Commission espèces − Commission affiliation'
+            : ($commissionEspeces > 0 ? 'Brut − Commission espèces' : 'Brut');
 
         // Montant retirable : toujours le solde global réel (même calcul que la page Retraits)
         $retirable = $user->soldeRetrait()['soldeDisponible'];

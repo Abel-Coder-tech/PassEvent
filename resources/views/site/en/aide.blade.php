@@ -479,7 +479,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accessing an event on paxevent.com is <strong>free</strong>.</li>
                                     <li>Publishing an event on paxevent.com is <strong>completely free</strong>.</li>
-                                    <li>PaxEvent charges a commission of <strong>3% to 5%</strong> on each ticket sold (e.g. on a 1,000 FCFA ticket, PaxEvent takes 30 to 50 FCFA and you receive 950 to 970 FCFA net).</li>
+                                    <li>A <strong>4%</strong> commission is added to the ticket price and paid by the buyer: you receive the full ticket price (e.g. on a 1,000 FCFA ticket, the buyer pays 1,040 FCFA and you receive 1,000 FCFA).</li>
                                     <li>PaxEvent charges no commission on free events, although the number of free tickets per event may be limited.</li>
                                     <li>PaxEvent charges on request for the following additional services:<br>
                                         - creating more than 2 agent accounts (scan and sales)<br>
@@ -508,7 +508,7 @@
                                 <hr style="margin:0.75rem 0;">
 
                                 <h6 style="color:var(--violet);font-weight:700;margin-bottom:0.5rem;">Are free events really free?</h6>
-                                <p style="font-size:0.85rem;color:#495057;margin:0;">Yes, no fees or commissions apply to 0 FCFA tickets.</p>
+                                <p style="font-size:0.85rem;color:#495057;margin:0;">Yes, no fees or commissions apply to 0 FCFA tickets. The 4% commission only applies to paid e-tickets and is paid by the buyer. Events created before the update remain under the previous regime.</p>
                             </div>
                         </div>
                     </div>
@@ -523,7 +523,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>3% to 5% commission</span>
+                            <span>4% e-ticket commission (buyer)</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

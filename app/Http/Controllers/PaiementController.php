@@ -9,6 +9,7 @@ use App\Models\CodePromo;
 use App\Models\Log as LogModel;
 use App\Models\LotPhysique;
 use App\Models\Ticket;
+use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
 use App\Services\WaitlistPromotionService;
 use App\Services\LotAutoService;
@@ -191,7 +192,8 @@ class PaiementController extends Controller
                 $groupTickets = $groupe;
             }
         }
-        $montantTotal = $groupTickets->sum('montant');
+        // L'acheteur paie le prix des billets + la commission PaxEvent (4 %).
+        $montantTotal = CommissionAcheteur::totalCollection($groupTickets);
 
         // Lignes du récapitulatif : une par tarif, quantités cumulées.
         $lignesCommande = $groupTickets->groupBy(fn ($t) => $t->tarif_id ?? $t->nom_tarif)
@@ -205,7 +207,9 @@ class PaiementController extends Controller
         $publicKey = $this->fedapay->getPublicKey();
         $sandbox = $this->fedapay->isSandbox();
 
-        return view('evenement-public.paiement', compact('ticket', 'publicKey', 'sandbox', 'montantTotal', 'lignesCommande', 'nombreBillets'));
+        $commissionAcheteur = CommissionAcheteur::surCollection($groupTickets);
+
+        return view('evenement-public.paiement', compact('ticket', 'publicKey', 'sandbox', 'montantTotal', 'commissionAcheteur', 'lignesCommande', 'nombreBillets'));
     }
 
     // Accès au paiement via un lien signé (ex: ticket réservé depuis la file d'attente).
@@ -360,7 +364,7 @@ class PaiementController extends Controller
                         'transaction_id' => $transactionId,
                         'ticket_id' => $ticket->id,
                         'verified_status' => $status,
-                        'expected_amount' => (float) $groupTickets->sum('montant'),
+                        'expected_amount' => CommissionAcheteur::totalCollection($groupTickets),
                         'currency' => 'XOF',
                         'source' => $source,
                     ],
@@ -386,7 +390,7 @@ class PaiementController extends Controller
                     [
                         'transaction_id' => $transactionId,
                         'verified_status' => $status,
-                        'expected_amount' => (float) $groupTickets->sum('montant'),
+                        'expected_amount' => CommissionAcheteur::totalCollection($groupTickets),
                         'currency' => 'XOF',
                         'source' => $source,
                     ],
@@ -469,7 +473,7 @@ class PaiementController extends Controller
 
         // Sécurité : le montant réellement payé sur FedaPay doit correspondre au montant des tickets.
         // Empêche de marquer payé un ticket cher avec une petite transaction approuvée.
-        $montantAttendu = (float) $groupTickets->sum('montant');
+        $montantAttendu = CommissionAcheteur::totalCollection($groupTickets);
         $montantTx = (float) ($txData['amount'] ?? 0);
         if ($montantTx <= 0 || abs($montantAttendu - $montantTx) >= 1) {
             $this->paymentMonitoring->record(
@@ -1019,7 +1023,7 @@ class PaiementController extends Controller
         $operateur = PaiementMapper::operateur($paymentMethodRaw);
 
         // Vérifie la cohérence montant ↔ tickets (montant issu des données API re-vérifiées)
-        $montantAttendu = (float) $groupTickets->sum('montant');
+        $montantAttendu = CommissionAcheteur::totalCollection($groupTickets);
         $montantTx = (float) ($txData['amount'] ?? 0);
         if ($montantTx <= 0 || abs($montantAttendu - $montantTx) >= 1) {
             $this->paymentMonitoring->record(

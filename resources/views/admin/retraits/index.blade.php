@@ -38,10 +38,10 @@
 <div class="page-content">
     <x-hero chip="Retraits" icone="bi-cash-stack"
         titre="Vos retraits"
-        texte="Ventes Mobile Money, moins la commission."
+        texte="Mobile Money sans commission e-ticket ; espèces : commission à votre charge."
         :etapes="[
             ['val' => number_format($mobileRecettes, 0, ',', ' ').' F', 'lib' => 'Revenu'],
-            ['val' => number_format($commissionTotale, 0, ',', ' ').' F', 'lib' => 'Commission'],
+            ['val' => number_format($commissionTotale, 0, ',', ' ').' F', 'lib' => 'Commission (acheteur)'],
             ['val' => number_format($soldeDisponible, 0, ',', ' ').' F', 'lib' => 'Retirable', 'accent' => true],
         ]" />
 

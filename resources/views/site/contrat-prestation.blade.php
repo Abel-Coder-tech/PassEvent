@@ -272,14 +272,14 @@ h3 {
 
     <h3>ARTICLE 6 : COMMISSIONS</h3>
     <ul>
-        <li>Pour chaque e-ticket vendu, PaxEvent prélève des frais de commission d'un taux de <strong>{{ number_format($commission_eticket, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket ;</li>
-        <li>Pour chaque ticket physique généré, PaxEvent prélève des frais de commission d'un taux de <strong>{{ number_format($commission_physique, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket.</li>
+        <li>Pour chaque e-ticket vendu, les frais de commission d'un taux de <strong>{{ number_format($commission_eticket, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket sont intégralement supportés par l'acheteur, en sus du prix affiché ; aucune commission n'est prélevée sur les recettes de l'Organisateur au titre des e-tickets, sauf pour les ventes manuelles en espèces où elle reste à sa charge ;</li>
+        <li>Pour chaque ticket physique généré, les frais de commission d'un taux de <strong>{{ number_format($commission_physique, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket sont à la charge de l'Organisateur.</li>
     </ul>
-    <p style="font-size: 10px; color: #333;">Les taux ci-dessus sont ceux en vigueur à la date de génération du présent contrat ({{ now()->format('d/m/Y') }}).</p>
+    <p style="font-size: 10px; color: #333;">Les événements créés avant la mise à jour du 17/12/2026 restent soumis à l'ancien régime (commission à la charge de l'Organisateur). Les taux ci-dessus sont ceux en vigueur à la date de génération du présent contrat ({{ now()->format('d/m/Y') }}).</p>
 
     <h3>ARTICLE 7 : RETRAIT DES AVOIRS</h3>
     <ul>
-        <li><strong>Retrait standard :</strong> Les recettes nettes issues des ventes de tickets (déduction faite des commissions de PaxEvent) sont versées à l'Organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
+        <li><strong>Retrait standard :</strong> Les recettes issues des ventes d'e-tickets (sans déduction de la commission PaxEvent, payée par l'acheteur sauf en espèces où elle est à la charge de l'Organisateur) sont versées à l'Organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
         <li><strong>Retrait anticipé :</strong> L'organisateur peut demander un retrait des fonds disponibles avant la tenue de l'événement, avec un délai de traitement maximal de 72h. Le solde minimum disponible autorisé est de 1 000 FCFA.</li>
         <li><strong>Frais de retrait (PAYOUT) :</strong> Les demandes de reversement des avoirs de l'Organisateur vers son compte Mobile Money s'effectuent depuis son interface d'administration. Conformément au barème technique des agrégateurs partenaires, des frais de transaction s'appliquent selon les tranches et/ou conditions suivantes :
             <ul>
@@ -334,7 +334,7 @@ h3 {
         <li>PaxEvent informe les acheteurs par e-mail.</li>
         <li>PaxEvent transmet les coordonnées officielles de l'Organisateur (nom, adresse, e-mail, téléphone) aux acheteurs pour faciliter leurs recours directs.</li>
     </ul>
-    <p><strong>Frais de commissions :</strong> Les frais de commission issus des tickets vendus et générés par PaxEvent restent intégralement acquis et ne peuvent, en aucun cas, faire l'objet de remboursement.</p>
+    <p><strong>Frais de commissions :</strong> La commission des e-tickets, payée par l'acheteur, reste intégralement acquise à PaxEvent et ne peut, en aucun cas, faire l'objet de remboursement. Il en va de même de la commission des tickets physiques, à la charge de l'Organisateur.</p>
 
     <h3>ARTICLE 15 : CLAUSE DE BANNISSEMENT</h3>
     <p>En cas de fraude avérée, de publication d'événement fictif, ou de non-respect de la législation béninoise sur le numérique, PaxEvent résiliera immédiatement ce contrat, procédera au bannissement définitif du compte de l'Organisateur et au gel conservatoire de ses fonds pendant 90 jours.</p>

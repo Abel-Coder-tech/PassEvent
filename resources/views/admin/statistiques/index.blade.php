@@ -23,7 +23,7 @@
 @section('topbar-actions')
     <div class="d-flex align-items-center gap-2">
         <button type="button" class="btn btn-sm btn-reduire-commission" style="background:var(--violet-clair);color:#fff;border-radius:8px;font-weight:600;font-size:0.78rem;" onclick="openDemande('reduction_commission')">
-            <i class="bi bi-percent me-1"></i> <span class="btn-text">Réduire<span class="d-none d-sm-inline"> ma commission</span></span>
+            <i class="bi bi-percent me-1"></i> <span class="btn-text">Réduire<span class="d-none d-sm-inline"> ma commission (physique)</span></span>
         </button>
     </div>
 @endsection
@@ -174,7 +174,7 @@
                             <th>Statut</th>
                             <th class="text-end">Billets vendus</th>
                             <th class="text-end">Revenus</th>
-                            <th class="text-end">Commission</th>
+                            <th class="text-end">Commission (acheteur)</th>
                             <th class="text-end">Net</th>
                             <th>Retrait</th>
                         </tr>
@@ -244,7 +244,7 @@
                             $fmtTaux = fn ($t) => rtrim(rtrim(number_format((float) $t, 2, ',', ''), '0'), ',');
                         @endphp
                         <span class="text-muted">
-                            Commission PaxEvent :
+                            Commission PaxEvent (acheteur / espèces : organisateur) :
                             @if($resumeFinancier['commission_taux_multiples'] ?? false)
                                 taux par événement
                             @else

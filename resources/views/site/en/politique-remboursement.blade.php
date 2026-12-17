@@ -50,7 +50,7 @@
                             <p>If a free event is cancelled, the associated tickets are automatically cancelled. No compensation applies since no financial transaction took place.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">4. Non-refundable transaction fees</h6>
-                            <p>If a ticket is refunded, the service fees originally charged by our partner operators and aggregators (FedaPay and KkiaPay) remain payable by the buyer and are not returned. These technical fees follow the rates in force in Benin (around 1.5% depending on the payment solution).</p>
+                            <p>If a ticket is refunded, the service fees originally charged by our partner operators and aggregators (FedaPay and KkiaPay) remain payable by the buyer and are not returned. These technical fees follow the rates in force in Benin (around 1.5% depending on the payment solution). The 4% PaxEvent commission paid by the buyer when purchasing an e-ticket also remains with PaxEvent and is not refunded; it is never deducted from the organizer, except on manual cash sales where it is borne by them.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">5. Special cases</h6>
                             <p>Any exceptional situation not covered by this policy (event postponement, major programme change, etc.) will be handled case by case in coordination with the organizer.</p>

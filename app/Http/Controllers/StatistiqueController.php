@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CommissionAcheteur;
 use App\Models\Ticket;
 use App\Models\Evenement;
 use App\Models\Log;
@@ -62,7 +63,7 @@ class StatistiqueController extends Controller
             'paiementsEchoues',
             'periode',
             'periodeGraphique'
-        ))->with('commissionPct', \Illuminate\Support\Facades\Auth::user()?->commissionPourcentage() ?? \App\Models\Setting::commissionParDefaut());
+        ))->with('commissionPct', \App\Services\CommissionAcheteur::taux());
     }
 
     // Calcule les statistiques principales avec évolution par rapport à la période précédente
@@ -239,8 +240,8 @@ class StatistiqueController extends Controller
                     'etat' => $l['passe'] ? 'termine' : $etat,
                     'billets' => $b['ventes_nb'],
                     'revenus' => $b['ventes'],
-                    'commission' => $b['commission_ventes'] + $b['commission_affiliation'],
-                    'net' => $b['ventes'] - $b['commission_ventes'] - $b['commission_affiliation'],
+                    'commission' => $b['commission_ventes'],
+                    'net' => $b['ventes'] - ($b['commission_especes'] ?? 0) - $b['commission_affiliation'],
                     'a_retirer' => $l['net'],
                     'retire' => $l['retire'],
                     'solde' => $l['solde'],
@@ -256,36 +257,29 @@ class StatistiqueController extends Controller
         $tickets = Ticket::whereIn('evenement_id', $evenementsIds)
             ->where('statut_paiement', 'payé')
             ->where('created_at', '>=', $startDate)
+            ->with('evenement')
             ->get();
 
         $revenusBruts = $tickets->sum('montant');
         $gratuits = $tickets->where('montant', '<', 100)->count();
         $evenements = Evenement::whereIn('id', $evenementsIds)->with('user')->get()->keyBy('id');
-        // Taux réellement appliqués aux événements qui ont des ventes
-        $taux = $tickets->pluck('evenement_id')->unique()
-            ->map(fn ($id) => $evenements->get($id)?->commissionEffective())
-            ->filter(fn ($t) => $t !== null)
-            ->unique()
-            ->values();
-
-        $commission = $tickets->groupBy('evenement_id')->sum(function ($group) use ($evenements) {
-            $evenement = $evenements->get($group->first()->evenement_id);
-            $taux = $evenement ? $evenement->commissionEffective() : \App\Models\Setting::commissionParDefaut();
-            return $group->sum('montant') * $taux / 100;
-        });
+        // Commission e-ticket : fixe, payée par l'acheteur, jamais déduite du brut.
+        $commission = \App\Services\CommissionAcheteur::surCollection($tickets); // payée par l'acheteur
+        $commissionEspeces = \App\Services\CommissionAcheteur::surCollectionOrganisateur($tickets); // à la charge de l'organisateur
         $remboursements = Ticket::whereIn('evenement_id', $evenementsIds)
             ->where('statut_paiement', 'remboursé')
             ->where('created_at', '>=', $startDate)
             ->sum('montant');
-        $net = $revenusBruts - $commission - $remboursements;
+        $net = $revenusBruts - $commissionEspeces - $remboursements;
 
         return [
             'revenus_bruts' => $revenusBruts,
             'gratuits' => $gratuits,
             'commission' => $commission,
+            'commission_especes' => $commissionEspeces,
             // Un seul taux : affiché tel quel ; plusieurs : « taux par événement »
-            'commission_taux' => $taux->count() === 1 ? (float) $taux->first() : null,
-            'commission_taux_multiples' => $taux->count() > 1,
+            'commission_taux' => \App\Services\CommissionAcheteur::taux(),
+            'commission_taux_multiples' => false,
             'remboursements' => $remboursements,
             'net_reverser' => $net,
         ];

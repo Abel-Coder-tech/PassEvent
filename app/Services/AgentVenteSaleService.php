@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\CommissionAcheteur;
 use App\Enums\LogOperationType;
 use App\Enums\TicketPaymentStatus;
 use App\Jobs\SendTicketEmailJob;
@@ -648,7 +649,8 @@ class AgentVenteSaleService
     public function checkoutPayload(Collection $tickets, Evenement $evenement): array
     {
         $ticket = $tickets->first();
-        $montant = (float) $tickets->sum('montant');
+        // L'acheteur paie le prix + la commission PaxEvent (4 %).
+        $montant = CommissionAcheteur::totalCollection($tickets);
         $config = $this->paymentConfig();
 
         return [
@@ -860,9 +862,9 @@ class AgentVenteSaleService
             ]);
         }
 
-        $montant = (float) $pending->sum('montant');
+        $montant = CommissionAcheteur::totalCollection($pending);
 
-        if ($montant <= 0) {
+        if ((float) $pending->sum('montant') <= 0) {
             throw ValidationException::withMessages([
                 'montant' => 'Cette vente ne nécessite pas de paiement.',
             ]);
@@ -1253,7 +1255,7 @@ class AgentVenteSaleService
             ]);
         }
 
-        $montantAttendu = (float) $groupTickets->sum('montant');
+        $montantAttendu = CommissionAcheteur::totalCollection($groupTickets);
         $montantTransaction = (float) ($txData['amount'] ?? 0);
 
         if ($montantTransaction <= 0 || abs($montantAttendu - $montantTransaction) >= 1) {

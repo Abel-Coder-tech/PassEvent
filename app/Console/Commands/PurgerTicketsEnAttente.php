@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Ticket;
 use App\Services\FedapayService;
 use App\Services\PaiementMapper;
+use App\Services\CommissionAcheteur;
 use App\Services\ReconciliationService;
 use App\Services\WaitlistPromotionService;
 use Illuminate\Console\Command;
@@ -198,10 +199,10 @@ class PurgerTicketsEnAttente extends Command
         $groupe = (string) $groupeTickets->first()->transaction_id;
 
         if (str_starts_with($groupe, 'GRP-')) {
-            return (float) Ticket::where('transaction_id', $groupe)->sum('montant');
+            return CommissionAcheteur::totalCollection(Ticket::where('transaction_id', $groupe)->with('evenement')->get());
         }
 
-        return (float) $groupeTickets->sum(fn (Ticket $ticket) => (float) $ticket->montant);
+        return CommissionAcheteur::totalCollection($groupeTickets);
     }
 
     /**

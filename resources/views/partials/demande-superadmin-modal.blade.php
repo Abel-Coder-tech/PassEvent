@@ -76,7 +76,7 @@
                             <select name="objet" id="demande_objet" class="form-select form-select-sm" required>
                                 <option value="">-- Choisir un motif --</option>
                                 <option value="ticket_physique">Ticket physique (QR Code)</option>
-                                <option value="reduction_commission">Réduction Commission</option>
+                                <option value="reduction_commission">Réduire ma commission (tickets physiques)</option>
                                 <option value="augmentation_agents">Augmentation des agents</option>
                                 <option value="evenement_a_la_une">Événement à la une</option>
                                 <option value="booster_promouvoir">Booster ou promouvoir un événement</option>
@@ -192,7 +192,7 @@
                         <div id="demande_info_commission" class="mt-2" style="display:none;">
                             <div class="alert alert-info py-2 px-3 mb-0" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                Commission : <strong>5 %</strong>. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
+                                Commission tickets physiques : <strong>5 %</strong>, à votre charge. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
                             </div>
                         </div>
                         </section>

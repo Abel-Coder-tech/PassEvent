@@ -179,12 +179,12 @@ class DashboardController extends Controller
             'tarifs' => fn ($q) => $q->where('statut', 'actif')->orderBy('prix'),
         ]);
 
-        $commissionPax = $evenement->commissionEffective();
+        $commissionPax = \App\Services\CommissionAcheteur::taux();
         $commissionAffilie = (float) ($lien?->pourcentage ?? $evenement->co_parrainage_pourcentage ?? 0);
 
         $noteLignes = $evenement->tarifs->map(function ($tarif) use ($commissionPax, $commissionAffilie) {
             $prix = (float) $tarif->prix;
-            $partPax = round($prix * $commissionPax / 100, 2);
+            $partPax = 0.0; // commission payée par l'acheteur, en sus du prix
             $partAffilie = round($prix * $commissionAffilie / 100, 2);
 
             return [

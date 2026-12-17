@@ -353,14 +353,13 @@ class User extends Authenticatable
         $enCours = DemandeRemboursement::where('organisateur_id', $this->id)
             ->whereIn('statut', ['en_attente', 'en_cours'])
             ->sum('montant_total');
-        // Commission effective par événement
-        $commission = $stats['commissionTotale'];
-        // Retraits en attente, en cours ou payés
+        // La commission e-ticket est payée par l'acheteur, sauf sur les
+        // ventes manuelles en espèces où elle reste à la charge de l'organisateur.
         $retires = Withdrawal::where('user_id', $this->id)
             ->whereIn('status', ['en_attente', 'en_cours', 'payé'])
             ->sum('montant');
 
-        return max(0, $stats['totalTickets'] - $enCours - $commission - $retires);
+        return max(0, $stats['totalTickets'] - $enCours - $stats['commissionCash'] - $retires);
     }
 
     // Commission par défaut de l'organisateur (null = taux global du super admin, 5 % au départ)
@@ -388,22 +387,20 @@ class User extends Authenticatable
 
         $commissionTotale = $stats['commissionTotale'];
 
-        // Commission directe sur mobile money
-        $commissionMobile = $stats['commissionMobile'];
-
-        // Commission des espèces absorbée proportionnellement par le mobile money
+        // La commission e-ticket est payée par l'acheteur sur mobile money.
+        // Sur les ventes en espèces, c'est l'organisateur qui la supporte :
+        // elle est absorbée par le solde Mobile Money retirable.
+        $commissionMobile = 0.0;
         $commissionCash = $stats['commissionCash'];
         $commissionCashAbsorbee = $mobileRecettes > 0 ? $commissionCash : 0;
-
-        // Commission totale imputée au mobile money
-        $commissionImputee = $commissionMobile + $commissionCashAbsorbee;
+        $commissionImputee = $commissionCashAbsorbee;
 
         // Inclut les retraits en_attente, en_cours ET payé pour bloquer les doubles retraits
         $totalRetraits = (float) Withdrawal::where('user_id', $this->id)
             ->whereIn('status', ['en_attente', 'en_cours', 'payé'])
             ->sum('montant');
 
-        // Commissions des affiliés : dues par l'organisateur, prélevées comme la commission PaxEvent
+        // Commissions des affiliés : toujours dues par l'organisateur
         $commissionAffiliation = $stats['commissionAffiliation'];
 
         $soldeDisponible = max(0, $mobileRecettes - $commissionImputee - $commissionAffiliation - $totalRetraits);
@@ -429,25 +426,29 @@ class User extends Authenticatable
         $tickets = Ticket::whereIn('evenement_id', $evenementsIds)
             ->where('statut_paiement', 'payé')
             ->whereNull('lot_physique_id')
-            ->get(['evenement_id', 'montant', 'methode_paiement']);
+            ->with('evenement')
+            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
 
         $totalTickets = (float) $tickets->sum('montant');
         $mobileRecettes = (float) $tickets->whereNotIn('methode_paiement', ['cash', 'especes'])->sum('montant');
         $cashRecettes = $totalTickets - $mobileRecettes;
 
-        $commissionTotale = 0.0;
+        // Commission PaxEvent sur les e-tickets : elle est payée par l'acheteur
+        // (elle s'ajoute à son total) et n'est PAS déduite des recettes affichées
+        // ci-dessous. On la calcule uniquement pour l'information.
         $commissionMobile = 0.0;
         $commissionCash = 0.0;
-
-        foreach ($evenements as $evenement) {
-            $evTickets = $tickets->where('evenement_id', $evenement->id);
-            $evMobile = (float) $evTickets->whereNotIn('methode_paiement', ['cash', 'especes'])->sum('montant');
-            $evCash = (float) $evTickets->whereIn('methode_paiement', ['cash', 'especes'])->sum('montant');
-            $taux = $evenement->commissionEffective();
-            $commissionTotale += ($evMobile + $evCash) * $taux / 100;
-            $commissionMobile += $evMobile * $taux / 100;
-            $commissionCash += $evCash * $taux / 100;
+        foreach ($tickets as $ticket) {
+            $commission = \App\Services\CommissionAcheteur::estSoumis($ticket)
+                ? \App\Services\CommissionAcheteur::sur((float) $ticket->montant)
+                : 0.0;
+            if (in_array($ticket->methode_paiement, ['cash', 'especes'], true)) {
+                $commissionCash += $commission;
+            } else {
+                $commissionMobile += $commission;
+            }
         }
+        $commissionTotale = $commissionMobile + $commissionCash;
 
         // Commissions des affiliés (co-parrainage) : à la charge de l'organisateur,
         // donc retirées de son net. Toutes sont dues sauf celles annulées

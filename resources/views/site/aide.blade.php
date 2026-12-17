@@ -479,7 +479,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accéder à un événement sur paxevent.com est <strong>gratuit</strong>.</li>
                                     <li>Publier un événement sur paxevent.com est <strong>entièrement gratuit</strong>.</li>
-                                    <li>PaxEvent perçoit une commission de <strong>5%</strong> sur chaque ticket vendu. (ex : Sur un ticket de 1 000 FCFA, PaxEvent perçoit 50 FCFA et vous recevez 950 FCFA net).</li>
+                                    <li>Une commission de <strong>4 %</strong> est ajoutée au prix du billet et payée par l'acheteur : vous recevez l'intégralité du prix du billet. (ex : sur un billet de 1 000 FCFA, l'acheteur paie 1 040 FCFA et vous recevez 1 000 FCFA). Exception : en vente manuelle espèce, la commission de 4 % est à votre charge. Les événements créés avant la mise à jour restent sous l'ancien régime.</li>
                                     <li>PaxEvent ne perçoit aucune commission sur les événements gratuits, toutefois le nombre de tickets gratuits générés par événement pourrait être limité.</li>
                                     <li>PaxEvent facture à la demande l'utilisation des services additionnels suivants :<br>
                                         - la création de plus de 2 comptes Agents (scan et vente)<br>
@@ -508,7 +508,7 @@
                                 <hr style="margin:0.75rem 0;">
 
                                 <h6 style="color:var(--violet);font-weight:700;margin-bottom:0.5rem;">Les événements gratuits sont-ils vraiment gratuits ?</h6>
-                                <p style="font-size:0.85rem;color:#495057;margin:0;">Oui, aucun frais ni aucune commission ne s'appliquent aux billets à 0 FCFA.</p>
+                                <p style="font-size:0.85rem;color:#495057;margin:0;">Oui, aucun frais ni aucune commission ne s'appliquent aux billets à 0 FCFA. La commission de 4 % ne concerne que les e-tickets payants et est supportée par l'acheteur.</p>
                             </div>
                         </div>
                     </div>
@@ -523,7 +523,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>Commission 5%</span>
+                            <span>Commission e-ticket 4 % (acheteur)</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

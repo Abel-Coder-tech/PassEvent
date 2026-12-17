@@ -60,6 +60,13 @@
                             </div>
                         @endif
 
+                        @if($commissionAcheteur > 0)
+                            <div class="cmd-ligne">
+                                <span>{{ __('Frais de service (4 %)') }}</span>
+                                <strong>{{ $fcfa($commissionAcheteur) }}</strong>
+                            </div>
+                        @endif
+
                         <div class="cmd-total">
                             <span>{{ __("Total") }}</span>
                             <strong>{{ $fcfa($montantTotal) }}</strong>

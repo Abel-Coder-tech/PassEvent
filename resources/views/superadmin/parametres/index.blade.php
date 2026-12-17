@@ -12,18 +12,17 @@
     <div class="col-lg-6">
         <div class="sa-card">
             <div class="sa-card-header">
-                <span><i class="bi bi-percent me-2" style="color: var(--sa-primary);"></i>Commission PaxEvent par défaut</span>
+                <span><i class="bi bi-percent me-2" style="color: var(--sa-primary);"></i>Commission tickets physiques (défaut)</span>
             </div>
             <div class="sa-card-body">
                 <p class="text-muted mb-3" style="font-size:0.9rem;">
-                    Taux prélevé sur les ventes de billets quand ni l'événement ni l'organisateur n'ont de taux propre.
-                    Un taux spécifique peut être défini dans la fiche de chaque organisateur ou de chaque événement.
+                    Taux appliqué aux tickets physiques quand aucun taux propre n'est défini. La commission des e-tickets est fixée à 4 % et payée par l'acheteur : elle ne se règle pas ici.
                 </p>
                 <form action="{{ route('superadmin.parametres.commission-defaut.update') }}" method="POST">
                     @csrf
                     @method('PUT')
                     <div class="mb-3">
-                        <label class="form-label">Taux de commission (%)</label>
+                        <label class="form-label">Taux de commission tickets physiques (%)</label>
                         <div class="input-group">
                             <input type="number" step="0.01" min="0" max="5" name="commission_defaut" class="sa-form-control @error('commission_defaut') is-invalid @enderror" value="{{ old('commission_defaut', $commissionDefaut) }}" required>
                             <span class="input-group-text">%</span>

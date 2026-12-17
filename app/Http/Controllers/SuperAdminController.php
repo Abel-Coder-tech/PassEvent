@@ -225,10 +225,14 @@ class SuperAdminController extends Controller
             ->whereIn('id', $commissionParEvenement->pluck('evenement_id'))
             ->get()
             ->keyBy('id');
-        $commissionPlateforme = round($commissionParEvenement->sum(function ($groupe) use ($evenementsCommission) {
-            return $groupe->total * ($evenementsCommission->get($groupe->evenement_id)?->commissionEffective() ?? \App\Models\Setting::commissionParDefaut()) / 100;
-        }), 2); // Commission effective par événement
-        $commissionPct = $recettesGlobales > 0 ? round($commissionPlateforme / $recettesGlobales * 100, 1) : \App\Models\Setting::commissionParDefaut();
+        // Commission e-ticket payée par l'acheteur : elle s'ajoute au prix,
+        // elle n'est pas prélevée sur les recettes de l'organisateur.
+        $ticketsCommission = Ticket::horsEvenementsInternes()->where('statut_paiement', 'payé')
+            ->with('evenement')
+            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
+        $commissionPlateforme = \App\Services\CommissionAcheteur::surCollection($ticketsCommission)
+            + \App\Services\CommissionAcheteur::surCollectionOrganisateur($ticketsCommission);
+        $commissionPct = \App\Services\CommissionAcheteur::taux();
 
         $messagesNonLus = Message::where('lu', false)->whereNull('user_id')->count();
         $newsletterCount = Newsletter::where('actif', true)->count();
@@ -1737,9 +1741,13 @@ class SuperAdminController extends Controller
         $mobileVentes = (clone $ticketsQuery)->whereNotIn('methode_paiement', ['cash', 'especes'])->count();
         $cashVentes = (clone $ticketsQuery)->whereIn('methode_paiement', ['cash', 'especes'])->count();
 
-        $commissionPct = $evenement->commissionEffective();
-        $commission = round(($evenement->recettes ?? 0) * $commissionPct / 100, 2);
-        $recettesNettes = ($evenement->recettes ?? 0) - $commission;
+        $commissionPct = \App\Services\CommissionAcheteur::taux();
+        $commission = \App\Services\CommissionAcheteur::sur((float) ($evenement->recettes ?? 0));
+        $ticketsCommission = Ticket::where('evenement_id', $evenement->id)->where('statut_paiement', 'payé')
+            ->with('evenement')
+            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
+        $commissionEspeces = \App\Services\CommissionAcheteur::surCollectionOrganisateur($ticketsCommission);
+        $recettesNettes = ($evenement->recettes ?? 0) - $commissionEspeces;
 
         // Derniers billets VENDUS : uniquement les paiements réussis (les
         // paiements échoués ou abandonnés n'apparaissent pas). Les billets des
@@ -2491,11 +2499,11 @@ class SuperAdminController extends Controller
         $mobileRecettes = (clone $ticketsQuery)->whereNotIn('methode_paiement', ['cash', 'especes'])->sum('montant');
         $cashRecettes = (clone $ticketsQuery)->whereIn('methode_paiement', ['cash', 'especes'])->sum('montant');
 
-        $commissionPct = $user->commissionPourcentage();
+        $commissionPct = \App\Services\CommissionAcheteur::taux();
         $statsFinancieres = $user->statsFinancieres();
         $commission = $statsFinancieres['commissionTotale'];
         $commissionAffiliation = $statsFinancieres['commissionAffiliation'];
-        $recettesNettes = $totalRecettes - $commission - $commissionAffiliation;
+        $recettesNettes = $totalRecettes - $statsFinancieres['commissionCash'] - $commissionAffiliation;
         $physiqueRecettes = $statsFinancieres['physiqueRecettes'];
         $physiqueQuantite = $statsFinancieres['physiqueQuantite'];
         $commissionPhysiqueTotale = $statsFinancieres['commissionPhysiqueTotale'];

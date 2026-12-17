@@ -116,7 +116,7 @@
                             <p class="text-muted small mb-0">Votre gain estimé est calculé à partir du prix du billet et du taux de co-parrainage fixé par l'organisateur.</p>
                         </div>
                         <div class="text-end flex-shrink-0">
-                            <div class="text-muted small">Taux PaxEvent</div>
+                            <div class="text-muted small">Commission acheteur (en plus)</div>
                             <div class="fw-bold" style="color:var(--violet);">{{ $fmtPct($commissionPax) }} %</div>
                         </div>
                     </div>
@@ -133,7 +133,7 @@
                                     <tr class="small text-muted">
                                         <th>Tarif</th>
                                         <th class="text-end">Prix du billet</th>
-                                        <th class="text-end">Commission PaxEvent</th>
+                                        <th class="text-end">Frais de service (acheteur)</th>
                                         <th class="text-end">Votre gain estimé par billet</th>
                                         <th class="text-end">Net organisateur</th>
                                     </tr>
