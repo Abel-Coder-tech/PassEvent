@@ -293,24 +293,50 @@ class EvenementPublicController extends Controller
             ];
         })->values();
 
-        $total = $lignes->sum(fn ($ligne) => $ligne['unitaire'] * $ligne['quantite']);
         $nombreBillets = (int) $lignes->sum('quantite');
-        $estGratuit = $evenement->gratuit || $total <= 0;
 
         $groupTransactionId = 'GRP-'.strtoupper(Str::random(16)); // ID de transaction groupée
-        // Les tickets payants sont réservés pour une durée limitée ; s'ils ne sont pas payés,
-        // la place est libérée et proposée à la file d'attente.
-        $reservationExpireLe = $estGratuit ? null : now()->addMinutes(self::DUREE_RESERVATION_MINUTES);
 
         // Attribution co-parrainage (mécanisme B) : le visiteur est arrivé via un lien affilié
         // ouvert sur la page de cet événement. On rattache le lien actif aux billets créés.
         $affiliateLinkId = null;
+        $cashbackTaux = 0.0;
         if ($sessionLinkId = session('affiliate_event_link_'.$evenement->id)) {
-            $affiliateLinkId = AffiliateEventLink::whereKey($sessionLinkId)
+            $lien = AffiliateEventLink::with('affiliate')
+                ->whereKey($sessionLinkId)
                 ->where('evenement_id', $evenement->id)
                 ->where('actif', true)
-                ->value('id');
+                ->first();
+
+            // Anti-auto-parrainage : l'affilié n'a ni commission ni cashback sur ses propres achats.
+            if ($lien && $lien->affiliate
+                && strtolower(trim((string) $lien->affiliate->email)) === strtolower(trim($validated['email_acheteur']))) {
+                $lien = null;
+            }
+
+            if ($lien) {
+                $affiliateLinkId = $lien->id;
+                $cashbackTaux = max(0.0, min(
+                    $evenement->cashbackPourcentage(),
+                    (float) ($lien->pourcentage ?? 0)
+                ));
+            }
         }
+
+        // Le cashback est une remise immédiate, prélevée sur la commission de l'affilié.
+        $lignes = $lignes->map(function (array $ligne) use ($cashbackTaux) {
+            $cashback = round($ligne['unitaire'] * $cashbackTaux / 100, 2);
+            $ligne['cashback'] = $cashback;
+            $ligne['net'] = max(0, round($ligne['unitaire'] - $cashback, 2));
+
+            return $ligne;
+        });
+
+        $total = $lignes->sum(fn ($ligne) => $ligne['net'] * $ligne['quantite']);
+        $estGratuit = $evenement->gratuit || $total <= 0;
+        // Les tickets payants sont réservés pour une durée limitée ; s'ils ne sont pas payés,
+        // la place est libérée et proposée à la file d'attente.
+        $reservationExpireLe = $estGratuit ? null : now()->addMinutes(self::DUREE_RESERVATION_MINUTES);
 
         // Réservation ATOMIQUE de tout le panier : le verrou sérialise les demandes
         // simultanées et les billets sont créés SOUS le verrou (en multijours,
@@ -341,8 +367,9 @@ class EvenementPublicController extends Controller
                             'whatsapp_acheteur' => $validated['whatsapp_acheteur'] ?? null,
                             'nom_acheteur' => $validated['nom_acheteur'],
                             'nom_tarif' => $tarif->nom,
-                            'montant' => $ligne['unitaire'],
+                            'montant' => $ligne['net'],
                             'montant_reduction' => $ligne['reduction'],
+                            'cashback_montant' => $ligne['cashback'],
                             'quantite' => 1,
                             'statut_paiement' => 'en_attente',
                             'transaction_id' => $groupTransactionId,

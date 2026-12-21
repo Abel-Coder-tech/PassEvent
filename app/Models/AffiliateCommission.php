@@ -20,6 +20,7 @@ class AffiliateCommission extends Model
         'base_montant',
         'pourcentage',
         'montant',
+        'cashback_montant',
         'statut',
         'disponible_le',
         'paye_le',
@@ -32,6 +33,7 @@ class AffiliateCommission extends Model
             'base_montant' => 'decimal:2',
             'pourcentage' => 'decimal:2',
             'montant' => 'decimal:2',
+            'cashback_montant' => 'decimal:2',
             'disponible_le' => 'datetime',
             'paye_le' => 'datetime',
         ];

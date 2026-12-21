@@ -396,6 +396,14 @@
                         </button>
                     </form>
                     @error('co_parrainage_pourcentage') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    <div class="mt-2" style="max-width:220px;">
+                        <label class="form-label small fw-semibold">Cashback acheteur (%)</label>
+                        <input type="number" name="cashback_pourcentage" class="form-control form-control-sm @error('cashback_pourcentage') is-invalid @enderror"
+                               min="0" step="0.1" max="100"
+                               value="{{ old('cashback_pourcentage', $evenement->cashback_pourcentage) }}" placeholder="ex. 0.5">
+                        <div class="form-text">Prélevé sur la commission de l'affilié.</div>
+                        @error('cashback_pourcentage') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    </div>
                 @endif
                 </div>
                 <div class="col-lg-5">

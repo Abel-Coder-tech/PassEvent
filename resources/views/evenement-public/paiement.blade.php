@@ -60,6 +60,13 @@
                             </div>
                         @endif
 
+                        @if($cashbackAffiliation > 0)
+                            <div class="cmd-ligne">
+                                <span>{{ __('Réduction via votre lien de parrainage') }}</span>
+                                <strong style="color:var(--vert);">−{{ $fcfa($cashbackAffiliation) }}</strong>
+                            </div>
+                        @endif
+
                         @if($commissionAcheteur > 0)
                             <div class="cmd-ligne">
                                 <span>{{ __('Frais de service (4 %)') }}</span>

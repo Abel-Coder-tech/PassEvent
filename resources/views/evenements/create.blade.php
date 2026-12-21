@@ -43,7 +43,7 @@
         'dates' => ['duree', 'date_event', 'jours'],
         'lieu' => ['lieu', 'capacite', 'meme_capacite', 'capacites_jours'],
         'billets' => ['tarifs', 'generer_vip'],
-        'recap' => ['co_parrainage_actif', 'co_parrainage_pourcentage', 'statut', 'billetterie_plus_tard', 'billetterie_ouvre_le'],
+        'recap' => ['co_parrainage_actif', 'co_parrainage_pourcentage', 'cashback_pourcentage', 'statut', 'billetterie_plus_tard', 'billetterie_ouvre_le'],
     ];
     $etapeDuChamp = fn (string $cle) => collect($champsParEtape)
         ->search(fn ($champs) => in_array(explode('.', $cle)[0], $champs, true));
@@ -416,6 +416,12 @@
                                 <span class="input-group-text">%</span>
                             </div>
                             <div class="form-text">Maximum {{ $maxCoParrainage }} %. La commission PaxEvent de 4 % est payée par l'acheteur et ne réduit pas ce plafond.</div>
+                            <label class="form-label fw-semibold mt-2" for="cashback_pourcentage">Cashback acheteur</label>
+                            <div class="input-group">
+                                <input type="number" step="0.1" min="0" max="100" class="form-control" id="cashback_pourcentage" name="cashback_pourcentage" value="{{ old('cashback_pourcentage', 0) }}" placeholder="ex. 0.5">
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <div class="form-text">Prélevé sur la commission de l'affilié, offert en remise immédiate à l'acheteur. Doit être inférieur à la commission.</div>
                         </div>
                     </div>
                     @if(Auth::user()->statut !== 'actif')
@@ -486,7 +492,7 @@
     const NOMS_BILLETS = ['Standard', 'VIP', 'VVIP', 'Étudiant', 'Prévente', 'Personnalisé'];
     const NOMS_PACKS = ['Pass complet', 'Pass VIP', 'Personnalisé'];
     const CHAMPS_SIMPLES = ['type_evenement', 'categorie', 'autre_categorie', 'titre', 'description', 'gratuit', 'duree',
-        'date_event', 'lieu', 'capacite', 'meme_capacite', 'generer_vip', 'co_parrainage_actif', 'co_parrainage_pourcentage', 'billetterie_plus_tard', 'billetterie_ouvre_le'];
+        'date_event', 'lieu', 'capacite', 'meme_capacite', 'generer_vip', 'co_parrainage_actif', 'co_parrainage_pourcentage', 'cashback_pourcentage', 'billetterie_plus_tard', 'billetterie_ouvre_le'];
 
     let sequence = 1;
     const nouvelId = () => sequence++;
@@ -943,6 +949,10 @@
         }
         if (etape === 'recap' && !estGratuit() && $('#co_parrainage_actif').checked && !$('#co_parrainage_pourcentage').value) {
             e.push('Indiquez la commission à reverser aux affiliés.');
+        }
+        if (etape === 'recap' && !estGratuit() && $('#co_parrainage_actif').checked
+            && parseFloat($('#cashback_pourcentage').value || 0) >= parseFloat($('#co_parrainage_pourcentage').value || 0)) {
+            e.push('Le cashback acheteur doit être inférieur à la commission de l’affilié.');
         }
         return e;
     }

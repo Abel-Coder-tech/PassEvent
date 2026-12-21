@@ -126,6 +126,7 @@ class EvenementController extends Controller
             $rules['tarifs.*.qte'] = ($multi ? 'nullable' : 'required').'|integer|min:1';
             $rules['co_parrainage_actif'] = 'nullable|boolean';
             $rules['co_parrainage_pourcentage'] = "nullable|numeric|min:1|max:{$maxCoParrainage}|required_if:co_parrainage_actif,1";
+            $rules['cashback_pourcentage'] = 'nullable|numeric|min:0|max:100';
 
             if ($multi) {
                 $rules['tarifs.*.jour'] = 'required|string';
@@ -285,6 +286,13 @@ class EvenementController extends Controller
         $attributs['co_parrainage_pourcentage'] = $attributs['co_parrainage_actif']
             ? (float) $validated['co_parrainage_pourcentage']
             : null;
+        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
+        if ($attributs['co_parrainage_actif'] && $cashback >= (float) $attributs['co_parrainage_pourcentage']) {
+            throw ValidationException::withMessages([
+                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
+            ]);
+        }
+        $attributs['cashback_pourcentage'] = $attributs['co_parrainage_actif'] ? $cashback : 0;
 
         if ($request->hasFile('image')) {
             $attributs['image'] = $request->file('image')->store('evenements', 'public');
@@ -645,6 +653,7 @@ class EvenementController extends Controller
             'gratuit' => 'nullable|boolean',
             'co_parrainage_actif' => 'nullable|boolean',
             'co_parrainage_pourcentage' => "nullable|numeric|min:1|max:{$maxCoParrainage}|required_if:co_parrainage_actif,1",
+            'cashback_pourcentage' => 'nullable|numeric|min:0|max:100',
             'billetterie_plus_tard' => 'nullable|boolean',
             'billetterie_ouvre_le' => 'nullable|date',
         ], [
@@ -713,6 +722,13 @@ class EvenementController extends Controller
         $validated['co_parrainage_pourcentage'] = $validated['co_parrainage_actif']
             ? (float) $validated['co_parrainage_pourcentage']
             : null;
+        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
+        if ($validated['co_parrainage_actif'] && $cashback >= (float) $validated['co_parrainage_pourcentage']) {
+            throw ValidationException::withMessages([
+                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
+            ]);
+        }
+        $validated['cashback_pourcentage'] = $validated['co_parrainage_actif'] ? $cashback : 0;
 
         $datesData = $this->extraireDatesSupplementaires($request, $validated['date_event']);
         // Seuls les jours déjà scannés sont figés : tarifs et billets suivent le jour déplacé.
@@ -855,15 +871,24 @@ class EvenementController extends Controller
 
         $validated = $request->validate([
             'co_parrainage_pourcentage' => "required|numeric|min:1|max:{$maxCoParrainage}",
+            'cashback_pourcentage' => 'nullable|numeric|min:0|max:100',
         ], [
             'co_parrainage_pourcentage.required' => 'Indiquez la commission à reverser aux affiliés.',
             'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
             'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % ",
         ]);
 
+        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
+        if ($cashback >= (float) $validated['co_parrainage_pourcentage']) {
+            throw ValidationException::withMessages([
+                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
+            ]);
+        }
+
         $evenement->update([
             'co_parrainage_actif' => true,
             'co_parrainage_pourcentage' => (float) $validated['co_parrainage_pourcentage'],
+            'cashback_pourcentage' => $cashback,
         ]);
 
         return back()->with('success', 'Co-parrainage activé pour cet événement.');

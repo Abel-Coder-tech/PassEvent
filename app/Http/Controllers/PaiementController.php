@@ -208,8 +208,9 @@ class PaiementController extends Controller
         $sandbox = $this->fedapay->isSandbox();
 
         $commissionAcheteur = CommissionAcheteur::surCollection($groupTickets);
+        $cashbackAffiliation = round((float) $groupTickets->sum('cashback_montant'), 2);
 
-        return view('evenement-public.paiement', compact('ticket', 'publicKey', 'sandbox', 'montantTotal', 'commissionAcheteur', 'lignesCommande', 'nombreBillets'));
+        return view('evenement-public.paiement', compact('ticket', 'publicKey', 'sandbox', 'montantTotal', 'commissionAcheteur', 'cashbackAffiliation', 'lignesCommande', 'nombreBillets'));
     }
 
     // Accès au paiement via un lien signé (ex: ticket réservé depuis la file d'attente).

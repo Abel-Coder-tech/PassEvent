@@ -24,6 +24,27 @@ use Illuminate\Support\Facades\DB;
  */
 class AffiliationService
 {
+    /**
+     * Répartit le pot de commission entre l'affilié et l'acheteur.
+     * Le cashback est prélevé sur la commission, jamais en plus pour l'organisateur.
+     *
+     * @return array{brut: float, cashback: float, net: float, taux_net: float}
+     */
+    public static function repartir(float $base, float $tauxCommission, float $tauxCashback): array
+    {
+        $tauxCashback = max(0.0, min($tauxCashback, $tauxCommission));
+        $brut = round($base * $tauxCommission / 100, 2);
+        $cashback = round($base * $tauxCashback / 100, 2);
+        $net = round($brut - $cashback, 2);
+
+        return [
+            'brut' => $brut,
+            'cashback' => $cashback,
+            'net' => $net,
+            'taux_net' => round($tauxCommission - $tauxCashback, 2),
+        ];
+    }
+
     // Conservé pour compatibilité avec d'anciennes écritures si nécessaire.
     public const PART_PARRAINAGE_DIRECT = 20.0;
 
@@ -50,7 +71,7 @@ class AffiliationService
             return;
         }
 
-        $base = (float) $ticket->montant;
+        $base = (float) $ticket->montant + (float) $ticket->cashback_montant;
         if ($base <= 0) {
             return;
         }
@@ -78,8 +99,20 @@ class AffiliationService
             return;
         }
 
-        $montant = round($base * (float) $lien->pourcentage / 100, 2);
-        if ($montant <= 0) {
+        // Anti-auto-parrainage : pas de commission ni de cashback si l'acheteur
+        // est l'affilié lui-même.
+        $affiliate = $lien->affiliate;
+        if ($affiliate && $ticket->email_acheteur
+            && strtolower(trim((string) $ticket->email_acheteur)) === strtolower(trim((string) $affiliate->email))) {
+            return;
+        }
+
+        $repartition = self::repartir(
+            $base,
+            (float) $lien->pourcentage,
+            $evenement->cashbackPourcentage()
+        );
+        if ($repartition['net'] <= 0) {
             return;
         }
 
@@ -88,10 +121,11 @@ class AffiliationService
             $lien->affiliate_id,
             AffiliateCommission::TYPE_CO_PARRAINAGE,
             $base,
-            (float) $lien->pourcentage,
-            $montant,
+            $repartition['taux_net'],
+            $repartition['net'],
             $evenement,
-            $lien->id
+            $lien->id,
+            $repartition['cashback']
         );
     }
 
@@ -106,7 +140,8 @@ class AffiliationService
         float $pourcentage,
         float $montant,
         Evenement $evenement,
-        ?int $lienId
+        ?int $lienId,
+        float $cashbackMontant = 0
     ): void {
         $commission = AffiliateCommission::firstOrCreate(
             ['ticket_id' => $ticket->id, 'type' => $type],
@@ -117,6 +152,7 @@ class AffiliationService
                 'base_montant' => $baseMontant,
                 'pourcentage' => $pourcentage,
                 'montant' => $montant,
+                'cashback_montant' => $cashbackMontant,
                 'statut' => 'en_attente',
                 'disponible_le' => $this->dateMaturation($evenement),
             ]

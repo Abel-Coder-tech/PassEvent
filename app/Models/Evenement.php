@@ -67,6 +67,7 @@ class Evenement extends Model
         'commission_nouvelle_regle',
         'co_parrainage_actif',
         'co_parrainage_pourcentage',
+        'cashback_pourcentage',
         'max_agents_vente',
         'a_la_une',
         'a_la_une_ordre',
@@ -85,6 +86,7 @@ class Evenement extends Model
             'commission_nouvelle_regle' => 'boolean',
             'co_parrainage_actif' => 'boolean',
             'co_parrainage_pourcentage' => 'float',
+            'cashback_pourcentage' => 'float',
             'max_agents_vente' => 'integer',
             'a_la_une' => 'boolean',
             'a_la_une_ordre' => 'integer',
@@ -1049,6 +1051,11 @@ class Evenement extends Model
      * événements créés après sa mise en place. Les événements déjà présents
      * gardent l'ancien régime, à la charge de l'organisateur.
      */
+    public function cashbackPourcentage(): float
+    {
+        return (float) ($this->cashback_pourcentage ?? 0);
+    }
+
     public function commissionNouvelleRegle(): bool
     {
         // Attribut absent (schéma de test réduit ou objet non encore chargé) :
