@@ -339,7 +339,7 @@
       </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.lots-physiques.template.save', $lot) }}" enctype="multipart/form-data" id="formTemplate">
+    <form method="POST" action="{{ route('admin.lots-physiques.template.save', $lot) }}" enctype="multipart/form-data" id="formTemplate" data-loading="manual">
         @csrf
         <input type="hidden" name="qr_x" id="qr_x" value="{{ old('qr_x', $qrX ?? 0) }}">
         <input type="hidden" name="qr_y" id="qr_y" value="{{ old('qr_y', $qrY ?? 0) }}">

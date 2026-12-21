@@ -409,7 +409,7 @@
                 @csrf
                 <div class="d-flex flex-nowrap gap-3 align-items-center overflow-auto">
                     <label for="commission_physique" class="form-label small fw-semibold mb-0 flex-shrink-0" style="white-space:nowrap;">Commission des tickets physiques (%)</label>
-                    <input type="number" id="commission_physique" name="commission_physique" class="sa-form-control" style="width:180px; min-width:180px; flex:0 0 180px;" min="0" max="100" step="0.01" value="{{ old('commission_physique', $user->commission_physique) }}" placeholder="Défaut : 5 %">
+                    <input type="number" id="commission_physique" name="commission_physique" class="sa-form-control" style="width:180px; min-width:180px; flex:0 0 180px;" min="0" max="100" step="0.01" value="{{ old('commission_physique', $user->commission_physique) }}" placeholder="Défaut : grille 3 % / 2 %">
                     <button type="submit" class="sa-btn sa-btn-primary flex-shrink-0"><i class="bi bi-check-lg"></i> Mettre à jour</button>
                 </div>
             </form>

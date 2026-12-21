@@ -69,7 +69,9 @@ class EvenementPublicController extends Controller
     }
 
     private static function cleCategorie(string $valeur): string
-    {
+    { 
+        // Normalise une catégorie pour comparaison : minuscules, sans accents, espaces réduits, sans « s » final
+
         $v = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $valeur)), 'UTF-8');
         $v = strtr($v, ['é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','à'=>'a','â'=>'a','î'=>'i','ï'=>'i','ô'=>'o','û'=>'u','ù'=>'u','ü'=>'u','ç'=>'c']);
         return preg_replace('/(?<=\w)s$/u', '', $v);

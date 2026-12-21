@@ -41,7 +41,7 @@ class LotAutoConfirme extends Mailable
             view: 'emails.lot-auto-confirme',
             with: [
                 'lots' => $this->lots,
-                'total' => round((float) $this->lots->sum('montant_commission'), 2),
+                'total' => \App\Services\CommissionPhysique::totalPaiement($this->lots),
                 'premier' => $this->lots->first(),
             ],
         );

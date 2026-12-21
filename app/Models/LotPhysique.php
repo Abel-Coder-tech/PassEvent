@@ -14,6 +14,23 @@ class LotPhysique extends Model
     // Taux de commission par défaut des tickets physiques
     public const TAUX_AUTO = 5.0;
 
+    // Nouvelle grille : taux selon la capacité déclarée de l'événement.
+    public const SEUIL_GRAND_EVENEMENT = 500;
+
+    public const TAUX_PETIT_EVENEMENT = 3.0;
+
+    public const TAUX_GRAND_EVENEMENT = 2.0;
+
+    public const FORMAT_BRACELET = 'br';
+
+    public const PRIX_FEUILLE_A4 = 265.0;
+
+    public const PRIX_BRACELET_TYVEEK = 150.0;
+
+    // Taille maximale d'un visuel de ticket (10 Mo), partagée par le serveur et le navigateur.
+    public const TAILLE_MAX_TEMPLATE_OCTETS = 10485760;
+    public const TAILLE_MAX_TEMPLATE_KO = 10240;
+
     // Format de ticket sur mesure (dimensions personnalisées en mm)
     public const FORMAT_CUSTOM = 'custom';
 
@@ -41,6 +58,10 @@ class LotPhysique extends Model
         'evenement_id',
         'tarif_id',
         'commission_pourcentage',
+        'commission_tranches',
+        'commission_capacite_reference',
+        'commission_provisoire',
+        'commission_revisee_le',
         'nom',
         'quantite',
         'statut',
@@ -48,6 +69,8 @@ class LotPhysique extends Model
         'externe',
         'nom_evenement',
         'montant_commission',
+        'commission_ajustee',
+        'montant_impression',
         'email_reception',
         'fedapay_transaction_id',
         'reference_paiement',
@@ -144,8 +167,6 @@ class LotPhysique extends Model
         ],
     ];
 
-    public const FORMAT_BRACELET = 'br';
-
     // Position par défaut du QR (mm) : celle du format, sinon centrée dans le ticket
     public static function qrPositionDefaut(array $format, float $qrSize): array
     {
@@ -161,9 +182,15 @@ class LotPhysique extends Model
             'quantite' => 'integer',
             'download_count' => 'integer',
             'commission_pourcentage' => 'decimal:2',
+            'commission_tranches' => 'array',
             'auto_genere' => 'boolean',
             'externe' => 'boolean',
             'montant_commission' => 'decimal:2',
+            'commission_ajustee' => 'decimal:2',
+            'montant_impression' => 'decimal:2',
+            'commission_capacite_reference' => 'integer',
+            'commission_provisoire' => 'boolean',
+            'commission_revisee_le' => 'datetime',
             'transmis_at' => 'datetime',
             'qr_x' => 'float',
             'qr_y' => 'float',

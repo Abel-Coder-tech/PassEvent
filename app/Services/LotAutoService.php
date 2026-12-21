@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\LotAutoConfirme;
+use App\Services\CommissionPhysique;
 use App\Models\Log;
 use App\Models\LotPhysique;
 use App\Models\Message;
@@ -113,7 +114,7 @@ class LotAutoService
         $premier = $lots->first();
         $evenement = $premier->evenement;
         $organisateur = $premier->user;
-        $total = round((float) $lots->sum('montant_commission'), 2);
+        $total = CommissionPhysique::totalPaiement($lots);
 
         $detailLots = $lots->map(function ($lot) {
             $template = $lot->templatePresent() ? 'oui' : 'non';

@@ -22,7 +22,10 @@ class GoogleAuthController extends Controller
     {
         session(['google_cible' => 'affilie']);
 
-        return $this->socialite->driver('google')->redirectUrl(url('/auth/google/callback'))->redirect();
+        /** @var \Laravel\Socialite\Two\GoogleProvider $provider */
+        $provider = $this->socialite->driver('google');
+
+        return $provider->redirectUrl(url('/auth/google/callback'))->redirect();
     }
 
     // Redirige vers Google pour l'authentification OAuth
@@ -33,7 +36,10 @@ class GoogleAuthController extends Controller
         }
         session()->forget('google_cible'); // Parcours organisateur
         // Callback sur le même hôte que la visite (www ou non), sinon la session/state est perdue
-        return $this->socialite->driver('google')->redirectUrl(url('/auth/google/callback'))->redirect();
+        /** @var \Laravel\Socialite\Two\GoogleProvider $provider */
+        $provider = $this->socialite->driver('google');
+
+        return $provider->redirectUrl(url('/auth/google/callback'))->redirect();
     }
 
     // Traite le callback Google après authentification

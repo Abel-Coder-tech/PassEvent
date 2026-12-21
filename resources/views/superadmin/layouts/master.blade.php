@@ -812,5 +812,6 @@ function showToast(type,message){var c=document.getElementById('toast-container'
         </div>
     </div>
 </div>
+    @include('partials.loading-boutons')
 </body>
 </html>

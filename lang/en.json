@@ -535,5 +535,8 @@
     "POS + imprimante": "POS + printer",
     "QR unique": "Unique QR",
     "Imprimez vos tickets ou louez nos terminaux : chaque entrée est scannée via PaxAgent.": "Print your tickets or rent our terminals: every entry is scanned via PaxAgent.",
-    "Frais de service (4 %)": "Service fee (4%)"
+    "Frais de service (4 %)": "Service fee (4%)",
+    "Organisateur vérifié": "Verified organizer",
+    "Profil et pièces justificatives validés par PaxEvent": "Profile and supporting documents verified by PaxEvent",
+    "Vérifié": "Verified"
 }

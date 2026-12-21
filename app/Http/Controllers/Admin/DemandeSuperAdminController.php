@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\CommissionPhysique;
 use App\Http\Controllers\Controller;
 use App\Models\Evenement;
 use App\Models\LotPhysique;
@@ -57,6 +58,7 @@ class DemandeSuperAdminController extends Controller
             'commission_pourcentage' => 'nullable|numeric|min:0|max:100',
             'quantites' => 'nullable|array',
             'quantites.*' => 'nullable|integer|min:0|max:5000',
+            'avec_impression' => 'nullable|boolean',
             'cible_persona' => ['nullable', 'in:'.implode(',', array_keys(self::PERSONAS))],
             'canal_souhaite' => ['nullable', 'in:'.implode(',', array_keys(self::CANAUX))],
         ]);
@@ -115,6 +117,7 @@ class DemandeSuperAdminController extends Controller
     private function demanderQrCodes($user, ?Evenement $evenement, string $message, array $validated, Request $request)
     {
         $objet = self::OBJETS['ticket_physique'];
+        $avecImpression = $request->boolean('avec_impression');
 
         if (! $evenement) {
             return back()->withInput($request->input())
@@ -142,49 +145,87 @@ class DemandeSuperAdminController extends Controller
                 ->withErrors(['quantites' => 'Indiquez au moins une quantité de QR codes.']);
         }
 
-        $format = $this->validerTemplateDemande($request);
-
-        if ($format === null) {
+        $configs = $this->validerTemplateDemande($request);
+        if ($configs === null) {
             return back()->withInput($request->input())
-                ->withErrors(['format' => 'Les dimensions personnalisées doivent être comprises entre 30 et 200 mm.']);
+                ->withErrors(['formats' => 'Les dimensions personnalisées doivent être comprises entre 30 et 200 mm.']);
         }
 
         $tarifsNoms = $evenement->tarifs()->pluck('nom', 'id')->all();
         $message = self::formaterMessage($objet, $message, $tarifsNoms, $validated);
-
         $reference = LotPhysique::PREFIXE_DEMANDE.strtoupper(Str::random(10));
 
-        // Le visuel du ticket est enregistré une seule fois et appliqué à tous les lots de la demande
-        $templatePath = 'lot-templates/demande_'.$reference.'.'.$request->file('template_image')->getClientOriginalExtension();
-        $request->file('template_image')->storeAs('', $templatePath, 'public');
+        // Un visuel par type sélectionné, ou un seul visuel partagé.
+        $templates = [];
+        if ($configs['meme_image']) {
+            $chemin = 'lot-templates/demande_'.$reference.'.png';
+            $request->file('template_image')->storeAs('', $chemin, 'public');
+            foreach ($configs['formats'] as $config) {
+                $templates[$config['format']] = $chemin;
+            }
+        } else {
+            foreach ($configs['formats'] as $config) {
+                $chemin = 'lot-templates/demande_'.$reference.'_'.$config['format'].'.png';
+                $request->file($config['champ'])->storeAs('', $chemin, 'public');
+                $templates[$config['format']] = $chemin;
+            }
+        }
 
-        $tauxPhysique = $user->commissionPhysiquePourcentage();
+        $nouvelleRegle = $evenement->commissionNouvelleRegle();
+        $aOverride = $user->commission_physique !== null;
+        $tauxPhysique = $aOverride ? (float) $user->commission_physique : CommissionPhysique::tauxInitial($evenement);
+        $dejaGeneres = $nouvelleRegle ? CommissionPhysique::dejaGeneres($evenement->id) : 0;
 
-        $total = DB::transaction(function () use ($lignes, $evenement, $user, $reference, $format, $templatePath, $tauxPhysique) {
+        $total = DB::transaction(function () use ($lignes, $evenement, $user, $reference, $configs, $templates, $tauxPhysique, $nouvelleRegle, $avecImpression, &$dejaGeneres) {
             $total = 0;
             $lots = collect();
 
-            foreach ($lignes as $ligne) {
-                $commission = round((float) $ligne['tarif']->prix * ($tauxPhysique / 100) * $ligne['quantite'], 2);
-                $total += $commission;
+            foreach ($configs['formats'] as $config) {
+                $details = $config['format'] === LotPhysique::FORMAT_CUSTOM
+                    ? (LotPhysique::formatPersonnalise((float) $config['largeur_personnalisee'], (float) $config['hauteur_personnalisee'])
+                        ?? LotPhysique::FORMATS[$config['format']])
+                    : LotPhysique::FORMATS[$config['format']];
 
-                $lots->push(LotPhysique::create([
-                    'user_id' => $user->id,
-                    'evenement_id' => $evenement->id,
-                    'tarif_id' => $ligne['tarif']->id,
-                    'commission_pourcentage' => $tauxPhysique,
-                    'nom' => mb_substr('QR Code - '.$ligne['tarif']->nom, 0, 100),
-                    'quantite' => $ligne['quantite'],
-                    'statut' => LotPhysique::STATUT_ATTENTE_PAIEMENT,
-                    'auto_genere' => false, // Génération manuelle : QR positionnés par le super admin
-                    'montant_commission' => $commission,
-                    'email_reception' => $user->email,
-                    'reference_paiement' => $reference,
-                    'template_path' => $templatePath,
-                    'format' => $format['format'],
-                    'largeur_personnalisee' => $format['largeur_personnalisee'],
-                    'hauteur_personnalisee' => $format['hauteur_personnalisee'],
-                ]));
+                foreach ($lignes as $ligne) {
+                    $prixUnitaire = (float) $ligne['tarif']->prix;
+                    if ($nouvelleRegle) {
+                        $calcul = CommissionPhysique::pourLot($dejaGeneres, (int) $ligne['quantite'], $prixUnitaire);
+                        $dejaGeneres += (int) $ligne['quantite'];
+                    } else {
+                        $calcul = [
+                            'montant' => round($prixUnitaire * ($tauxPhysique / 100) * $ligne['quantite'], 2),
+                            'taux_effectif' => $tauxPhysique,
+                            'tranches' => null,
+                        ];
+                    }
+                    $commission = $calcul['montant'];
+                    $impression = $avecImpression
+                        ? CommissionPhysique::coutImpression($config['format'], $details, (int) $ligne['quantite'])
+                        : 0;
+                    $total += $commission + $impression;
+
+                    $lots->push(LotPhysique::create([
+                        'user_id' => $user->id,
+                        'evenement_id' => $evenement->id,
+                        'tarif_id' => $ligne['tarif']->id,
+                        'commission_pourcentage' => $calcul['taux_effectif'],
+                        'commission_tranches' => $calcul['tranches'],
+                        'commission_capacite_reference' => $evenement->capacite,
+                        'commission_provisoire' => false,
+                        'nom' => mb_substr('QR Code - '.$ligne['tarif']->nom.' - '.$details['label'], 0, 100),
+                        'quantite' => $ligne['quantite'],
+                        'statut' => LotPhysique::STATUT_ATTENTE_PAIEMENT,
+                        'auto_genere' => false,
+                        'montant_commission' => $commission,
+                        'montant_impression' => $impression,
+                        'email_reception' => $user->email,
+                        'reference_paiement' => $reference,
+                        'template_path' => $templates[$config['format']],
+                        'format' => $config['format'],
+                        'largeur_personnalisee' => $config['largeur_personnalisee'],
+                        'hauteur_personnalisee' => $config['hauteur_personnalisee'],
+                    ]));
+                }
             }
 
             app(ReservationLotPhysiqueService::class)->reserver($evenement, $lots);
@@ -192,7 +233,7 @@ class DemandeSuperAdminController extends Controller
             return $total;
         });
 
-        // Commande gratuite (tarifs à 0 F) : la demande est considered payée immédiatement
+    // Commande gratuite (tarifs à 0 F) : la demande est considered payée immédiatement
         if ($total <= 0) {
             $lots = LotPhysique::where('reference_paiement', $reference)->get();
             LotAutoService::confirmerLots($lots, 'GRATUIT-'.$reference);
@@ -207,60 +248,97 @@ class DemandeSuperAdminController extends Controller
     }
 
     // Template de la demande : image PNG du ticket + format (obligatoire, fourni dès la demande)
+    /**
+     * Valide un ou plusieurs types de tickets, chacun avec son visuel PNG.
+     * Le formulaire historique (modal) envoie encore `format` + `template_image` :
+     * il reste accepté comme un cas à un seul type.
+     */
     private function validerTemplateDemande(Request $request): ?array
     {
-        if ($erreur = UploadError::pour($request, 'template_image')) {
-            throw ValidationException::withMessages(['template_image' => $erreur]);
+        $formats = $request->input('formats', []);
+        if (! is_array($formats)) {
+            $formats = [];
+        }
+        if (empty($formats) && $request->filled('format')) {
+            $formats = [$request->input('format')];
+        }
+        $formats = array_values(array_unique(array_filter($formats)));
+
+        if (empty($formats)) {
+            throw ValidationException::withMessages(['formats' => 'Choisissez au moins un type de ticket.']);
         }
 
-        $validated = $request->validate([
-            'template_image' => ['required', 'image', 'mimes:png', 'max:10240'],
-            'format' => ['required', 'in:s1,s2,v1,v2,a5,br,custom'],
-            'largeur_personnalisee' => 'nullable|numeric|min:20|max:289',
-            'hauteur_personnalisee' => 'nullable|numeric|min:20|max:289',
-        ], [
-            'template_image.required' => 'Veuillez joindre votre image de ticket.',
-            'template_image.image' => 'Le fichier doit être une image.',
-            'template_image.mimes' => 'Format accepté : PNG uniquement.',
-            'template_image.max' => 'L\'image ne doit pas dépasser 10 Mo.',
-            'format.required' => 'Veuillez choisir un format.',
-            'format.in' => 'Format invalide.',
-        ]);
+        $autorises = array_keys(LotPhysique::FORMATS);
+        foreach ($formats as $format) {
+            if (! in_array($format, $autorises, true)) {
+                throw ValidationException::withMessages(['formats' => 'Type de ticket invalide : '.$format]);
+            }
+        }
 
-        $largeur = null;
-        $hauteur = null;
+        $memeImage = $request->boolean('meme_image');
+        $configs = [];
 
-        if ($validated['format'] === LotPhysique::FORMAT_CUSTOM) {
-            $validated = array_merge($validated, $request->validate([
-                'largeur_personnalisee' => 'required|numeric|min:20|max:289',
-                'hauteur_personnalisee' => 'required|numeric|min:20|max:289',
+        foreach ($formats as $formatCle) {
+            $champ = $memeImage ? 'template_image' : 'templates.'.$formatCle;
+
+            if ($erreur = UploadError::pour($request, $champ)) {
+                throw ValidationException::withMessages([$champ => $erreur]);
+            }
+
+            $request->validate([
+                $champ => ['required', 'image', 'mimes:png', 'max:'.LotPhysique::TAILLE_MAX_TEMPLATE_KO],
             ], [
-                'largeur_personnalisee.required' => 'Renseignez la largeur de votre ticket (mm).',
-                'hauteur_personnalisee.required' => 'Renseignez la hauteur de votre ticket (mm).',
-                'largeur_personnalisee.min' => 'La largeur doit être d\'au moins 20 mm (2 cm).',
-                'hauteur_personnalisee.min' => 'La hauteur doit être d\'au moins 20 mm (2 cm).',
-            ]));
+                $champ.'.required' => 'Veuillez joindre l\'image du type '.LotPhysique::FORMATS[$formatCle]['label'].'.',
+                $champ.'.image' => 'Le fichier doit être une image.',
+                $champ.'.mimes' => 'Format accepté : PNG uniquement.',
+                $champ.'.max' => 'L\'image ne doit pas dépasser 10 Mo.',
+            ]);
 
-            // Comme dans l'éditeur : le ticket doit tenir sur une feuille A4 (dans un sens ou l'autre)
-            if (! LotPhysique::tientSurA4((float) $validated['largeur_personnalisee'], (float) $validated['hauteur_personnalisee'])) {
+            $fichier = $request->file($champ);
+            if (! $fichier
+                || strtolower($fichier->getClientOriginalExtension()) !== 'png'
+                || $fichier->getMimeType() !== 'image/png'
+                || $fichier->getSize() > LotPhysique::TAILLE_MAX_TEMPLATE_OCTETS) {
                 throw ValidationException::withMessages([
-                    'largeur_personnalisee' => 'Ce ticket est plus grand qu\'une feuille A4 (28,9 × 20,2 cm au maximum, marges comprises).',
+                    $champ => 'Image invalide : PNG uniquement, 10 Mo maximum.',
                 ]);
             }
 
-            if (LotPhysique::formatPersonnalise((float) $validated['largeur_personnalisee'], (float) $validated['hauteur_personnalisee']) === null) {
-                return null;
+            $largeur = null;
+            $hauteur = null;
+
+            if ($formatCle === LotPhysique::FORMAT_CUSTOM) {
+                $request->validate([
+                    'largeur_personnalisee' => 'required|numeric|min:20|max:289',
+                    'hauteur_personnalisee' => 'required|numeric|min:20|max:289',
+                ], [
+                    'largeur_personnalisee.required' => 'Renseignez la largeur de votre ticket (mm).',
+                    'hauteur_personnalisee.required' => 'Renseignez la hauteur de votre ticket (mm).',
+                ]);
+
+                if (! LotPhysique::tientSurA4((float) $request->input('largeur_personnalisee'), (float) $request->input('hauteur_personnalisee'))) {
+                    throw ValidationException::withMessages([
+                        'largeur_personnalisee' => 'Ce ticket est plus grand qu\'une feuille A4 (28,9 × 20,2 cm au maximum, marges comprises).',
+                    ]);
+                }
+
+                if (LotPhysique::formatPersonnalise((float) $request->input('largeur_personnalisee'), (float) $request->input('hauteur_personnalisee')) === null) {
+                    return null;
+                }
+
+                $largeur = round((float) $request->input('largeur_personnalisee'), 1);
+                $hauteur = round((float) $request->input('hauteur_personnalisee'), 1);
             }
 
-            $largeur = round((float) $validated['largeur_personnalisee'], 1);
-            $hauteur = round((float) $validated['hauteur_personnalisee'], 1);
+            $configs[] = [
+                'format' => $formatCle,
+                'champ' => $champ,
+                'largeur_personnalisee' => $largeur,
+                'hauteur_personnalisee' => $hauteur,
+            ];
         }
 
-        return [
-            'format' => $validated['format'],
-            'largeur_personnalisee' => $largeur,
-            'hauteur_personnalisee' => $hauteur,
-        ];
+        return ['formats' => $configs, 'meme_image' => $memeImage];
     }
 
     // Envoie un email de notification à la boîte support technique

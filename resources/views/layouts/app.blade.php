@@ -880,7 +880,7 @@
                 <i class="bi bi-calendar-event"></i> Événements
             </a>
             <a href="{{ route('admin.lots-physiques.index') }}" class="nav-link {{ request()->routeIs('admin.lots-physiques.*') ? 'active' : '' }}">
-                <i class="bi bi-ticket-perforated-fill"></i> Vente physique
+                <i class="bi bi-ticket-perforated-fill"></i> Ticket physique
             </a>
             <a href="{{ route('ventes-manuelles.create') }}" class="nav-link {{ request()->routeIs('ventes-manuelles.*') ? 'active' : '' }}">
                 <i class="bi bi-bag"></i> Vente manuelle
@@ -1088,9 +1088,8 @@ function copierTexte(texte, apres) {
     {{-- Visite guidée : première connexion d'un organisateur, sur le tableau de bord --}}
     @if(request()->routeIs('dashboard') && auth()->user()->role !== 'super_admin'
         && ! session()->has('gestion')
-        && (auth()->user()->tutoriel_vu_le === null   // première connexion
-            || request()->boolean('visite')            // relancée depuis le menu du profil
-            || app()->isLocal()))                      // en local : à chaque actualisation, pour la tester
+        && (auth()->user()->tutoriel_vu_le === null   // première connexion seulement
+            || request()->boolean('visite')))         // ou relance explicite depuis le menu du profil
         @include('partials.tutoriel')
     @endif
 
@@ -1159,5 +1158,6 @@ function copierTexte(texte, apres) {
     </script>
 @endauth
 <script>document.documentElement.classList.remove('fouc');</script>
+    @include('partials.loading-boutons')
 </body>
 </html>

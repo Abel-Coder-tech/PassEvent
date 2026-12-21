@@ -9,6 +9,8 @@ use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CodePromoController extends Controller
 {
@@ -87,7 +89,7 @@ class CodePromoController extends Controller
 
         $tarifsData = $evenements->mapWithKeys(fn ($event) => [
             $event->id => $event->tarifs->where('statut', 'actif')
-                ->map(fn ($t) => ['id' => $t->id, 'label' => $t->getLabel()])->values(),
+                ->map(fn ($t) => ['id' => $t->id, 'label' => $t->getLabel(), 'prix' => (float) $t->prix])->values(),
         ]);
 
         $selectedEvent = $request->input('evenement_id');
@@ -101,16 +103,39 @@ class CodePromoController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            // Validation des champs pour la création de codes promo
             'evenement_id' => 'required|exists:evenement,id',
-            'tarif_id' => 'required|exists:tarifs,id',
+            'tarif_id' => ['required', Rule::exists('tarifs', 'id')->where(function ($q) use ($request) {
+                $q->where('evenement_id', $request->input('evenement_id'));
+            })],
             'type_reduction' => 'required|in:pourcentage,fixe',
-            'valeur_reduction' => 'required|numeric|min:0',
+            'valeur_reduction' => 'required|numeric|min:0.01',
             'prefixe' => 'nullable|string|max:10',
             'max_utilisations' => 'nullable|integer|min:1',
             'date_expiration' => 'nullable|date|after:now',
             'count' => 'nullable|integer|min:1|max:100',
+        ], [
+            "tarif_id.exists" => "Ce tarif n'appartient pas à l'événement choisi.",
+            "date_expiration.after" => "La date d'expiration doit être dans le futur.",
+            "count.max" => "Vous ne pouvez pas générer plus de 100 codes promo à la fois.",
+            "max_utilisations.min" => "Le nombre maximum d'utilisations doit être au moins 1.",
+            "count.min" => "Le nombre de codes promo à générer doit être au moins 1.",
+            "valeur_reduction.min" => "La valeur de la réduction doit être au moins 0.01.",
+            "evenement_id.exists" => "L'événement sélectionné n'existe pas.",
+            "type_reduction.in" => "Le type de réduction doit être soit 'pourcentage' soit 'fixe'.",
         ]);
+
+        // Règles précises selon le type de réduction.
+        $tarif = Tarif::findOrFail($validated['tarif_id']);
+        if ($validated['type_reduction'] === 'pourcentage' && (float) $validated['valeur_reduction'] > 100) {
+            throw ValidationException::withMessages([
+                'valeur_reduction' => 'Le pourcentage ne peut pas dépasser 100 %.',
+            ]);
+        }
+        if ($validated['type_reduction'] === 'fixe' && (float) $validated['valeur_reduction'] > (float) $tarif->prix) {
+            throw ValidationException::withMessages([
+                'valeur_reduction' => 'La réduction ne peut pas dépasser le prix du tarif ('.number_format((float) $tarif->prix, 0, ',', ' ').' F).',
+            ]);
+        }
 
         // Vérifie que l'événement existe et qu'il appartient à l'utilisateur connecté avant d'autoriser l'action.
         $evenement = Evenement::findOrFail($validated['evenement_id']);

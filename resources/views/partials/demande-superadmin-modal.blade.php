@@ -192,7 +192,7 @@
                         <div id="demande_info_commission" class="mt-2" style="display:none;">
                             <div class="alert alert-info py-2 px-3 mb-0" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                Commission tickets physiques : <strong>5 %</strong>, à votre charge. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
+                                Commission tickets physiques : <strong>3 %</strong> (moins de 500 personnes) ou <strong>2 %</strong> (à partir de 500), à votre charge, ainsi que les frais d'impression si vous l'avez demandée. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
                             </div>
                         </div>
                         </section>
@@ -243,7 +243,7 @@
 
                         <div class="alert alert-info py-2 px-3 mb-0 mt-2" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                             <i class="bi bi-info-circle me-1"></i>
-                            <strong>5 %</strong> du prix du ticket, payés via FedaPay. Les QR codes sont posés après confirmation.
+                            <strong>3 %</strong> du prix du ticket (2 % à partir de 500 personnes) + frais d'impression si demandée, payés via FedaPay. Les QR codes sont posés après confirmation.
                         </div>
                     </div>
                 </div>
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const OBJET_QR = 'ticket_physique';
     const OBJET_EVENEMENT = ['ticket_physique', 'reduction_commission', 'augmentation_agents', 'evenement_a_la_une', 'booster_promouvoir'];
-    const TAILLE_MAX_FICHIER = 10 * 1024 * 1024;
+    const TAILLE_MAX_FICHIER = {{ \App\Models\LotPhysique::TAILLE_MAX_TEMPLATE_OCTETS }};
 
     const ERREURS_CHAMPS = {
         demande_objet: 'err_objet',
@@ -467,13 +467,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const nom = (fichier.name || '').toLowerCase();
         if (!nom.endsWith('.png') || (fichier.type && fichier.type !== 'image/png')) {
             erreur('err_template_image', 'Format accepté : PNG uniquement. Veuillez importer une image PNG.');
-            demandeTemplateImage.value = '';
             return false;
         }
 
         if (fichier.size > TAILLE_MAX_FICHIER) {
             erreur('err_template_image', 'L\'image ne doit pas dépasser 10 Mo.');
-            demandeTemplateImage.value = '';
             return false;
         }
 

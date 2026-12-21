@@ -7,6 +7,7 @@ use App\Models\Evenement;
 use App\Models\LotPhysique;
 use App\Models\Tarif;
 use App\Models\Ticket;
+use App\Services\CommissionPhysique;
 use App\Services\TicketStatisticsService;
 use App\Services\LotAutoService;
 use App\Services\PaymentMonitoringService;
@@ -81,7 +82,9 @@ class LotPhysiqueController extends Controller
         return view('admin.lots-physiques.assistant', [
             'mode' => $mode,
             'evenementsAuto' => $this->evenementsAuto($user),
-            'tauxCommission' => $user->commissionPhysiquePourcentage(),
+            'tauxCommission' => $user->commission_physique !== null
+                ? (float) $user->commission_physique
+                : \App\Models\LotPhysique::TAUX_PETIT_EVENEMENT,
             'emailDefaut' => $user->email,
         ]);
     }
@@ -97,12 +100,18 @@ class LotPhysiqueController extends Controller
             ->get()
             ->filter(fn ($e) => $e->tarifs->contains(fn ($t) => $t->statut === 'actif'))
             ->values()
-            ->map(function ($evenement) {
+            ->map(function ($evenement) use ($user) {
                 $actifs = $evenement->tarifs->where('statut', 'actif')->values();
 
                 return [
                     'id' => $evenement->id,
                     'titre' => $evenement->titre,
+                    'capacite' => (int) $evenement->capacite,
+                    'nouvelle_regle' => $evenement->commissionNouvelleRegle(),
+                    'deja_generes' => $evenement->commissionNouvelleRegle() ? \App\Services\CommissionPhysique::dejaGeneres($evenement->id) : 0,
+                    'taux' => $user->commission_physique !== null
+                        ? (float) $user->commission_physique
+                        : \App\Services\CommissionPhysique::tauxInitial($evenement),
                     'date_event' => optional($evenement->date_event)->format('d/m/Y'),
                     'gratuit' => (bool) $evenement->gratuit,
                     'tarifs' => $actifs->map(fn ($t) => [
@@ -125,6 +134,7 @@ class LotPhysiqueController extends Controller
             'quantites' => 'required|array|min:1',
             'quantites.*' => 'integer|min:0|max:2000',
             'email_reception' => 'nullable|email|max:191',
+            'avec_impression' => 'nullable|boolean',
         ], [
             'email_reception.email' => 'L\'email de réception doit être une adresse valide.',
             'quantites.*.max' => 'Maximum 2000 tickets par tarif.',
@@ -172,23 +182,49 @@ class LotPhysiqueController extends Controller
 
         $reference = 'LOTAUTO-'.strtoupper(Str::random(10));
         $emailReception = trim($data['email_reception'] ?? '') !== '' ? $data['email_reception'] : $user->email;
+        // Génération en autonomie : l'organisateur imprime lui-même ses planches.
+        // L'option d'impression payante est réservée à la demande auprès de l'équipe.
+        $avecImpression = false;
 
-        $tauxAuto = $user->commissionPhysiquePourcentage();
+        $nouvelleRegle = $evenement->commissionNouvelleRegle();
+        $aOverride = $user->commission_physique !== null;
+        $tauxHistorique = $aOverride ? (float) $user->commission_physique : CommissionPhysique::tauxInitial($evenement);
+        $dejaGeneres = $nouvelleRegle ? CommissionPhysique::dejaGeneres($evenement->id) : 0;
+        $formatAuto = LotPhysique::FORMATS['s1'];
 
-        DB::transaction(function () use ($lignes, $evenement, $user, $reference, $emailReception, $tauxAuto) {
+        DB::transaction(function () use ($lignes, $evenement, $user, $reference, $emailReception, $tauxHistorique, $nouvelleRegle, $formatAuto, $avecImpression, &$dejaGeneres) {
             $lots = collect();
 
             foreach ($lignes as $ligne) {
+                $prixUnitaire = (float) $ligne['tarif']->prix;
+                if ($nouvelleRegle) {
+                    $calcul = CommissionPhysique::pourLot($dejaGeneres, (int) $ligne['quantite'], $prixUnitaire);
+                    $dejaGeneres += (int) $ligne['quantite'];
+                } else {
+                    $calcul = [
+                        'montant' => round($prixUnitaire * ($tauxHistorique / 100) * $ligne['quantite'], 2),
+                        'taux_effectif' => $tauxHistorique,
+                        'tranches' => null,
+                    ];
+                }
+
                 $lots->push(LotPhysique::create([
                     'user_id' => $user->id,
                     'evenement_id' => $evenement->id,
                     'tarif_id' => $ligne['tarif']->id,
-                    'commission_pourcentage' => $tauxAuto,
+                    'commission_pourcentage' => $calcul['taux_effectif'],
+                    'commission_tranches' => $calcul['tranches'],
+                    'commission_capacite_reference' => $evenement->capacite,
+                    'commission_provisoire' => false,
+                    'format' => 's1',
                     'nom' => mb_substr('QR Auto - '.$ligne['tarif']->nom, 0, 100),
                     'quantite' => $ligne['quantite'],
                     'statut' => LotPhysique::STATUT_ATTENTE_PAIEMENT,
                     'auto_genere' => true,
-                    'montant_commission' => round((float) $ligne['tarif']->prix * ($tauxAuto / 100) * $ligne['quantite'], 2),
+                    'montant_commission' => $calcul['montant'],
+                    'montant_impression' => $avecImpression
+                        ? CommissionPhysique::coutImpression('s1', $formatAuto, (int) $ligne['quantite'])
+                        : 0,
                     'email_reception' => $emailReception,
                     'reference_paiement' => $reference,
                 ]));
@@ -197,7 +233,7 @@ class LotPhysiqueController extends Controller
             app(ReservationLotPhysiqueService::class)->reserver($evenement, $lots);
         });
 
-        $total = round(collect($lignes)->sum(fn ($l) => (float) $l['tarif']->prix * ($tauxAuto / 100) * $l['quantite']), 2);
+        $total = CommissionPhysique::totalPaiement(LotPhysique::where('reference_paiement', $reference)->get());
 
         if ($total > 0) {
             $paymentMonitoring->record(
@@ -257,12 +293,24 @@ class LotPhysiqueController extends Controller
                 ->with('success', 'Cette commande a déjà été payée. Vos planches sont disponibles ci-dessous.');
         }
 
-        $total = round((float) $lots->sum('montant_commission'), 2);
+        $total = CommissionPhysique::totalPaiement($lots);
         $publicKey = app(\App\Services\FedapayService::class)->getPublicKey();
         $sandbox = app(\App\Services\FedapayService::class)->isSandbox();
         $estDemande = $premier->estUneDemande();
+        $evenement = $premier->evenement;
+        $imageUrl = $premier->template_path ? $premier->template_url : null;
+        $evenementTitre = $evenement?->titre ?? 'Votre événement';
+        $nombreBillets = (int) $lots->sum('quantite');
+        $dateLieu = trim(implode(' · ', array_filter([
+            $evenement?->date_event?->isoFormat('dddd D MMMM YYYY'),
+            $evenement?->date_event?->format('H:i'),
+            $evenement?->lieu,
+        ])));
 
-        return view('admin.lots-physiques.paiement', compact('lots', 'total', 'reference', 'publicKey', 'sandbox', 'estDemande'));
+        return view('admin.lots-physiques.paiement', compact(
+            'lots', 'total', 'reference', 'publicKey', 'sandbox', 'estDemande',
+            'imageUrl', 'evenementTitre', 'nombreBillets', 'dateLieu'
+        ));
     }
 
     // Télécharge la planche de QR codes (3 téléchargements max, lot transmis requis)
@@ -399,6 +447,15 @@ class LotPhysiqueController extends Controller
             return back()->withInput()->withErrors(['template_image' => $erreur]);
         }
 
+        if ($request->hasFile('template_image')) {
+            $fichier = $request->file('template_image');
+            if (strtolower($fichier->getClientOriginalExtension()) !== 'png'
+                || $fichier->getMimeType() !== 'image/png'
+                || $fichier->getSize() > LotPhysique::TAILLE_MAX_TEMPLATE_OCTETS) {
+                return back()->withInput()->withErrors(['template_image' => 'Image invalide : PNG uniquement, 10 Mo maximum.']);
+            }
+        }
+
         $hasTemplate = $lot->template_path && Storage::disk('public')->exists($lot->template_path);
 
         $rules = [
@@ -412,7 +469,7 @@ class LotPhysiqueController extends Controller
             'template_zoom' => 'nullable|numeric|min:70|max:150',
         ];
         $rules['template_image'] = $request->hasFile('template_image')
-            ? ['image', 'mimes:png', 'max:10240']
+            ? ['image', 'mimes:png', 'max:'.LotPhysique::TAILLE_MAX_TEMPLATE_KO]
             : ($hasTemplate ? ['nullable'] : ['required']);
 
         $validated = $request->validate($rules, [

@@ -110,11 +110,11 @@ class AgentAuthController extends Controller
             // Révoque le token courant et le token de scan du même appareil.
             $current = $agent->currentAccessToken();
             if ($current) {
-                $current->delete();
+                $agent->tokens()->where('id', $current->id)->delete();
             }
             foreach ($agent->tokens()->get() as $token) {
                 if (SessionMarker::correspond(SessionMarker::cleDepuis($token), $cle)) {
-                    $token->delete();
+                    $agent->tokens()->where('id', $token->id)->delete();
                 }
             }
         }

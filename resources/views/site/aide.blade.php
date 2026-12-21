@@ -460,7 +460,7 @@
                                     <li>Le jour J, scannez le QR code de chaque ticket à l'entrée comme un ticket en ligne.</li>
                                 </ol>
                                 <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:0.6rem 0.75rem;font-size:0.82rem;color:#856404;">
-                                    <i class="bi bi-exclamation-triangle me-1"></i> Les tickets physiques ne comptent pas dans la capacité de votre événement. Un ticket annulé (erreur d'impression) est bloqué au scan. La commission y afférente est suivie séparément.
+                                    <i class="bi bi-exclamation-triangle me-1"></i> Les tickets physiques ne comptent pas dans la capacité de votre événement. Un ticket annulé (erreur d'impression) est bloqué au scan. La commission y afférente est suivie séparément : 3 % du prix du billet pour les événements de moins de 500 personnes, 2 % à partir de 500 (taux provisoire révisé à 3 % si moins de 500 billets sont réellement générés).
                                 </div>
                             </div>
                         </div>

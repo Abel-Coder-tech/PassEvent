@@ -371,6 +371,12 @@
                             </div>
                         </div>
                         <div class="wz-gauge"><span>Total des places</span><span id="wz-jauge-mono"></span></div>
+                        <div id="wz-repartition-alerte" class="wz-alert mt-2 d-none">
+                            <span id="wz-repartition-texte"></span>
+                            <button type="button" class="btn btn-sm mt-2" id="wz-repartir" style="border:1px solid var(--violet);color:var(--violet);border-radius:8px;font-weight:600;">
+                                <i class="bi bi-magic me-1"></i> Répartir le reste
+                            </button>
+                        </div>
                     </div>
 
                     <div id="wz-billets-multi" class="d-none">
@@ -718,9 +724,17 @@
         if (!estMulti()) {
             const total = etat.tarifsUnique.reduce((s, t) => s + num(t.qte), 0);
             const ok = total <= capacite();
+            const reste = Math.max(0, capacite() - total);
             const el = $('#wz-jauge-mono');
-            el.textContent = total + ' / ' + capacite() + ' places' + (ok ? '' : ' · dépassement');
+            el.textContent = total + ' / ' + capacite() + ' places' + (ok ? (reste > 0 ? ' · ' + reste + ' non réparties' : '') : ' · dépassement');
             el.className = ok ? 'wz-ok' : 'wz-ko';
+            const alerte = $('#wz-repartition-alerte');
+            if (ok && reste > 0) {
+                $('#wz-repartition-texte').textContent = reste + ' place(s) ne sont attribuées à aucun billet : elles ne pourront pas être vendues.';
+                alerte.classList.remove('d-none');
+            } else {
+                alerte.classList.add('d-none');
+            }
             return;
         }
 
@@ -808,6 +822,8 @@
                 .concat(etat.tarifsJours.filter((t) => t.jourId === 'pack').map((t) => style='Pack : ' + nomTarif(t) + ' · ' + fmtPrix(t.prix) + ' · ' + num(t.qte) + ' places'));
         } else {
             billets = etat.tarifsUnique.map((t) => nomTarif(t) + ' · ' + fmtPrix(t.prix) + ' · ' + num(t.qte) + ' places');
+            const resteMono = Math.max(0, capacite() - etat.tarifsUnique.reduce((s, t) => s + num(t.qte), 0));
+            if (resteMono > 0) billets.push(resteMono + ' place(s) non réparties sur ' + capacite());
             if ($('#generer_vip').checked) billets.push('VIP automatique au double du premier prix');
         }
         const capacites = multi && !memeCapacite()
@@ -974,6 +990,15 @@
         const cible = ev.target.closest('button');
         if (!cible) return;
 
+        if (cible.id === 'wz-repartir') {
+            const reste = Math.max(0, capacite() - etat.tarifsUnique.reduce((s, t) => s + num(t.qte), 0));
+            const cibleTarif = etat.tarifsUnique[0];
+            if (reste > 0 && cibleTarif) {
+                cibleTarif.qte = String(num(cibleTarif.qte) + reste);
+                rendreBillets(); sauvegarder();
+            }
+            return;
+        }
         if (cible.dataset.aller) { allerAvecGarde(cible.dataset.aller); return; }
         if (cible.id === 'wz-prec') { const v = etapesVisibles(); allerA(v[Math.max(0, v.indexOf(courante) - 1)]); return; }
         if (cible.id === 'wz-suiv') {

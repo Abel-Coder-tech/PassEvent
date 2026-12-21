@@ -125,10 +125,15 @@
         document.body.style.overflow = '';
         removeEventListener('resize', placer);
         removeEventListener('keydown', clavier);
-        fetch(URL_FIN, {
+        const options = {
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
             keepalive: true,
+        };
+        // On s'assure que la visite est bien marquée comme vue côté serveur :
+        // un échec réseau ne doit pas la faire réapparaître à la prochaine connexion.
+        fetch(URL_FIN, options).catch(() => {
+            setTimeout(() => fetch(URL_FIN, options).catch(() => {}), 800);
         });
     }
 

@@ -8,6 +8,7 @@ use App\Models\Ticket;
 use App\Support\PerPage;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
 class LogController extends Controller
@@ -25,8 +26,8 @@ class LogController extends Controller
             ->where('created_at', '>=', $startDate);
 
         // Restreint aux événements de l'organisateur sauf pour le super admin
-        if (auth()->user()->role !== 'super_admin') {
-            $query->whereHas('ticket.evenement', fn ($q) => $q->where('user_id', auth()->id()));
+        if (Auth::user()->role !== 'super_admin') {
+            $query->whereHas('ticket.evenement', fn ($q) => $q->where('user_id', Auth::id()));
         }
 
         if ($type) {
@@ -70,8 +71,8 @@ class LogController extends Controller
         $log = Log::with(['ticket.evenement', 'ticket.tarif'])->findOrFail($id);
 
         // Vérification de propriété (sauf super admin)
-        if (auth()->user()->role !== 'super_admin') {
-            if (! $log->ticket || ! $log->ticket->evenement || $log->ticket->evenement->user_id !== auth()->id()) {
+        if (Auth::user()->role !== 'super_admin') {
+            if (! $log->ticket || ! $log->ticket->evenement || $log->ticket->evenement->user_id !== Auth::id()) {
                 abort(403);
             }
         }
@@ -108,8 +109,8 @@ class LogController extends Controller
             ->delivrables();
 
         // Restreint aux événements de l'organisateur connecté (sauf super admin)
-        if (auth()->user()->role !== 'super_admin') {
-            $ticketQuery->whereHas('evenement', fn ($q) => $q->where('user_id', auth()->id()));
+        if (Auth::user()->role !== 'super_admin') {
+            $ticketQuery->whereHas('evenement', fn ($q) => $q->where('user_id', Auth::id()));
         }
 
         $ticket = $ticketQuery->with('evenement')->first();
@@ -170,8 +171,8 @@ class LogController extends Controller
     {
         $baseQuery = Log::where('created_at', '>=', $startDate);
 
-        if (auth()->user()->role !== 'super_admin') {
-            $baseQuery->whereHas('ticket.evenement', fn ($q) => $q->where('user_id', auth()->id()));
+        if (Auth::user()->role !== 'super_admin') {
+            $baseQuery->whereHas('ticket.evenement', fn ($q) => $q->where('user_id', Auth::id()));
         }
 
         $clone = fn () => clone $baseQuery;

@@ -343,5 +343,6 @@
     <script src="/assets/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
     <script>document.documentElement.classList.remove('fouc');</script>
+    @include('partials.loading-boutons')
 </body>
 </html>

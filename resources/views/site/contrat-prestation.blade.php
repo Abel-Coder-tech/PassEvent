@@ -273,7 +273,7 @@ h3 {
     <h3>ARTICLE 6 : COMMISSIONS</h3>
     <ul>
         <li>Pour chaque e-ticket vendu, les frais de commission d'un taux de <strong>{{ number_format($commission_eticket, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket sont intégralement supportés par l'acheteur, en sus du prix affiché ; aucune commission n'est prélevée sur les recettes de l'Organisateur au titre des e-tickets, sauf pour les ventes manuelles en espèces où elle reste à sa charge ;</li>
-        <li>Pour chaque ticket physique généré, les frais de commission d'un taux de <strong>{{ number_format($commission_physique, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket sont à la charge de l'Organisateur.</li>
+        <li>Pour chaque ticket physique généré, les frais de commission sont à la charge de l'Organisateur : <strong>3 %</strong> de la valeur nominale du ticket si la capacité déclarée de l'événement est inférieure à 500 personnes, <strong>2 %</strong> si elle est de 500 personnes ou plus. Le taux de 2 % est provisoire : si moins de 500 billets physiques sont réellement générés à la clôture de l'événement, le taux de 3 % est appliqué et l'écart est déduit du solde retirable. Un taux spécifique peut être fixé par le superadmin pour tenir compte d'exceptions.</li>
     </ul>
     <p style="font-size: 10px; color: #333;">Les événements créés avant la mise à jour du 17/12/2026 restent soumis à l'ancien régime (commission à la charge de l'Organisateur). Les taux ci-dessus sont ceux en vigueur à la date de génération du présent contrat ({{ now()->format('d/m/Y') }}).</p>
 

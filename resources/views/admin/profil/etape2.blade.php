@@ -61,7 +61,7 @@
             <p style="font-size:0.9rem;color:var(--gris-fonce);margin:0;">Complétez votre profil pour pouvoir créer et gérer des événements.</p>
         </div>
 
-        <form id="step2-form" method="POST" action="{{ route('profil.post-step2') }}" enctype="multipart/form-data" novalidate>
+        <form id="step2-form" data-loading="manual" method="POST" action="{{ route('profil.post-step2') }}" enctype="multipart/form-data" novalidate>
             @csrf
             <div class="row g-3 mb-4">
                 <div class="col-4">

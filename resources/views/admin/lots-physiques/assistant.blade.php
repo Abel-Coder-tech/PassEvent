@@ -46,9 +46,12 @@
     .recap-ligne{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px dashed var(--ligne);font-size:.88rem}
     .recap-ligne:last-child{border-bottom:none}
     .total-block{background:linear-gradient(135deg,rgba(84,38,128,.06),rgba(124,58,237,.06));border-radius:12px;padding:.8rem 1rem}
+.wz-format-check{display:flex;align-items:center;gap:.5rem;padding:.55rem .6rem;border:1.5px solid var(--ligne);border-radius:10px;cursor:pointer;font-size:.82rem;background:#fff}
+.wz-format-check:hover{border-color:var(--violet-clair)}
+.wz-format-check input{accent-color:var(--violet);flex-shrink:0}
 </style>
 
-<form method="POST" id="formAssistant" enctype="multipart/form-data" novalidate
+<form method="POST" id="formAssistant" data-loading="manual" enctype="multipart/form-data" novalidate
       action="{{ $demande ? route('demande-superadmin.store') : route('admin.lots-physiques.commander') }}">
     @csrf
     @if($demande)<input type="hidden" name="objet" value="ticket_physique">@endif
@@ -59,10 +62,8 @@
         <nav class="wz-side" aria-label="Étapes">
             <button type="button" class="wz-stepbtn" data-aller="evenement"><span class="wz-dot" data-dot>1</span><span>Événement</span></button>
             <button type="button" class="wz-stepbtn" data-aller="quantites"><span class="wz-dot" data-dot>2</span><span>Quantités</span></button>
-            @if($demande)
             <button type="button" class="wz-stepbtn" data-aller="template"><span class="wz-dot" data-dot>3</span><span>Template</span></button>
-            @endif
-            <button type="button" class="wz-stepbtn" data-aller="recap"><span class="wz-dot" data-dot>{{ $demande ? 4 : 3 }}</span><span>Récapitulatif</span></button>
+            <button type="button" class="wz-stepbtn" data-aller="recap"><span class="wz-dot" data-dot>4</span><span>Récapitulatif</span></button>
         </nav>
 
         <div class="wz-main">
@@ -112,9 +113,10 @@
             <section class="wz-step d-none" data-etape="quantites">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
                     <p class="text-muted small mb-0">Pour <strong id="qtesEventTitre"></strong></p>
-                    <small class="text-muted">Commission : <strong>{{ number_format($tauxCommission, 1, ',', '') }} %</strong> du prix du billet</small>
+                    <small class="text-muted">Commission : <strong>{{ number_format($tauxCommission, 1, ',', '') }} %</strong> du prix du billet (grille 3 % / 2 %, taux confirmé à la clôture)</small>
                 </div>
                 <div id="tarifsListe"></div>
+                <div id="erreurQuantites" class="text-danger small mt-2 d-none" role="alert"></div>
                 <div class="d-flex justify-content-between align-items-center pt-2 mt-1 border-top">
                     <span class="small text-muted"><strong id="totalBillets" class="text-dark">0</strong> billet(s)</span>
                     <span class="small">Total à payer : <strong id="totalPayer" style="font-size:1.15rem;color:var(--violet);">0 F</strong></span>
@@ -131,41 +133,82 @@
             @if($demande)
             <section class="wz-step d-none" data-etape="template">
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Image de votre ticket (PNG, 10 Mo max.)</label>
-                    <input type="file" name="template_image" id="templateImage" class="form-control form-control-sm" accept="image/png">
-                    <div class="form-text">Le QR code est positionné par notre équipe.</div>
-                    <div class="text-danger small mt-1 d-none" id="errTemplate"></div>
-                </div>
-                <div class="row g-2 mb-3">
-                    <div class="col-12">
-                        <label class="form-label small fw-semibold">Format du ticket</label>
-                        <select name="format" id="format" class="form-select form-select-sm">
-                            @foreach(['s1' => 'Standard (14×5)', 's2' => 'Standard 2 (14×7)', 'v1' => 'VIP (18×7)', 'v2' => 'VIP 2 (9,9×7)', 'a5' => 'A5 (21 × 14,8)', 'br' => 'Bracelet (22×1,9)', 'custom' => 'Personnalisé'] as $val => $lib)
-                            <option value="{{ $val }}" @selected(old('format') === $val)>{{ $lib }}</option>
-                            @endforeach
-                        </select>
+                    <label class="form-label small fw-semibold">Types de tickets souhaités</label>
+                    <div class="row g-2">
+                        @foreach(\App\Models\LotPhysique::FORMATS as $val => $details)
+                        <div class="col-6 col-md-4">
+                            <label class="wz-format-check">
+                                <input type="checkbox" class="format-check" name="formats[]" value="{{ $val }}" @checked($val === 's1')>
+                                <span>{{ $details['label'] }}</span>
+                            </label>
+                        </div>
+                        @endforeach
                     </div>
-                    <div class="col-6 d-none" data-custom>
+                    <div class="form-text mt-1" id="indiceTypes">Sélectionnez un type par tarif choisi à l’étape précédente.</div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="memeImage" name="meme_image" value="1">
+                    <label class="form-check-label small" for="memeImage">Utiliser le même visuel pour tous les tarifs sélectionnés</label>
+                </div>
+
+                @foreach(\App\Models\LotPhysique::FORMATS as $val => $details)
+                <div class="mb-3 template-par-type" data-template="{{ $val }}" @if($val !== 's1') style="display:none;" @endif>
+                    <label class="form-label small fw-semibold">Image — {{ $details['label'] }} <span class="text-muted fw-normal">(PNG, 10 Mo max.)</span></label>
+                    <input type="file" name="templates[{{ $val }}]" id="template_{{ $val }}" class="form-control form-control-sm template-input" data-format="{{ $val }}" accept="image/png">
+                </div>
+                @endforeach
+
+                <div id="templateCommun" class="mb-3" style="display:none;">
+                    <label class="form-label small fw-semibold">Image du ticket <span class="text-muted fw-normal">(PNG, 10 Mo max.)</span></label>
+                    <input type="file" name="template_image" id="templateImage" class="form-control form-control-sm" accept="image/png">
+                </div>
+                <div class="text-danger small mt-1 d-none" id="errTemplate"></div>
+
+                <div class="row g-2 mb-3 d-none" data-custom>
+                    <div class="col-6">
                         <label class="form-label small fw-semibold">Largeur (mm)</label>
                         <input type="number" name="largeur_personnalisee" id="largeur" class="form-control form-control-sm" min="30" max="200" step="0.1" value="{{ old('largeur_personnalisee') }}">
                     </div>
-                    <div class="col-6 d-none" data-custom>
+                    <div class="col-6">
                         <label class="form-label small fw-semibold">Hauteur (mm)</label>
                         <input type="number" name="hauteur_personnalisee" id="hauteur" class="form-control form-control-sm" min="30" max="200" step="0.1" value="{{ old('hauteur_personnalisee') }}">
                     </div>
                 </div>
+
+                <label class="d-flex align-items-start gap-2 mb-3 p-3" for="chkImpression" style="border:1.5px solid #e5e0ea;border-radius:12px;cursor:pointer;background:#fff;">
+                    <input type="checkbox" class="form-check-input mt-1" id="chkImpression" name="avec_impression" value="1" style="flex-shrink:0;">
+                    <span>
+                        <span class="fw-semibold d-block small">Je souhaite l'impression de mes tickets</span>
+                        <span class="text-muted" style="font-size:.78rem;">Papier 265 F/planche A4 · Bracelet Tyvek 150 F/l'unité.</span>
+                    </span>
+                </label>
+                <div id="recapImpressionDetail" class="small mb-3 d-none" style="background:rgba(84,38,128,.06);border-radius:10px;padding:.6rem .8rem;"></div>
+
                 <div>
                     <label class="form-label small fw-semibold">Message <span class="text-muted fw-normal">(facultatif)</span></label>
                     <textarea name="message" class="form-control form-control-sm" rows="3" maxlength="2000">{{ old('message') }}</textarea>
+                </div>
+            </section>
+            @else
+            <section class="wz-step d-none" data-etape="template">
+                <h2 class="wz-h">Template</h2>
+                <p class="wz-sub">Vos planches seront générées avec le template standard PaxEvent.</p>
+                <div class="alert alert-light border py-3 px-3 mb-0 small" style="font-size:.85rem;">
+                    <i class="bi bi-info-circle me-1"></i> Après le paiement, vous pourrez personnaliser la position du QR code depuis l'éditeur de template de chaque lot.
                 </div>
             </section>
             @endif
 
             {{-- Étape : récapitulatif --}}
             <section class="wz-step d-none" data-etape="recap">
+                <div id="recapApercu" class="mb-3 text-center d-none">
+                    <img id="recapApercuImg" alt="Aperçu du ticket" style="max-height:150px;max-width:100%;border:1px solid #e5e0ea;border-radius:10px;background:#fff;">
+                    <div id="recapTemplate" class="small text-muted mt-1"></div>
+                </div>
                 <div class="small text-muted mb-2">Événement : <strong id="recapEvenement" class="text-dark"></strong></div>
                 <div id="recapLignes" class="mb-2"></div>
-                @if($demande)<div id="recapTemplate" class="small text-muted mb-2"></div>@endif
+
                 <div class="total-block d-flex justify-content-between align-items-center mb-3">
                     <span class="fw-semibold small" id="recapTotalLibelle">Total à payer</span>
                     <strong id="recapTotal" style="font-size:1.25rem;color:var(--violet);">0 F</strong>
@@ -193,8 +236,68 @@
 <script>
 const DEMANDE = @json($demande);
 const EVENEMENTS = @json($evenementsAuto);
-const TAUX = {{ $tauxCommission }};
-const ETAPES = DEMANDE ? ['evenement', 'quantites', 'template', 'recap'] : ['evenement', 'quantites', 'recap'];
+let TAUX = {{ $tauxCommission }};
+const FORMATS = @json(\App\Models\LotPhysique::FORMATS);
+const PRIX_FEUILLE_A4 = {{ \App\Models\LotPhysique::PRIX_FEUILLE_A4 }};
+const PRIX_BRACELET = {{ \App\Models\LotPhysique::PRIX_BRACELET_TYVEEK }};
+const TAILLE_MAX_IMAGE = {{ \App\Models\LotPhysique::TAILLE_MAX_TEMPLATE_OCTETS }};
+const SEUIL_COMMISSION = {{ \App\Models\LotPhysique::SEUIL_GRAND_EVENEMENT }};
+const TAUX_PETIT = {{ \App\Models\LotPhysique::TAUX_PETIT_EVENEMENT }};
+const TAUX_GRAND = {{ \App\Models\LotPhysique::TAUX_GRAND_EVENEMENT }};
+
+function formatsSelectionnes() {
+    return Array.from(document.querySelectorAll('.format-check:checked')).map(c => c.value);
+}
+
+function syncTemplates() {
+    const meme = document.getElementById('memeImage') && document.getElementById('memeImage').checked;
+    const selectionnes = formatsSelectionnes();
+    document.querySelectorAll('.template-par-type').forEach(el => {
+        el.style.display = (!meme && selectionnes.includes(el.dataset.template)) ? '' : 'none';
+    });
+    const commun = document.getElementById('templateCommun');
+    if (commun) commun.style.display = meme ? '' : 'none';
+    document.querySelectorAll('[data-custom]').forEach(el => {
+        el.classList.toggle('d-none', !selectionnes.includes('custom'));
+    });
+}
+
+let derniereErreurImages = '';
+function verifierImages(afficher) {
+    const err = document.getElementById('errTemplate');
+    let msg = '';
+    const selectionnes = formatsSelectionnes();
+    if (!selectionnes.length) msg = 'Choisissez au moins un type de ticket.';
+
+    if (!msg) {
+        const meme = document.getElementById('memeImage') && document.getElementById('memeImage').checked;
+        const champs = meme
+            ? ['templateImage']
+            : selectionnes.map(f => 'template_' + f);
+        for (const id of champs) {
+            const input = document.getElementById(id);
+            const f = input && input.files[0];
+            if (!f) { msg = 'Importez l’image pour chaque type sélectionné.'; break; }
+            if (!/\.png$/i.test(f.name || '') || f.type !== 'image/png') { msg = 'Format accepté : PNG uniquement.'; break; }
+            if (f.size > TAILLE_MAX_IMAGE) { msg = 'L’image dépasse 10 Mo.'; break; }
+        }
+    }
+    derniereErreurImages = msg;
+    if (afficher) { err.textContent = msg; err.classList.toggle('d-none', !msg); }
+    return !msg;
+}
+
+function coutImpression(qte) {
+    const chk = document.getElementById('chkImpression');
+    if (!chk || !chk.checked || qte <= 0) return 0;
+    const formats = formatsSelectionnes();
+    const cle = formats[0] || 's1';
+    const f = FORMATS[cle] || FORMATS.s1;
+    if (cle === 'br') return Math.round(qte * PRIX_BRACELET * 100) / 100;
+    const parFeuille = Math.max(1, (f.colonnes || 1) * (f.lignes || 1));
+    return Math.ceil(qte / parFeuille) * PRIX_FEUILLE_A4;
+}
+const ETAPES = ['evenement', 'quantites', 'template', 'recap']; // 4 étapes partout
 const TITRES = {
     evenement: 'Choisissez l’événement',
     quantites: 'Combien de tickets ?',
@@ -203,7 +306,7 @@ const TITRES = {
 };
 let evenementCourant = null;
 let etape = 0;
-let totaux = { totalBillets: 0, totalCommission: 0 };
+let totaux = { totalBillets: 0, totalCommission: 0, totalImpression: 0 };
 
 function allerA(nom) {
     const idx = ETAPES.indexOf(nom);
@@ -212,6 +315,7 @@ function allerA(nom) {
         return;
     }
     etape = idx;
+    if (nom === 'template') syncLimiteFormats();
     if (nom === 'recap') remplirRecap();
     document.querySelectorAll('.wz-step').forEach(s => s.classList.toggle('d-none', s.dataset.etape !== nom));
     document.querySelectorAll('.wz-stepbtn').forEach(b => {
@@ -242,6 +346,7 @@ function selectionnerEvenement(id, el) {
     document.querySelectorAll('.event-card').forEach(c => c.classList.remove('selected'));
     el.classList.add('selected');
     evenementCourant = EVENEMENTS.find(e => e.id === id);
+    if (evenementCourant && evenementCourant.taux) TAUX = evenementCourant.taux;
     document.getElementById('evenement_id').value = id;
     document.getElementById('qtesEventTitre').textContent = evenementCourant.titre;
 
@@ -272,32 +377,105 @@ function ajuster(btn, delta) {
     recalc();
 }
 
+let quantitesValides = false;
+
+function validerQuantitesLive() {
+    const box = document.getElementById('erreurQuantites');
+    let msg = '';
+    document.querySelectorAll('#tarifsListe input').forEach(input => {
+        const q = parseInt(input.value) || 0;
+        if (q < 0) msg = 'La quantité ne peut pas être négative.';
+        else if (q > 2000) msg = 'Maximum 2000 tickets par tarif.';
+    });
+    if (!msg && totaux.totalBillets === 0) msg = 'Indiquez au moins une quantité de tickets.';
+    quantitesValides = !msg;
+    if (box) { box.textContent = msg; box.classList.toggle('d-none', !msg); }
+    return quantitesValides;
+}
+
+function nombreTarifsSelectionnes() {
+    return Array.from(document.querySelectorAll('#tarifsListe input')).filter(i => (parseInt(i.value) || 0) > 0).length;
+}
+
+function syncLimiteFormats(nouveau) {
+    const n = nombreTarifsSelectionnes();
+    const memeBox = document.getElementById('memeImage');
+    if (memeBox && n <= 1 && memeBox.checked) memeBox.checked = false;
+    if (memeBox) memeBox.disabled = n <= 1; // inutile avec un seul tarif
+    const meme = memeBox && memeBox.checked;
+    const max = meme ? 1 : Math.max(1, n);
+    const cases = Array.from(document.querySelectorAll('.format-check'));
+    const cochees = cases.filter(c => c.checked);
+
+    // On ne bloque pas les autres choix : en sélectionner un autre
+    // décoche simplement le précédent (la règle reste : max = nb de tarifs).
+    if (cochees.length > max) {
+        const garder = nouveau && cochees.includes(nouveau) ? nouveau : cochees[cochees.length - 1];
+        cochees.forEach(c => { if (c !== garder) c.checked = false; });
+    }
+    cases.forEach(c => { c.disabled = false; });
+
+    const indice = document.getElementById('indiceTypes');
+    if (indice) {
+        indice.textContent = 'Vous avez sélectionné '+n+' tarif(s). ' + (meme
+            ? 'Un seul visuel sera utilisé pour tous.'
+            : 'Choisissez jusqu\'à '+max+' type(s), avec un visuel chacun.');
+    }
+    syncTemplates();
+}
+
+function commissionDuLot(qte, prix, etat) {
+    if (!evenementCourant || !evenementCourant.nouvelle_regle) {
+        return { montant: Math.round(qte * prix * TAUX) / 100, taux: TAUX };
+    }
+    let montant = 0, sommeTaux = 0;
+    for (let k = 0; k < qte; k++) {
+        const rang = etat.deja + k + 1;
+        const taux = rang <= SEUIL_COMMISSION ? TAUX_PETIT : TAUX_GRAND;
+        montant += prix * taux / 100;
+        sommeTaux += taux;
+    }
+    etat.deja += qte;
+    return {
+        montant: Math.round(montant * 100) / 100,
+        taux: qte > 0 ? Math.round(sommeTaux / qte * 100) / 100 : TAUX_PETIT,
+    };
+}
+
 function recalc() {
-    let totalBillets = 0, totalCommission = 0;
+    let totalBillets = 0, totalCommission = 0, totalImpression = 0;
+    const etatCommission = { deja: (evenementCourant && evenementCourant.deja_generes) || 0 };
     document.querySelectorAll('#tarifsListe .tarif-row').forEach(row => {
         const input = row.querySelector('input');
         const qte = Math.max(0, Math.min(2000, parseInt(input.value) || 0));
         input.value = qte;
-        const commission = Math.round(qte * parseFloat(input.dataset.prix) * TAUX) / 100;
-        row.querySelector('.lc').textContent = fmt(commission) + ' F';
+        const calcul = commissionDuLot(qte, parseFloat(input.dataset.prix), etatCommission);
+        const commission = calcul.montant;
+        row.querySelector('.lc').textContent = fmt(commission) + ' F (' + calcul.taux + ' %)';
         totalBillets += qte;
         totalCommission += commission;
+        totalImpression += coutImpression(qte);
     });
-    totaux = { totalBillets, totalCommission: Math.round(totalCommission * 100) / 100 };
+    totaux = {
+        totalBillets,
+        totalCommission: Math.round(totalCommission * 100) / 100,
+        totalImpression: Math.round(totalImpression * 100) / 100,
+    };
     document.getElementById('totalBillets').textContent = totalBillets;
-    document.getElementById('totalPayer').textContent = fmt(totaux.totalCommission) + ' F';
+    document.getElementById('totalPayer').textContent = fmt(totaux.totalCommission + totaux.totalImpression) + ' F';
+    validerQuantitesLive();
+    if (etape === 1) syncLimiteFormats();
     majBouton();
 }
 
 function templateValide(afficher) {
-    const input = document.getElementById('templateImage');
-    const err = document.getElementById('errTemplate');
-    const f = input.files[0];
+    if (!DEMANDE) return true; // le template est libre en auto-génération
     let msg = '';
-    if (!f) msg = 'Importez l’image de votre ticket.';
-    else if (f.type !== 'image/png') msg = 'L’image doit être au format PNG.';
-    else if (f.size > 10 * 1024 * 1024) msg = 'L’image dépasse 10 Mo.';
-    if (!msg && document.getElementById('format').value === 'custom') {
+    const err = document.getElementById('errTemplate');
+    if (!verifierImages(false)) {
+        msg = derniereErreurImages || 'Vérifiez les images importées.';
+    }
+    if (!msg && formatsSelectionnes().includes('custom')) {
         const l = parseFloat(document.getElementById('largeur').value), h = parseFloat(document.getElementById('hauteur').value);
         if (!(l >= 30 && l <= 200 && h >= 30 && h <= 200)) msg = 'Largeur et hauteur : entre 30 et 200 mm.';
     }
@@ -310,8 +488,8 @@ function majBouton() {
     const nom = ETAPES[etape];
     btn.type = 'button';
     if (nom === 'evenement') { btn.disabled = !evenementCourant; btn.textContent = 'Suivant'; return; }
-    if (nom === 'quantites') { btn.disabled = totaux.totalBillets === 0; btn.textContent = 'Suivant'; return; }
-    if (nom === 'template') { btn.disabled = false; btn.textContent = 'Suivant'; return; }
+    if (nom === 'quantites') { btn.disabled = !quantitesValides; btn.textContent = 'Suivant'; return; }
+    if (nom === 'template') { btn.disabled = !templateValide(false); btn.textContent = 'Suivant'; return; }
     btn.disabled = false;
     btn.type = 'submit';
     btn.innerHTML = totaux.totalCommission <= 0
@@ -331,29 +509,49 @@ function retourEtape() {
 
 function remplirRecap() {
     let html = '';
+    const etatRecap = { deja: (evenementCourant && evenementCourant.deja_generes) || 0 };
     document.querySelectorAll('#tarifsListe .tarif-row').forEach(row => {
         const input = row.querySelector('input');
         const qte = parseInt(input.value) || 0;
         if (qte <= 0) return;
         const prix = parseFloat(input.dataset.prix);
+        const calcul = commissionDuLot(qte, prix, etatRecap);
         html += '<div class="recap-ligne"><span><strong>' + qte + '</strong> &times; ' + escapeHtml(row.querySelector('.tarif-nom').textContent) +
-            ' <small class="text-muted">(' + fmt(prix) + ' F/u)</small></span>' +
-            '<span class="fw-semibold">' + fmt(Math.round(qte * prix * TAUX) / 100) + ' F</span></div>';
+            ' <small class="text-muted">(' + fmt(prix) + ' F/u · ' + calcul.taux + ' %)</small></span>' +
+            '<span class="fw-semibold">' + fmt(calcul.montant) + ' F</span></div>';
     });
     document.getElementById('recapEvenement').textContent = evenementCourant.titre;
     document.getElementById('recapLignes').innerHTML = html;
-    document.getElementById('recapTotal').textContent = fmt(totaux.totalCommission) + ' F';
-    document.getElementById('recapTotalLibelle').textContent = totaux.totalCommission > 0 ? 'Commission à payer' : 'Total à payer';
+    const detail = document.getElementById('recapImpressionDetail');
+    if (totaux.totalImpression > 0) {
+        const cle = formatsSelectionnes()[0] || 's1';
+        const f = FORMATS[cle] || FORMATS.s1;
+        const parFeuille = Math.max(1, (f.colonnes || 1) * (f.lignes || 1));
+        const lignes = cle === 'br'
+            ? totaux.totalBillets + ' bracelet(s) Tyvek × ' + PRIX_BRACELET + ' F'
+            : Math.ceil(totaux.totalBillets / parFeuille) + ' planche(s) A4 × ' + PRIX_FEUILLE_A4 + ' F';
+        detail.innerHTML = '<strong>Impression :</strong> ' + lignes + ' = ' + fmt(totaux.totalImpression) + ' F';
+        detail.classList.remove('d-none');
+    } else {
+        detail.innerHTML = '';
+        detail.classList.add('d-none');
+    }
+    document.getElementById('recapTotal').textContent = fmt(totaux.totalCommission + totaux.totalImpression) + ' F';
+    document.getElementById('recapTotalLibelle').textContent = totaux.totalImpression > 0
+        ? 'Commission + impression à payer'
+        : 'Commission à payer';
 
     const email = document.querySelector('[name="email_reception"]');
     document.getElementById('recapEmail').textContent = email && email.value.trim() ? 'Envoi à : ' + email.value.trim() : '';
     const message = document.querySelector('[name="message"]');
     document.getElementById('recapMessage').textContent = message && message.value.trim() ? 'Message : ' + message.value.trim() : '';
     if (DEMANDE) {
-        const f = document.getElementById('templateImage').files[0];
-        const format = document.getElementById('format');
+        const meme = document.getElementById('memeImage') && document.getElementById('memeImage').checked;
+        const noms = meme
+            ? [document.getElementById('templateImage').files[0]?.name || '—']
+            : formatsSelectionnes().map(v => document.getElementById('template_' + v)?.files[0]?.name || '—');
         document.getElementById('recapTemplate').textContent =
-            'Template : ' + (f ? f.name : '—') + ' · ' + format.options[format.selectedIndex].text;
+            'Template(s) : ' + noms.join(' · ') + ' · Types : ' + formatsSelectionnes().map(v => FORMATS[v]?.label || v).join(', ');
     }
 }
 
@@ -375,11 +573,38 @@ document.getElementById('formAssistant').addEventListener('submit', function (e)
 });
 
 if (DEMANDE) {
-    const syncFormat = () => document.querySelectorAll('[data-custom]').forEach(el =>
-        el.classList.toggle('d-none', document.getElementById('format').value !== 'custom'));
-    document.getElementById('format').addEventListener('change', syncFormat);
-    document.getElementById('templateImage').addEventListener('change', () => templateValide(true));
-    syncFormat();
+    document.querySelectorAll('.format-check').forEach(c => c.addEventListener('change', () => {
+        syncLimiteFormats(c);
+        syncTemplates();
+        recalc();
+        templateValide(false);
+        majBouton();
+    }));
+    const meme = document.getElementById('memeImage');
+    if (meme) meme.addEventListener('change', () => { syncLimiteFormats(); templateValide(false); majBouton(); });
+
+    const chkImpression = document.getElementById('chkImpression');
+    if (chkImpression) chkImpression.addEventListener('change', () => { recalc(); templateValide(false); majBouton(); if (etape === ETAPES.length - 1) remplirRecap(); });
+
+    const montrerApercu = (fichier) => {
+        const apercu = document.getElementById('recapApercu');
+        const img = document.getElementById('recapApercuImg');
+        if (fichier) {
+            img.src = URL.createObjectURL(fichier);
+            apercu.classList.remove('d-none');
+        } else {
+            img.removeAttribute('src');
+            apercu.classList.add('d-none');
+        }
+    };
+    document.querySelectorAll('.template-input, #templateImage').forEach(input => {
+        input.addEventListener('change', () => {
+            templateValide(true);
+            majBouton();
+            montrerApercu(input.files[0]);
+        });
+    });
+    syncTemplates();
 }
 
 function fmt(n) { return new Intl.NumberFormat('fr-FR').format(Math.round(n * 100) / 100); }

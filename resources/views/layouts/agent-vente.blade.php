@@ -19,5 +19,6 @@
     <script>function escapeHtml(str){if(!str)return'';var d=document.createElement('div');d.textContent=str;return d.innerHTML;}</script>
     @stack('scripts')
     <script>document.documentElement.classList.remove('fouc');</script>
+    @include('partials.loading-boutons')
 </body>
 </html>

@@ -69,7 +69,7 @@ class BilanFinancier
 
         $commissionPhysiquePayee = (float) $lots
             ->filter(fn (LotPhysique $l) => $l->reference_paiement !== null && $l->fedapay_transaction_id !== null)
-            ->sum('montant_commission');
+            ->sum(fn (LotPhysique $l) => (float) $l->montant_commission + (float) $l->commission_ajustee);
 
         $commissionAffiliation = (float) AffiliateCommission::whereIn('evenement_id', $ids)
             ->where('statut', '!=', 'annule')

@@ -211,6 +211,16 @@ class User extends Authenticatable
         return in_array($this->statut, self::STATUTS_EN_COURS_DE_VALIDATION, true);
     }
 
+    /**
+     * Profil et pièces justificatives validés par PaxEvent.
+     * Le passage au statut « actif » se fait après approbation du superadmin,
+     * une fois les documents soumis (voir SuperAdminController::approuverOrganisateur).
+     */
+    public function profilVerifie(): bool
+    {
+        return $this->statut === 'actif' && $this->role === 'admin' && (bool) $this->type;
+    }
+
     // Un organisateur peut créer et publier ses événements dès l'inscription ;
     // tant que son profil n'est pas validé, leur billetterie reste fermée.
     public function peutCreerEvenement(): bool
@@ -359,7 +369,8 @@ class User extends Authenticatable
             ->whereIn('status', ['en_attente', 'en_cours', 'payé'])
             ->sum('montant');
 
-        return max(0, $stats['totalTickets'] - $enCours - $stats['commissionCash'] - $retires);
+        return max(0, $stats['totalTickets'] - $enCours - $stats['commissionCash']
+            - ($stats['commissionPhysiqueAjustee'] ?? 0) - $retires);
     }
 
     // Commission par défaut de l'organisateur (null = taux global du super admin, 5 % au départ)
@@ -403,7 +414,8 @@ class User extends Authenticatable
         // Commissions des affiliés : toujours dues par l'organisateur
         $commissionAffiliation = $stats['commissionAffiliation'];
 
-        $soldeDisponible = max(0, $mobileRecettes - $commissionImputee - $commissionAffiliation - $totalRetraits);
+        $soldeDisponible = max(0, $mobileRecettes - $commissionImputee - $commissionAffiliation
+            - ($stats['commissionPhysiqueAjustee'] ?? 0) - $totalRetraits);
 
         return [
             'totalTickets' => $totalTickets,
@@ -473,6 +485,7 @@ class User extends Authenticatable
             'physiqueQuantite' => $physique['quantite'],
             'commissionPhysiquePayee' => $physique['commissionPayee'],
             'commissionPhysiqueTotale' => $physique['commissionTotale'],
+            'commissionPhysiqueAjustee' => $physique['commissionAjustee'],
         ];
     }
 
@@ -514,21 +527,20 @@ class User extends Authenticatable
 
         // Commission déjà réglée : tout lot dont le paiement FedaPay est confirmé
         // (auto-génération comme demande). Le paiement précède toujours la génération.
-        $commissionPayee = round(
-            (float) LotPhysique::where('user_id', $this->id)
-                ->whereNotNull('reference_paiement')
-                ->whereNotNull('fedapay_transaction_id')
-                ->sum('montant_commission'),
-            2
-        );
+        $lotsPayes = LotPhysique::where('user_id', $this->id)
+            ->whereNotNull('reference_paiement')
+            ->whereNotNull('fedapay_transaction_id');
+        $commissionPayee = round((float) (clone $lotsPayes)->sum('montant_commission'), 2);
+        $physiqueAjustee = round((float) (clone $lotsPayes)->sum('commission_ajustee'), 2);
 
         return [
             'quantite' => $tickets->count(),
             'scannes' => (int) $tickets->where('utilise', true)->count(),
             'valeur' => round($valeur, 2),
             'commissionAttendue' => round($commissionAttendue, 2),
-            'commissionPayee' => $commissionPayee,
-            'commissionTotale' => round($commissionAttendue + $commissionPayee, 2),
+            'commissionPayee' => round($commissionPayee + $physiqueAjustee, 2),
+            'commissionTotale' => round($commissionAttendue + $commissionPayee + $physiqueAjustee, 2),
+            'commissionAjustee' => $physiqueAjustee,
         ];
     }
 }

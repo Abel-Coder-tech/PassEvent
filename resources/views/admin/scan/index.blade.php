@@ -291,7 +291,7 @@
 
                         <p class="text-muted mb-3" style="font-size: 0.82rem;">Entrez le code unique du ticket manuellement.</p>
 
-                        <form id="manualScanForm">
+                        <form id="manualScanForm" data-loading="manual">
                             <div class="mb-3">
                                 <div class="input-group">
                                     <span class="input-group-text fw-bold" aria-hidden="true" style="font-family:'Courier New', monospace; letter-spacing:2px;">PAX-</span>

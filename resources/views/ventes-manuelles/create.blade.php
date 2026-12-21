@@ -23,7 +23,7 @@
             'recap' => 'Récapitulatif',
         ];
     @endphp
-    <form id="venteForm" class="wz" novalidate>
+    <form id="venteForm" data-loading="manual" class="wz" novalidate>
         @csrf
         <div class="wz-layout">
             <nav class="wz-side" aria-label="Étapes">

@@ -34,6 +34,13 @@
     $multiJour = $evenement->estMultiJour();
     $nbJours = max(1, $evenement->dates->count());
     $fmtPrix = fn ($prix) => (float) $prix <= 0 ? __('Gratuit') : number_format((float) $prix, 0, ',', ' ').' F';
+    $organisateur = $evenement->user;
+    $organisateurVerifie = (bool) ($organisateur?->profilVerifie() ?? false);
+    $orgPrenom = trim((string) ($organisateur?->prenom ?? ''));
+    $orgNom = trim((string) ($organisateur?->nom ?? ''));
+    $orgInitiales = mb_strtoupper(mb_substr($orgPrenom, 0, 1).mb_substr($orgNom, 0, 1));
+    if ($orgInitiales === '') $orgInitiales = 'PAX';
+    $orgRole = $organisateur?->type_libelle ?: ($organisateur?->organisation ?: __('Organisateur'));
 
     // Lignes du formulaire d'achat : un tarif par jour (multijours) ou les
     // tarifs de l'événement (un jour), puis les packs valables tous les jours.
@@ -83,6 +90,11 @@
                 <div class="col-lg-7">
                     @if($evenement->categorie)
                         <span class="show-badge">{{ __(ucfirst($evenement->categorie)) }}</span>
+                    @endif
+                    @if($organisateurVerifie)
+                        <span class="show-verified-badge" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
+                            <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
+                        </span>
                     @endif
                     <h1 class="show-title">{{ $evenement->titre }}</h1>
                     <div class="show-meta">
@@ -430,12 +442,25 @@
                     </div>
                 </div>
 
-                <!-- Contacter -->
+                <!-- Organisateur -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-envelope"></i> {{ __("Une question ?") }}</h5>
-                    <p class="show-card-text" style="margin-bottom:1rem;">{{ __("Vous avez une question spécifique sur cet événement ? Contactez directement l'organisateur.") }}</p>
+                    <h5 class="show-card-title"><i class="bi bi-envelope"></i> {{ __('Une question ?') }}</h5>
+                    <div class="show-org">
+                        <div class="show-org-avatar" aria-hidden="true">{{ $orgInitiales }}</div>
+                        <div class="show-org-info">
+                            <div class="show-org-nom">
+                                <span>{{ $orgNom !== '' ? $orgNom : __('Organisateur') }}</span>
+                                @if($organisateurVerifie)
+                                    <span class="show-org-verifie" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
+                                        <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="show-org-role">{{ $orgRole }}</div>
+                        </div>
+                    </div>
                     <button type="button" class="show-btn show-btn-primary" data-bs-toggle="modal" data-bs-target="#contactOrganisateurModal">
-                        <i class="bi bi-envelope me-2"></i> {{ __("Contacter l'organisateur") }}
+                        <i class="bi bi-envelope me-2" aria-hidden="true"></i> {{ __("Contacter l'organisateur") }}
                     </button>
                 </div>
 
@@ -623,6 +648,30 @@
     letter-spacing: 0.4px;
     margin-bottom: 1rem;
 }
+.show-verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.7rem;
+    margin: 0 0.4rem 1rem 0;
+    border-radius: 999px;
+    background: rgba(46, 125, 79, 0.16);
+    border: 1px solid rgba(46, 125, 79, 0.45);
+    color: #d8f3df;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: help;
+}
+.show-org { display:flex; align-items:center; gap:.75rem; margin-bottom:1rem; }
+.show-org-avatar {
+    width:44px; height:44px; border-radius:50%; flex-shrink:0;
+    display:grid; place-items:center; background:rgba(84,38,128,.1); color:#542680;
+    font-weight:800; font-size:.9rem;
+}
+.show-org-info { min-width:0; }
+.show-org-nom { display:flex; align-items:center; gap:.35rem; font-weight:800; color:#211C31; font-size:.95rem; }
+.show-org-verifie { display:inline-flex; color:#2e7d4f; font-size:1rem; cursor:help; }
+.show-org-role { font-size:.78rem; color:#6c757d; }
 .show-title {
     font-size: 2.2rem;
     font-weight: 700;

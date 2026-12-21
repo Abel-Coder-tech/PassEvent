@@ -36,9 +36,9 @@ class PaiementController extends Controller
     private function verifierTransaction(string $transactionId, Request $request, ?int $ticketId = null, ?string $source = null): ?array
     {
         try {
-            $txData = $this->fedapay->getTransaction($transactionId);
+            $txData = $this->fedapay->getTransaction($transactionId);//On interroge l'API FedaPay pour vérifier le statut réel de la transaction
         } catch (Throwable $exception) {
-            $this->paymentMonitoring->record(
+            $this->paymentMonitoring->record( //Enregistre l'erreur dans le journal de paiement pour le suivi
                 'fedapay_verification_error',
                 [
                     'transaction_id' => $transactionId,
@@ -604,7 +604,7 @@ class PaiementController extends Controller
                         'reference' => $reference,
                         'transaction_id' => $transactionId,
                         'verified_status' => $status,
-                        'expected_amount' => (float) $lots->sum('montant_commission'),
+                        'expected_amount' => \App\Services\CommissionPhysique::totalPaiement($lots),
                         'currency' => 'XOF',
                         'source' => 'callback',
                     ],
@@ -631,7 +631,7 @@ class PaiementController extends Controller
                         'reference' => $reference,
                         'transaction_id' => $transactionId,
                         'verified_status' => $status,
-                        'expected_amount' => (float) $lots->sum('montant_commission'),
+                        'expected_amount' => \App\Services\CommissionPhysique::totalPaiement($lots),
                         'currency' => 'XOF',
                     ],
                     $request,
@@ -692,7 +692,7 @@ class PaiementController extends Controller
         }
 
         // Sécurité : le montant payé doit correspondre à la commission totale de la commande
-        $montantAttendu = round((float) $lots->sum('montant_commission'), 2);
+        $montantAttendu = \App\Services\CommissionPhysique::totalPaiement($lots);
         $montantTx = (float) ($txData['amount'] ?? 0);
         if ($montantTx <= 0 || abs($montantAttendu - $montantTx) >= 1) {
             $this->paymentMonitoring->record(
@@ -1176,7 +1176,7 @@ class PaiementController extends Controller
                         'reference' => $reference,
                         'transaction_id' => $txData['id'] ?? null,
                         'verified_status' => $verifiedStatus,
-                        'expected_amount' => (float) $lots->sum('montant_commission'),
+                        'expected_amount' => \App\Services\CommissionPhysique::totalPaiement($lots),
                         'currency' => 'XOF',
                         'source' => 'webhook',
                     ],
@@ -1245,7 +1245,7 @@ class PaiementController extends Controller
         }
 
         // Sécurité : cohérence du montant payé avec la commission totale de la commande
-        $montantAttendu = round((float) $lots->sum('montant_commission'), 2);
+        $montantAttendu = \App\Services\CommissionPhysique::totalPaiement($lots);
         $montantTx = (float) ($txData['amount'] ?? 0);
         if ($montantTx <= 0 || abs($montantAttendu - $montantTx) >= 1) {
             $this->paymentMonitoring->record(

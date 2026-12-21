@@ -69,7 +69,7 @@
             @endif
 
             @if($evenements->isNotEmpty())
-            <form method="POST" id="formGenererCode" class="d-flex gap-2 flex-wrap">
+            <form method="POST" id="formGenererCode" data-loading="manual" class="d-flex gap-2 flex-wrap">
                 @csrf
                 <input type="hidden" name="retour" value="scan">
                 <select id="genEvenement" class="form-select" style="flex:1;min-width:200px;" required>
@@ -135,7 +135,7 @@
                 <p class="text-muted mb-0" style="font-size: 0.9rem;">Collez le code d'accès pour <strong id="codeEventName">—</strong></p>
             </div>
 
-            <form id="accessCodeForm">
+            <form id="accessCodeForm" data-loading="manual">
                 @csrf
                 <input type="hidden" name="evenement_id" id="evenementId">
                 <div class="mb-4">

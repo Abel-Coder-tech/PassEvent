@@ -19,6 +19,16 @@
         ]" />
 
 
+    {{-- Actions toujours visibles en haut de page --}}
+    <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mb-4">
+        <a href="{{ route('admin.lots-physiques.generer') }}" class="btn btn-sm text-white" style="background:var(--violet);border-radius:8px;font-weight:600;font-size:0.78rem;">
+            <i class="bi bi-qr-code me-1"></i> Générer mes tickets
+        </a>
+        <a href="{{ route('admin.lots-physiques.demander') }}" class="btn btn-sm" style="background:var(--vert);color:#fff;border-radius:8px;font-weight:600;font-size:0.78rem;">
+            <i class="bi bi-envelope me-1"></i> Demander des tickets
+        </a>
+    </div>
+
     @if(session('success'))
     <div class="alert alert-success py-2 small">{{ session('success') }}</div>
     @endif
@@ -50,28 +60,12 @@
     <div class="text-center py-5 text-muted">
         <i class="bi bi-ticket-perforated" style="font-size:3rem;"></i>
         <p class="mt-2">Aucun lot de tickets physiques pour le moment.</p>
-        <p style="font-size:0.85rem;">Générez vos tickets vous-même, ou demandez-les à l'équipe PaxEvent.</p>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a href="{{ route('admin.lots-physiques.generer') }}" class="btn btn-sm text-white" style="background:var(--violet);border-radius:8px;font-weight:600;font-size:0.78rem;">
-                <i class="bi bi-qr-code me-1"></i> Générer mes tickets
-            </a>
-            <a href="{{ route('admin.lots-physiques.demander') }}" class="btn btn-sm" style="background:var(--vert);color:#fff;border-radius:8px;font-weight:600;font-size:0.78rem;">
-                <i class="bi bi-envelope me-1"></i> Demander des tickets
-            </a>
-        </div>
+        <p style="font-size:0.85rem;">Générez vos tickets vous-même, ou demandez-les à l'équipe PaxEvent via les boutons en haut de page.</p>
     </div>
     @else
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <strong><i class="bi bi-stack me-1"></i> Mes lots de tickets physiques</strong>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="{{ route('admin.lots-physiques.generer') }}" class="btn btn-sm text-white" style="background:var(--violet);border-radius:8px;font-weight:600;font-size:0.78rem;">
-                    <i class="bi bi-qr-code me-1"></i> Générer mes tickets
-                </a>
-                <a href="{{ route('admin.lots-physiques.demander') }}" class="btn btn-sm" style="background:var(--vert);color:#fff;border-radius:8px;font-weight:600;font-size:0.78rem;">
-                    <i class="bi bi-envelope me-1"></i> Demander des tickets
-                </a>
-            </div>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 small">

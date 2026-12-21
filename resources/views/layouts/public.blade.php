@@ -1445,5 +1445,6 @@
         .pax-whatsapp:hover { color: #fff; transform: scale(1.07); box-shadow: 0 8px 26px rgba(37, 211, 102, .6); }
         @media (max-width: 575.98px) { .pax-whatsapp { right: 14px; bottom: 14px; width: 52px; height: 52px; font-size: 1.6rem; } }
     </style>
+    @include('partials.loading-boutons')
 </body>
 </html>

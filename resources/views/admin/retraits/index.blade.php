@@ -74,7 +74,7 @@
                     <p style="color: var(--gris-fonce); font-size: 0.85rem; margin-bottom: 1rem;">
                         Solde disponible : <strong style="color: var(--vert);">{{ number_format($soldeDisponible, 0, ',', ' ') }} FCFA</strong>
                     </p>
-                    <form action="{{ route('admin.retraits.store') }}" method="POST" id="formRetrait" autocomplete="none">
+                    <form action="{{ route('admin.retraits.store') }}" method="POST" id="formRetrait" autocomplete="none" data-loading="manual">
                         @csrf
                         @if(!$numerosRetrait->count())
                             <div class="alert alert-warning d-flex align-items-start gap-2 py-3 px-3 mb-0" style="border-radius:10px; font-size:0.85rem;">
