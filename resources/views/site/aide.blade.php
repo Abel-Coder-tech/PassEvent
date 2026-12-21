@@ -346,6 +346,7 @@
                                     <li>Cliquez sur <strong>"Créer un événement"</strong> ou sur le bouton <strong>"+"</strong>.</li>
                                     <li>Précisez : nom, description, date, lieu, puis ajoutez un visuel de couverture attrayant.</li>
                                     <li>Définissez vos tarifs (gratuits/payants, standards/VIP, internes/externes etc.).</li>
+                                    <li>Pour un événement payant, choisissez qui paie les frais PaxEvent (4 %) : vous, l'acheteur, ou les deux.</li>
                                     <li>Publiez votre événement.</li>
                                 </ol>
                             </div>
@@ -479,7 +480,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accéder à un événement sur paxevent.com est <strong>gratuit</strong>.</li>
                                     <li>Publier un événement sur paxevent.com est <strong>entièrement gratuit</strong>.</li>
-                                    <li>Une commission de <strong>4 %</strong> est ajoutée au prix du billet et payée par l'acheteur : vous recevez l'intégralité du prix du billet. (ex : sur un billet de 1 000 FCFA, l'acheteur paie 1 040 FCFA et vous recevez 1 000 FCFA). Exception : en vente manuelle espèce, la commission de 4 % est à votre charge. Les événements créés avant la mise à jour restent sous l'ancien régime.</li>
+                                    <li>Une commission de <strong>4 %</strong> est perçue sur chaque billet payant. À la création de l'événement, vous choisissez qui la paie : vous, l'acheteur, ou les deux. Exemple pour un billet à 1 000 FCFA : si vous la payez, l'acheteur paie 1 000 FCFA et vous recevez 960 FCFA ; si vous partagez moitié-moitié, il paie 1 020 FCFA et vous recevez 980 FCFA ; si l'acheteur la paie, il paie 1 040 FCFA et vous recevez 1 000 FCFA. Ce choix est figé dès la première vente. En vente manuelle espèce, la commission est toujours à votre charge.</li>
                                     <li>PaxEvent ne perçoit aucune commission sur les événements gratuits, toutefois le nombre de tickets gratuits générés par événement pourrait être limité.</li>
                                     <li>PaxEvent facture à la demande l'utilisation des services additionnels suivants :<br>
                                         - la création de plus de 2 comptes Agents (scan et vente)<br>
@@ -508,7 +509,7 @@
                                 <hr style="margin:0.75rem 0;">
 
                                 <h6 style="color:var(--violet);font-weight:700;margin-bottom:0.5rem;">Les événements gratuits sont-ils vraiment gratuits ?</h6>
-                                <p style="font-size:0.85rem;color:#495057;margin:0;">Oui, aucun frais ni aucune commission ne s'appliquent aux billets à 0 FCFA. La commission de 4 % ne concerne que les e-tickets payants et est supportée par l'acheteur.</p>
+                                <p style="font-size:0.85rem;color:#495057;margin:0;">Oui, aucun frais ni aucune commission ne s'appliquent aux billets à 0 FCFA. La commission de 4 % ne concerne que les e-tickets payants ; l'organisateur choisit pour chaque événement qui la paie.</p>
                             </div>
                         </div>
                     </div>
@@ -523,7 +524,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>Commission e-ticket 4 % (acheteur)</span>
+                            <span>Commission e-ticket 4 % (vous, l'acheteur ou partagée)</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

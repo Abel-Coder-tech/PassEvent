@@ -69,7 +69,7 @@
 
                         @if($commissionAcheteur > 0)
                             <div class="cmd-ligne">
-                                <span>{{ __('Frais de service (4 %)') }}</span>
+                                <span>{{ __('Frais de service (:taux %)', ['taux' => rtrim(rtrim(number_format(\App\Services\CommissionAcheteur::partAcheteur($evenement), 2, ',', ''), '0'), ',')]) }}</span>
                                 <strong>{{ $fcfa($commissionAcheteur) }}</strong>
                             </div>
                         @endif

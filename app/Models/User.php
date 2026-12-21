@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\CommissionAcheteur;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -358,18 +360,24 @@ class User extends Authenticatable
 
     public function getSoldeAttribute(): float
     {
-        $evenementsIds = $this->evenements()->pluck('id');
+        return $this->soldeHorsDemande();
+    }
+
+    // Solde servant à couvrir un remboursement. La demande examinée est exclue
+    // des déductions : sinon elle serait comptée deux fois.
+    public function soldeHorsDemande(?DemandeRemboursement $demande = null): float
+    {
         $stats = $this->statsFinancieres();
         $enCours = DemandeRemboursement::where('organisateur_id', $this->id)
             ->whereIn('statut', ['en_attente', 'en_cours'])
+            ->when($demande, fn ($q) => $q->whereKeyNot($demande->id))
             ->sum('montant_total');
-        // La commission e-ticket est payée par l'acheteur, sauf sur les
-        // ventes manuelles en espèces où elle reste à la charge de l'organisateur.
+        // Seule la part de commission à la charge de l'organisateur est déduite.
         $retires = Withdrawal::where('user_id', $this->id)
             ->whereIn('status', ['en_attente', 'en_cours', 'payé'])
             ->sum('montant');
 
-        return max(0, $stats['totalTickets'] - $enCours - $stats['commissionCash']
+        return max(0, $stats['totalTickets'] - $enCours - $stats['commissionOrganisateur']
             - ($stats['commissionPhysiqueAjustee'] ?? 0) - $retires);
     }
 
@@ -388,6 +396,23 @@ class User extends Authenticatable
     // Statistiques financières de l'organisateur avec commissions effectives par événement
     // Solde retirable par l'organisateur (Mobile Money encaissé par PaxEvent,
     // moins commissions et retraits en attente / en cours / payés).
+    // Billets Mobile Money encore payés visés par une demande de remboursement
+    // ouverte : cet argent doit rester chez PaxEvent. Les billets en espèces
+    // n'entrent pas dans le solde retirable ; un billet visé par deux demandes
+    // ne compte qu'une fois.
+    public function remboursementsEnCours(): float
+    {
+        return (float) Ticket::where('statut_paiement', 'payé')
+            ->whereNull('lot_physique_id')
+            ->where(fn ($q) => $q->whereNull('methode_paiement')->orWhereNotIn('methode_paiement', ['cash', 'especes']))
+            ->whereIn('id', DB::table('demande_remboursement_ticket')
+                ->join('demandes_remboursement', 'demandes_remboursement.id', '=', 'demande_remboursement_ticket.demande_remboursement_id')
+                ->where('demandes_remboursement.organisateur_id', $this->id)
+                ->whereIn('demandes_remboursement.statut', ['en_attente', 'en_cours'])
+                ->select('demande_remboursement_ticket.ticket_id'))
+            ->sum('montant');
+    }
+
     public function soldeRetrait(): array
     {
         $stats = $this->statsFinancieres();
@@ -398,13 +423,10 @@ class User extends Authenticatable
 
         $commissionTotale = $stats['commissionTotale'];
 
-        // La commission e-ticket est payée par l'acheteur sur mobile money.
-        // Sur les ventes en espèces, c'est l'organisateur qui la supporte :
-        // elle est absorbée par le solde Mobile Money retirable.
-        $commissionMobile = 0.0;
-        $commissionCash = $stats['commissionCash'];
-        $commissionCashAbsorbee = $mobileRecettes > 0 ? $commissionCash : 0;
-        $commissionImputee = $commissionCashAbsorbee;
+        // Commission à la charge de l'organisateur (sa part sur le Mobile Money,
+        // tout sur les espèces) : prélevée sur le solde Mobile Money retirable.
+        // La part payée par l'acheteur ne touche jamais ce solde.
+        $commissionImputee = $mobileRecettes > 0 ? $stats['commissionOrganisateur'] : 0;
 
         // Inclut les retraits en_attente, en_cours ET payé pour bloquer les doubles retraits
         $totalRetraits = (float) Withdrawal::where('user_id', $this->id)
@@ -414,19 +436,24 @@ class User extends Authenticatable
         // Commissions des affiliés : toujours dues par l'organisateur
         $commissionAffiliation = $stats['commissionAffiliation'];
 
+        $remboursementsEnCours = $this->remboursementsEnCours();
+
         $soldeDisponible = max(0, $mobileRecettes - $commissionImputee - $commissionAffiliation
-            - ($stats['commissionPhysiqueAjustee'] ?? 0) - $totalRetraits);
+            - ($stats['commissionPhysiqueAjustee'] ?? 0) - $totalRetraits - $remboursementsEnCours);
 
         return [
             'totalTickets' => $totalTickets,
             'mobileRecettes' => $mobileRecettes,
             'cashRecettes' => $cashRecettes,
             'commissionTotale' => $commissionTotale,
+            'commissionAcheteur' => $stats['commissionAcheteur'],
+            'commissionOrganisateur' => $stats['commissionOrganisateur'],
             'commissionImputee' => $commissionImputee,
             'commissionAffiliation' => $commissionAffiliation,
             'totalRetraits' => $totalRetraits,
             'retraitsPayes' => (float) Withdrawal::where('user_id', $this->id)->where('status', 'payé')->sum('montant'),
             'retraitsEnCours' => (float) Withdrawal::where('user_id', $this->id)->whereIn('status', ['en_attente', 'en_cours'])->sum('montant'),
+            'remboursementsEnCours' => $remboursementsEnCours,
             'soldeDisponible' => $soldeDisponible,
         ];
     }
@@ -439,28 +466,19 @@ class User extends Authenticatable
             ->where('statut_paiement', 'payé')
             ->whereNull('lot_physique_id')
             ->with('evenement')
-            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
+            ->get(['evenement_id', 'montant', 'cashback_montant', 'affiliation_pourcentage', 'methode_paiement', 'source']);
 
         $totalTickets = (float) $tickets->sum('montant');
         $mobileRecettes = (float) $tickets->whereNotIn('methode_paiement', ['cash', 'especes'])->sum('montant');
         $cashRecettes = $totalTickets - $mobileRecettes;
 
-        // Commission PaxEvent sur les e-tickets : elle est payée par l'acheteur
-        // (elle s'ajoute à son total) et n'est PAS déduite des recettes affichées
-        // ci-dessous. On la calcule uniquement pour l'information.
-        $commissionMobile = 0.0;
-        $commissionCash = 0.0;
-        foreach ($tickets as $ticket) {
-            $commission = \App\Services\CommissionAcheteur::estSoumis($ticket)
-                ? \App\Services\CommissionAcheteur::sur((float) $ticket->montant)
-                : 0.0;
-            if (in_array($ticket->methode_paiement, ['cash', 'especes'], true)) {
-                $commissionCash += $commission;
-            } else {
-                $commissionMobile += $commission;
-            }
-        }
-        $commissionTotale = $commissionMobile + $commissionCash;
+        // Commission PaxEvent sur les e-tickets : la part de l'acheteur s'est
+        // ajoutée à son total ; celle de l'organisateur se déduit de ses recettes,
+        // y compris sur ses billets remboursés.
+        $commissionAcheteur = CommissionAcheteur::surCollection($tickets);
+        $commissionOrganisateur = CommissionAcheteur::surCollectionOrganisateur($tickets)
+            + CommissionAcheteur::conserveeSurRembourses($evenements)->sum();
+        $commissionTotale = $commissionAcheteur + $commissionOrganisateur;
 
         // Commissions des affiliés (co-parrainage) : à la charge de l'organisateur,
         // donc retirées de son net. Toutes sont dues sauf celles annulées
@@ -477,8 +495,8 @@ class User extends Authenticatable
             'mobileRecettes' => round($mobileRecettes, 2),
             'cashRecettes' => round($cashRecettes, 2),
             'commissionTotale' => round($commissionTotale, 2),
-            'commissionMobile' => round($commissionMobile, 2),
-            'commissionCash' => round($commissionCash, 2),
+            'commissionAcheteur' => round($commissionAcheteur, 2),
+            'commissionOrganisateur' => round($commissionOrganisateur, 2),
             'commissionAffiliation' => round($commissionAffiliation, 2),
             'physiqueRecettes' => $physique['valeur'],
             'commissionPhysique' => $physique['commissionAttendue'],

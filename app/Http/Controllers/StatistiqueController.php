@@ -240,8 +240,8 @@ class StatistiqueController extends Controller
                     'etat' => $l['passe'] ? 'termine' : $etat,
                     'billets' => $b['ventes_nb'],
                     'revenus' => $b['ventes'],
-                    'commission' => $b['commission_ventes'],
-                    'net' => $b['ventes'] - ($b['commission_especes'] ?? 0) - $b['commission_affiliation'],
+                    'commission' => $b['commission_organisateur'],
+                    'net' => $b['ventes'] - $b['commission_organisateur'] - $b['commission_affiliation'],
                     'a_retirer' => $l['net'],
                     'retire' => $l['retire'],
                     'solde' => $l['solde'],
@@ -263,23 +263,44 @@ class StatistiqueController extends Controller
         $revenusBruts = $tickets->sum('montant');
         $gratuits = $tickets->where('montant', '<', 100)->count();
         $evenements = Evenement::whereIn('id', $evenementsIds)->with('user')->get()->keyBy('id');
-        // Commission e-ticket : fixe, payée par l'acheteur, jamais déduite du brut.
-        $commission = \App\Services\CommissionAcheteur::surCollection($tickets); // payée par l'acheteur
-        $commissionEspeces = \App\Services\CommissionAcheteur::surCollectionOrganisateur($tickets); // à la charge de l'organisateur
+        // Seule la part à la charge de l'organisateur est déduite de ses recettes.
+        $commissionAcheteur = \App\Services\CommissionAcheteur::surCollection($tickets);
+        $commissionOrganisateur = \App\Services\CommissionAcheteur::surCollectionOrganisateur($tickets)
+            + \App\Services\CommissionAcheteur::conserveeSurRembourses($evenements, $startDate)->sum();
         $remboursements = Ticket::whereIn('evenement_id', $evenementsIds)
             ->where('statut_paiement', 'remboursé')
             ->where('created_at', '>=', $startDate)
             ->sum('montant');
-        $net = $revenusBruts - $commissionEspeces - $remboursements;
+        // Les revenus bruts ne comptent que les billets payés : les remboursés en
+        // sont déjà exclus, les déduire encore les compterait deux fois.
+        // PaxEvent ne reverse que ce qu'il a encaissé : les espèces et les billets
+        // physiques sont déjà entre les mains de l'organisateur.
+        $encaisseDirect = (float) $tickets->filter(fn (Ticket $t) => $t->lot_physique_id !== null
+            || in_array($t->methode_paiement, ['cash', 'especes'], true))->sum('montant');
+        // Même règle que User::soldeRetrait() : dues sauf si annulées.
+        $commissionAffiliation = (float) \App\Models\AffiliateCommission::whereIn('evenement_id', $evenementsIds)
+            ->where('statut', '!=', 'annule')
+            ->whereHas('ticket', fn ($q) => $q->where('created_at', '>=', $startDate))
+            ->sum('montant');
+        $commissionPhysique = (float) \App\Models\LotPhysique::whereIn('evenement_id', $evenementsIds)
+            ->whereNotNull('reference_paiement')
+            ->whereNotNull('fedapay_transaction_id')
+            ->where('created_at', '>=', $startDate)
+            ->sum('commission_ajustee');
+        $net = max(0, round($revenusBruts - $encaisseDirect - $commissionOrganisateur
+            - $commissionAffiliation - $commissionPhysique, 2));
 
         return [
             'revenus_bruts' => $revenusBruts,
             'gratuits' => $gratuits,
-            'commission' => $commission,
-            'commission_especes' => $commissionEspeces,
+            'commission_acheteur' => $commissionAcheteur,
+            'commission_organisateur' => $commissionOrganisateur,
             // Un seul taux : affiché tel quel ; plusieurs : « taux par événement »
             'commission_taux' => \App\Services\CommissionAcheteur::taux(),
             'commission_taux_multiples' => false,
+            'encaisse_direct' => $encaisseDirect,
+            'commission_affiliation' => $commissionAffiliation,
+            'commission_physique' => $commissionPhysique,
             'remboursements' => $remboursements,
             'net_reverser' => $net,
         ];

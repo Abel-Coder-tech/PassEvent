@@ -349,7 +349,7 @@
                         <div class="d-flex justify-content-between py-2 border-bottom"><span>Transactions réussies</span><strong>{{ $transactionsReussies }}</strong></div>
                         <div class="d-flex justify-content-between py-2 border-bottom"><span>Transactions échouées</span><strong style="color: var(--sa-danger);">{{ $transactionsEchouees }}</strong></div>
                         <div class="d-flex justify-content-between py-2 border-bottom"><span>Montant journalier</span><strong>{{ number_format($montantsJournaliers, 0, ',', ' ') }} F</strong></div>
-                        <div class="d-flex justify-content-between py-2"><span>Commission e-ticket ({{ $commissionPct }} % — acheteur, sauf espèces : organisateur)</span><strong>{{ number_format($commissionPlateforme, 0, ',', ' ') }} F</strong></div>
+                        <div class="d-flex justify-content-between py-2"><span>Commission e-ticket ({{ $commissionPct }} % : organisateur et acheteurs)</span><strong>{{ number_format($commissionPlateforme, 0, ',', ' ') }} F</strong></div>
                     </div>
                 </div>
             </div>

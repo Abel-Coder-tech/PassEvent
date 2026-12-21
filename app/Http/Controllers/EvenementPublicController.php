@@ -301,11 +301,12 @@ class EvenementPublicController extends Controller
         // ouvert sur la page de cet événement. On rattache le lien actif aux billets créés.
         $affiliateLinkId = null;
         $cashbackTaux = 0.0;
+        $tauxAffiliation = [];
         if ($sessionLinkId = session('affiliate_event_link_'.$evenement->id)) {
             $lien = AffiliateEventLink::with('affiliate')
                 ->whereKey($sessionLinkId)
                 ->where('evenement_id', $evenement->id)
-                ->where('actif', true)
+                ->utilisables()
                 ->first();
 
             // Anti-auto-parrainage : l'affilié n'a ni commission ni cashback sur ses propres achats.
@@ -316,10 +317,9 @@ class EvenementPublicController extends Controller
 
             if ($lien) {
                 $affiliateLinkId = $lien->id;
-                $cashbackTaux = max(0.0, min(
-                    $evenement->cashbackPourcentage(),
-                    (float) ($lien->pourcentage ?? 0)
-                ));
+                $cashbackTaux = $lien->cashbackPourcentage();
+                // Figé sur le billet : un changement de taux ultérieur ne le touche pas
+                $tauxAffiliation = ['affiliation_pourcentage' => $lien->pourcentage];
             }
         }
 
@@ -344,7 +344,7 @@ class EvenementPublicController extends Controller
         // place lève une exception qui annule tout le panier.
         try {
             $tickets = DB::transaction(function () use (
-                $evenement, $lignes, $validated, $groupTransactionId, $reservationExpireLe, $affiliateLinkId
+                $evenement, $lignes, $validated, $groupTransactionId, $reservationExpireLe, $affiliateLinkId, $tauxAffiliation
             ) {
                 $verrou = Evenement::whereKey($evenement->id)->lockForUpdate()->firstOrFail();
                 $tickets = [];
@@ -377,7 +377,7 @@ class EvenementPublicController extends Controller
                             'date_achat' => now(),
                             'code_promo_utilise' => $ligne['code'],
                             'affiliate_event_link_id' => $affiliateLinkId,
-                        ]);
+                        ] + $tauxAffiliation);
                     }
 
                     $verrou->increment('quota_vendu', $ligne['quantite']);
@@ -639,7 +639,7 @@ class EvenementPublicController extends Controller
 
         $lien = AffiliateEventLink::where('code', $code)
             ->where('evenement_id', $evenement->id)
-            ->where('actif', true)
+            ->utilisables()
             ->first();
 
         if (! $lien) {

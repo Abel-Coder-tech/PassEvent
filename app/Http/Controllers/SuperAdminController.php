@@ -225,11 +225,10 @@ class SuperAdminController extends Controller
             ->whereIn('id', $commissionParEvenement->pluck('evenement_id'))
             ->get()
             ->keyBy('id');
-        // Commission e-ticket payée par l'acheteur : elle s'ajoute au prix,
-        // elle n'est pas prélevée sur les recettes de l'organisateur.
+        // Commission e-ticket perçue par PaxEvent, part de l'acheteur + part de l'organisateur.
         $ticketsCommission = Ticket::horsEvenementsInternes()->where('statut_paiement', 'payé')
             ->with('evenement')
-            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
+            ->get(['evenement_id', 'montant', 'cashback_montant', 'affiliation_pourcentage', 'methode_paiement', 'source']);
         $commissionPlateforme = \App\Services\CommissionAcheteur::surCollection($ticketsCommission)
             + \App\Services\CommissionAcheteur::surCollectionOrganisateur($ticketsCommission);
         $commissionPct = \App\Services\CommissionAcheteur::taux();
@@ -1742,12 +1741,13 @@ class SuperAdminController extends Controller
         $cashVentes = (clone $ticketsQuery)->whereIn('methode_paiement', ['cash', 'especes'])->count();
 
         $commissionPct = \App\Services\CommissionAcheteur::taux();
-        $commission = \App\Services\CommissionAcheteur::sur((float) ($evenement->recettes ?? 0));
         $ticketsCommission = Ticket::where('evenement_id', $evenement->id)->where('statut_paiement', 'payé')
             ->with('evenement')
-            ->get(['evenement_id', 'montant', 'methode_paiement', 'source']);
-        $commissionEspeces = \App\Services\CommissionAcheteur::surCollectionOrganisateur($ticketsCommission);
-        $recettesNettes = ($evenement->recettes ?? 0) - $commissionEspeces;
+            ->get(['evenement_id', 'montant', 'cashback_montant', 'affiliation_pourcentage', 'methode_paiement', 'source']);
+        $commissionOrganisateur = \App\Services\CommissionAcheteur::surCollectionOrganisateur($ticketsCommission)
+            + \App\Services\CommissionAcheteur::conserveeSurRembourses(collect([$evenement]))->sum();
+        $commission = \App\Services\CommissionAcheteur::surCollection($ticketsCommission) + $commissionOrganisateur;
+        $recettesNettes = ($evenement->recettes ?? 0) - $commissionOrganisateur;
 
         // Derniers billets VENDUS : uniquement les paiements réussis (les
         // paiements échoués ou abandonnés n'apparaissent pas). Les billets des
@@ -2503,7 +2503,7 @@ class SuperAdminController extends Controller
         $statsFinancieres = $user->statsFinancieres();
         $commission = $statsFinancieres['commissionTotale'];
         $commissionAffiliation = $statsFinancieres['commissionAffiliation'];
-        $recettesNettes = $totalRecettes - $statsFinancieres['commissionCash'] - $commissionAffiliation;
+        $recettesNettes = $totalRecettes - $statsFinancieres['commissionOrganisateur'] - $commissionAffiliation;
         $physiqueRecettes = $statsFinancieres['physiqueRecettes'];
         $physiqueQuantite = $statsFinancieres['physiqueQuantite'];
         $commissionPhysiqueTotale = $statsFinancieres['commissionPhysiqueTotale'];
@@ -2612,7 +2612,7 @@ class SuperAdminController extends Controller
                 (float) $b['especes'],
                 (float) $b['physique'],
                 (float) $b['montant_genere'],
-                (float) ($b['commission_ventes'] + $b['commission_physique'] + $b['commission_affiliation']),
+                (float) ($b['commission_organisateur'] + $b['commission_physique'] + $b['commission_affiliation']),
                 (float) $b['net_organisateur'],
             ];
         })->all();
@@ -2625,6 +2625,7 @@ class SuperAdminController extends Controller
             ['Commissions prélevées (PaxEvent + affiliés)', (float) ($solde['commissionImputee'] + $solde['commissionAffiliation'])],
             ['Retraits payés', (float) $solde['retraitsPayes']],
             ['Retraits en attente / en cours', (float) $solde['retraitsEnCours']],
+            ['Remboursements en cours', (float) $solde['remboursementsEnCours']],
             ['Reste à verser (retirable)', (float) $solde['soldeDisponible']],
         ];
 
@@ -2929,7 +2930,7 @@ class SuperAdminController extends Controller
     public function voirDemandeRemboursement(DemandeRemboursement $demande)
     {
         $demande->load('organisateur', 'evenement', 'tickets.tarif', 'traiteePar');
-        $soldeOrganisateur = $demande->organisateur->solde; // Solde actuel de l'organisateur
+        $soldeOrganisateur = $demande->organisateur->soldeHorsDemande($demande); // Solde actuel de l'organisateur
 
         return view('superadmin.remboursements.show', compact('demande', 'soldeOrganisateur'));
     }
@@ -2942,7 +2943,7 @@ class SuperAdminController extends Controller
         }
 
         // Vérifie que l'organisateur a un solde suffisant
-        $solde = $demande->organisateur->solde;
+        $solde = $demande->organisateur->soldeHorsDemande($demande);
         if ($solde < $demande->montant_total) {
             return back()->with('error', 'Solde insuffisant de l\'organisateur ('
                 .number_format($solde, 0, ',', ' ').' F) pour couvrir ce remboursement de '

@@ -88,6 +88,16 @@
     </div>
     <div class="col-6 col-md-3">
         <div class="kpi-card h-100">
+            <div class="kpi-icon" style="background: rgba(46,204,113,0.1); color: #2ecc71;"><i class="bi bi-cash-coin"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-value">{{ number_format($stats['cashback_total'], 0, ',', ' ') }} F</div>
+                <div class="kpi-label" title="Cashback acheteur" style="white-space:nowrap; letter-spacing:0;">Cashback</div>
+                <div class="small" style="color:var(--sa-text-muted);">Acheteur · total distribué · 25 % reversé au client</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card h-100">
             <div class="kpi-icon" style="background: rgba(243,156,18,0.1); color: var(--sa-warning);"><i class="bi bi-hourglass-split"></i></div>
             <div class="kpi-info">
                 <div class="kpi-value">{{ number_format($stats['en_attente'], 0, ',', ' ') }} F</div>
@@ -138,6 +148,7 @@
                             <th class="text-center">Liens</th>
                             <th class="text-center">Clics</th>
                             <th class="text-end">Commissions</th>
+                            <th class="text-end">Cashback</th>
                             <th class="text-end">En attente</th>
                             <th class="text-end">Payé</th>
                             <th>Statut</th>
@@ -146,7 +157,12 @@
                     </thead>
                     <tbody>
                         @foreach($parEvenement as $ligne)
-                            @php($evenement = $ligne['evenement'])
+                            @php
+                                $evenement = $ligne['evenement'];
+                                $totalDistribue = $ligne['commissions'] + $ligne['cashback'];
+                                $pctAffilie = $totalDistribue > 0 ? round($ligne['commissions'] / $totalDistribue * 100) : 75;
+                                $pctCashback = $totalDistribue > 0 ? round($ligne['cashback'] / $totalDistribue * 100) : 25;
+                            @endphp
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
@@ -174,7 +190,11 @@
                                 <td class="text-center">{{ number_format($ligne['clics'], 0, ',', ' ') }}</td>
                                 <td class="text-end">
                                     <strong>{{ number_format($ligne['commissions'], 0, ',', ' ') }} F</strong>
-                                    <br><small style="color:var(--sa-text-muted);">{{ $ligne['commissions_count'] }} commission(s)</small>
+                                    <br><small style="color:var(--sa-text-muted);">{{ $ligne['commissions_count'] }} commission(s) · {{ $pctAffilie }} % affilié</small>
+                                </td>
+                                <td class="text-end">
+                                    <strong>{{ number_format($ligne['cashback'], 0, ',', ' ') }} F</strong>
+                                    <br><small style="color:var(--sa-text-muted);">{{ $pctCashback }} % acheteur · total {{ number_format($totalDistribue, 0, ',', ' ') }} F</small>
                                 </td>
                                 <td class="text-end">{{ number_format($ligne['en_attente'], 0, ',', ' ') }} F</td>
                                 <td class="text-end">{{ number_format($ligne['paye'], 0, ',', ' ') }} F</td>

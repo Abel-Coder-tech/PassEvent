@@ -903,6 +903,9 @@
             <a href="{{ route('admin.codes-promos.index') }}" class="nav-link {{ request()->routeIs('admin.codes-promos.*') ? 'active' : '' }}">
                 <i class="bi bi-tag"></i> Codes promos
             </a>
+            <a href="{{ route('admin.marketing.index') }}" class="nav-link {{ request()->routeIs('admin.marketing.*') ? 'active' : '' }}">
+                <i class="bi bi-megaphone"></i> Campagnes marketing
+            </a>
             <a href="{{ route('tickets.index') }}" class="nav-link {{ request()->routeIs('tickets.*') ? 'active' : '' }}">
                 <i class="bi bi-ticket-perforated"></i> Tickets
             </a>

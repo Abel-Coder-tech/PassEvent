@@ -2,9 +2,9 @@
 
 return [
     /*
-     * Commission PaxEvent sur les e-tickets payants. Depuis la nouvelle règle,
-     * elle est supportée par l'ACHETEUR, s'ajoute au prix affiché et n'est
-     * jamais déduite des recettes de l'organisateur.
+     * Commission PaxEvent sur les e-tickets payants. L'organisateur choisit
+     * pour chaque événement qui la paie : lui (par défaut), l'acheteur, ou les
+     * deux (evenement.commission_part_acheteur).
      *
      * La commission des tickets physiques reste réglée séparément
      * (Setting 'commission_physique' / 'commission_defaut').

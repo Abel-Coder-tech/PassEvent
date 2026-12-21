@@ -47,7 +47,7 @@
                         <select class="form-select" id="evenement_id" name="evenement_id" required>
                             <option value="">Choisir un événement —</option>
                             @foreach($evenements as $evt)
-                                <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}" data-nouvelle-regle="{{ $evt->commissionNouvelleRegle() ? '1' : '0' }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
+                                <option value="{{ $evt->id }}" data-tarif-min="{{ $evt->tarifs->min('prix') }}" data-gratuit="{{ $evt->gratuit ? '1' : '0' }}" data-type="{{ $evt->type_evenement }}" data-part-frais="{{ \App\Services\CommissionAcheteur::partAcheteur($evt) }}">{{ $evt->titre }} — {{ $evt->date_event->isoFormat('D MMM YYYY') }}</option>
                             @endforeach
                         </select>
                         @error('evenement_id') <div class="text-danger mt-1" style="font-size:0.85rem;">{{ $message }}</div> @enderror
@@ -154,7 +154,7 @@
                             <span class="fw-semibold" id="recapSousTotal">0 FCFA</span>
                         </div>
                         <div class="d-flex justify-content-between py-1 d-none" id="recapCommissionRow">
-                            <span class="text-muted" id="recapCommissionLabel">Frais de service (4 %)</span>
+                            <span class="text-muted" id="recapCommissionLabel">Frais de service</span>
                             <span class="fw-semibold" id="recapCommission">0 FCFA</span>
                         </div>
                         <div class="d-flex justify-content-between py-3 mt-1" style="border-top:2px solid var(--gris-clair);">
@@ -289,7 +289,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     const fedapayPublicKey = '{{ $publicKey }}';
     const fedapaySandbox = {{ $sandbox ? 'true' : 'false' }};
-    const COMMISSION_TAUX = {{ \App\Services\CommissionAcheteur::taux() }};
     const MAX_BILLETS = 20;
 
     const isUniversitaire = {{ auth()->user()->type === 'universitaire' ? 'true' : 'false' }};
@@ -430,17 +429,17 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         document.getElementById('recapLignes').innerHTML = lignes.length ? lignes.join('') : '<span class="text-muted">Aucun billet</span>';
 
-        // Nouvelle règle + paiement mobile : l'acheteur règle le prix + la
-        // commission PaxEvent. On affiche le détail avant d'ouvrir FedaPay.
-        const nouvelleRegle = eventOption && eventOption.dataset.nouvelleRegle === '1';
-        const avecCommission = nouvelleRegle && methodeSelect.value === 'mobile' && total > 0;
-        const commission = avecCommission ? Math.round(total * COMMISSION_TAUX) / 100 : 0;
+        // Paiement mobile : l'acheteur règle le prix + sa part des frais de
+        // service. On affiche le détail avant d'ouvrir FedaPay.
+        const partFrais = eventOption ? parseFloat(eventOption.dataset.partFrais) || 0 : 0;
+        const avecCommission = partFrais > 0 && methodeSelect.value === 'mobile' && total > 0;
+        const commission = avecCommission ? Math.round(total * partFrais) / 100 : 0;
         const totalClient = Math.round((total + commission) * 100) / 100;
 
         if (avecCommission) {
             document.getElementById('recapSousTotal').textContent = numberFormat(total) + ' FCFA';
             document.getElementById('recapSousTotalRow').classList.remove('d-none');
-            document.getElementById('recapCommissionLabel').textContent = 'Frais de service (' + COMMISSION_TAUX + ' %)';
+            document.getElementById('recapCommissionLabel').textContent = 'Frais de service (' + String(partFrais).replace('.', ',') + ' %)';
             document.getElementById('recapCommission').textContent = numberFormat(commission) + ' FCFA';
             document.getElementById('recapCommissionRow').classList.remove('d-none');
             document.getElementById('recapTotalLabel').textContent = 'Total à payer';

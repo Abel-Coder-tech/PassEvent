@@ -13,7 +13,7 @@
                         <h4 class="fw-bold mb-4" style="color: var(--violet);">
                             <i class="bi bi-file-earmark-text me-2"></i>Conditions Générales de Vente (CGV)
                         </h4>
-                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Juillet 2026</p>
+                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Décembre 2026</p>
 
                         <div class="card border-0 bg-light shadow-none mb-4">
                             <div class="card-body py-3">
@@ -55,11 +55,11 @@
                             </ul>
 
                             <h6 class="fw-bold mt-4 mb-2">5. Prix et modalités de paiement</h6>
-                            <p>Les prix affichés sur PaxEvent sont indiqués en Francs CFA (XOF), toutes taxes comprises (TTC). Les frais de transaction et la commission PaxEvent de 4 % sur les e-tickets ne sont pas inclus dans le prix affiché et sont entièrement à la charge de l'acheteur. Les transactions sont traitées et sécurisées via les passerelles de paiement partenaires (FedaPay, Kkiapay). Le débit est immédiat dès la confirmation de la transaction.</p>
+                            <p>Les prix affichés sur PaxEvent sont indiqués en Francs CFA (XOF), toutes taxes comprises (TTC). Les frais de transaction ne sont pas inclus dans le prix affiché et sont à la charge de l'acheteur. Lorsque l'organisateur a choisi de faire supporter à l'acheteur tout ou partie de la commission PaxEvent, le montant correspondant est indiqué sous le nom « Frais de service » avant le paiement et s'ajoute au prix affiché. Les transactions sont traitées et sécurisées via les passerelles de paiement partenaires (FedaPay, Kkiapay). Le débit est immédiat dès la confirmation de la transaction.</p>
                             <p class="mb-1 fw-semibold">5.1. Commissions et frais de services</p>
-                            <p>Pour chaque e-ticket vendu, une commission de 4 % est ajoutée au prix affiché et supportée par l'acheteur. Aucune commission PaxEvent n'est prélevée sur les recettes de l'organisateur, sauf pour les ventes manuelles en espèces où la commission reste à sa charge. Les événements créés avant cette mise à jour restent soumis à l'ancien régime.</p>
+                            <p>Pour chaque e-ticket vendu, une commission de 4 % est perçue sur le prix du billet. L'organisateur choisit, pour chaque événement et avant la première vente, qui la paie : lui-même (choix par défaut), l'acheteur, ou les deux selon la répartition qu'il fixe. La part de l'organisateur est déduite de ses recettes ; celle de l'acheteur s'ajoute au prix affiché. Pour les ventes manuelles en espèces, la commission est toujours à la charge de l'organisateur. Les événements créés avant la mise en place de ce choix conservent leurs règles d'origine.</p>
                             <p>A la demande, PaxEvent facture également aux organisateurs des frais de fourniture de services additionnels (Marketing, APK, Terminaux, membres). Ces frais sont clairement indiqués au moment de la validation de la commande, avant le paiement final.</p>
-                            <p>En cas d'annulation de l'événement ou de remboursement du billet, la commission de 4 % payée par l'acheteur reste définitivement acquise à PaxEvent et n'est pas remboursée, car elle rémunère un service de traitement de commande déjà intégralement exécuté. Il en va de même des frais de services additionnels facturés à l'organisateur.</p>
+                            <p>En cas d'annulation de l'événement ou de remboursement du billet, la commission de 4 % reste définitivement acquise à PaxEvent, qu'elle ait été supportée par l'organisateur, par l'acheteur ou partagée, car elle rémunère un service de traitement de commande déjà intégralement exécuté. Il en va de même des frais de services additionnels facturés à l'organisateur.</p>
                             <p class="mb-1 fw-semibold">5.2. Incidents de réseau et bugs liés au mobile money</p>
                             <p>Les paiements par Mobile Money dépendent de la stabilité des réseaux des opérateurs de télécommunication locaux (MTN, Moov, Celtiis etc.) et des agrégateurs (FedaPay, Kkiapay…).</p>
                             <p><strong>Débit sans génération de ticket (Bug de synchronisation) :</strong> En cas d'incident technique réseau où le compte de l'Acheteur est débité mais que la plateforme PaxEvent ne génère pas le e-ticket (le paiement n'ayant pas pu être validé à temps par l'opérateur), l'Acheteur ne doit pas tenter un second paiement immédiat.</p>
@@ -71,7 +71,7 @@
                             <p><strong>Principes de non-remboursement :</strong> les billets achetés ne sont ni remboursables ni échangeables sur PaxEvent ni auprès des organisateurs.</p>
                             <p><strong>Principes de remboursement :</strong></p>
                             <ul>
-                                <li>En cas d'annulation de l'événement, les tickets achetés ne sont remboursés aux acheteurs qu'à hauteur de 95% à 97% du montant ; la commission de 4 % payée par l'acheteur lors de l'achat reste non remboursable (en espèces, elle est supportée par l'organisateur).</li>
+                                <li>En cas d'annulation de l'événement, les tickets achetés ne sont remboursés aux acheteurs qu'à hauteur de 95% à 97% du montant ; les frais de service éventuellement payés par l'acheteur lors de l'achat restent non remboursables.</li>
                                 <li>En cas d'erreurs techniques avérées imputables à PaxEvent (double facturation, non émission de tickets) : les tickets non émis sont régénérés, les doublons de facture sont annulés et les sommes rétrocédées automatiquement et intégralement aux acheteurs.</li>
                             </ul>
                             <p class="mb-1">Les remboursements sont gérés par les acteurs suivants :</p>
@@ -83,7 +83,7 @@
                             <p class="mb-1 fw-semibold">6.1. Politique de remboursement spécifique (à l'attention des organisateurs et des acheteurs)</p>
                             <p>PaxEvent agit uniquement comme intermédiaire de vente. La décision d'annuler un événement relève de la responsabilité exclusive de l'organisateur de l'événement.</p>
                             <p><strong>Annulation de l'événement :</strong> Si l'Organisateur annule son événement, il est légalement tenu de rembourser 95% à 97% du prix facial des billets aux Acheteurs. L'Organisateur doit alors procéder directement au remboursement ou ordonner à PaxEvent l'exécution technique des remboursements.</p>
-                            <p><strong>Frais non remboursables :</strong> Conformément à l'article 5.1., la commission de 4 % acquittée par l'acheteur reste définitivement acquise à la plateforme et n'est jamais prélevée sur l'organisateur, sauf sur les ventes manuelles en espèces où elle reste à sa charge. Seule 95% à 97% de la valeur nette du billet fixée par l'Organisateur sera reversée à l'Acheteur.</p>
+                            <p><strong>Frais non remboursables :</strong> Conformément à l'article 5.1., la commission de 4 % reste définitivement acquise à la plateforme : l'acheteur ne récupère pas les frais de service qu'il a payés, et l'organisateur reste redevable de la part à sa charge. Seule 95% à 97% de la valeur nette du billet fixée par l'Organisateur sera reversée à l'Acheteur.</p>
                             <p><strong>Processus technique :</strong> Les remboursements approuvés par l'Organisateur sont re-crédités directement sur le compte Mobile Money (MTN, Moov, Celtiis, etc.) ayant servi à l'achat initial. Les délais de traitement dépendent des agrégateurs de paiement et des opérateurs télécoms (généralement entre 24 heures et 5 jours ouvrés).</p>
 
                             <h6 class="fw-bold mt-4 mb-2">7. Récupération d'un ticket perdu</h6>

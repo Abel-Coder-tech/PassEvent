@@ -148,7 +148,7 @@
                                             <div class="small fw-semibold text-truncate">{{ $lien->evenement->titre ?? '—' }}</div>
                                             <div class="text-muted" style="font-size:0.75rem;">
                                                 {{ $lien->clics }} clics · {{ $ventes }} ventes · {{ number_format($comm, 0, ',', ' ') }} FCFA
-                                                @unless($lien->actif) · <span class="text-danger">Inactif</span>@endunless
+                                                @unless($lien->estUtilisable()) · <span class="text-danger">Inactif</span>@endunless
                                             </div>
                                         </div>
                                     </div>
@@ -228,7 +228,7 @@
                                         {{ $ev->user?->nom ?? 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
                                     </div>
                                     <div class="mb-2">
-                                        <span class="badge bg-success-subtle text-success-emphasis" style="font-size:0.7rem;">{{ rtrim(rtrim(number_format((float) $ev->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / billet</span>
+                                        <span class="badge bg-success-subtle text-success-emphasis" style="font-size:0.7rem;">{{ rtrim(rtrim(number_format($ev->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} % / billet</span>
                                     </div>
                                     <form action="{{ route('affiliate.liens.generer', $ev) }}" method="POST" class="mt-auto">
                                         @csrf

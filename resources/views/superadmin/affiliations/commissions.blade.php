@@ -16,6 +16,15 @@
     </div>
     <div class="col-6 col-md-3">
         <div class="kpi-card">
+            <div class="kpi-icon" style="background: rgba(46,204,113,0.1); color: #2ecc71;"><i class="bi bi-cash-coin"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-value">{{ number_format($stats['cashback'], 0, ',', ' ') }} F</div>
+                <div class="kpi-label" title="Cashback acheteur" style="white-space:nowrap; letter-spacing:0;">Cashback</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
             <div class="kpi-icon" style="background: rgba(243,156,18,0.1); color: var(--sa-warning);"><i class="bi bi-hourglass-split"></i></div>
             <div class="kpi-info">
                 <div class="kpi-value">{{ number_format($stats['en_attente'], 0, ',', ' ') }} F</div>
@@ -88,6 +97,7 @@
                             <th class="text-end">Base</th>
                             <th>%</th>
                             <th class="text-end">Montant</th>
+                            <th class="text-end">Cashback</th>
                             <th>Statut</th>
                             <th>Disponible le</th>
                             <th class="text-end">Action</th>
@@ -117,6 +127,13 @@
                                 <td class="text-end">{{ number_format((float) $commission->base_montant, 0, ',', ' ') }} F</td>
                                 <td>{{ rtrim(rtrim(number_format((float) $commission->pourcentage, 2, ',', ' '), '0'), ',') }} %</td>
                                 <td class="text-end"><strong>{{ number_format((float) $commission->montant, 0, ',', ' ') }} F</strong></td>
+                                <td class="text-end">
+                                    @if((float) $commission->cashback_montant > 0)
+                                        <strong>{{ number_format((float) $commission->cashback_montant, 0, ',', ' ') }} F</strong>
+                                    @else
+                                        <span style="color:var(--sa-text-muted);">—</span>
+                                    @endif
+                                </td>
                                 <td>@include('superadmin.affiliations.partials.statut-commission', ['commission' => $commission])</td>
                                 <td style="white-space:nowrap;">{{ $commission->disponible_le?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td class="text-end">

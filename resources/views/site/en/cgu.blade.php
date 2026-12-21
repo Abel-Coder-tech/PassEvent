@@ -13,7 +13,7 @@
                         <h4 class="fw-bold mb-4" style="color: var(--violet);">
                             <i class="bi bi-file-earmark-text me-2"></i>Terms of Use
                         </h4>
-                        <p class="text-muted" style="font-size: 0.85rem;">Last updated: July 2026</p>
+                        <p class="text-muted" style="font-size: 0.85rem;">Last updated: December 2026</p>
 
                         <div class="card border-0 bg-light shadow-none mb-4">
                             <div class="card-body py-3">
@@ -106,7 +106,7 @@
                             <p class="mb-1 fw-semibold">8.3. Refund policy</p>
                             <ul>
                                 <li><strong>Principle:</strong> Tickets can neither be exchanged nor refunded.</li>
-                                <li><strong>Cancellation by the organizer:</strong> Tickets are refunded to buyers at 95% of the amount for any payment made by Mobile Money or cash (refund handled by PaxEvent or the organizer depending on the case). The 4% commission paid by the buyer at purchase remains with PaxEvent and is not refunded.</li>
+                                <li><strong>Cancellation by the organizer:</strong> Tickets are refunded to buyers at 95% of the amount for any payment made by Mobile Money or cash (refund handled by PaxEvent or the organizer depending on the case). The 4% commission remains with PaxEvent: any service fee paid by the buyer is not refunded, and the organizer's share remains payable by the organizer.</li>
                                 <li><strong>Technical error attributable to PaxEvent:</strong> In case of proven double charging, PaxEvent cancels the duplicate and refunds the amount to the buyer.</li>
                             </ul>
 
@@ -119,7 +119,7 @@
                             <p class="mb-1 fw-semibold">9.2. PaxEvent fees and commissions</p>
                             <ul>
                                 <li><strong>Free events:</strong> Access to the platform and 0 FCFA ticketing are 100% free (no commission, subject to quotas).</li>
-                                <li><strong>Paid events:</strong> a 4% commission is added to the ticket price and fully paid by the buyer. No PaxEvent commission is deducted from the organizer's revenue, except for manual cash sales where the organizer bears it. Events created before this update remain under the previous regime (commission borne by the organizer).</li>
+                                <li><strong>Paid events:</strong> a 4% commission is charged on the ticket price. For each event, and before the first sale, the organizer chooses who pays it: the organizer (default choice), the buyer, or both according to the split they set. The organizer's share is deducted from their revenue; the buyer's share is added to the displayed price. For manual cash sales, the commission is always borne by the organizer. Events created before this choice was introduced keep their original rules.</li>
                                 <li>Additional services (SMS/WhatsApp/email marketing campaigns, physical terminals, extra agents) are invoiced on request.</li>
                             </ul>
                             <p class="mb-1 fw-semibold">9.3. Staff and on-site sales management</p>
@@ -130,7 +130,7 @@
                             </ul>
                             <p class="mb-1 fw-semibold">9.4. Payout of earnings</p>
                             <ul>
-                                <li><strong>Standard withdrawal:</strong> Sales revenue (without any deduction for the e-ticket commission, paid by the buyer) is paid to the organizer within 0 to 72 hours after the event.</li>
+                                <li><strong>Standard withdrawal:</strong> Sales revenue (after deducting the commission share borne by the organizer) is paid to the organizer within 0 to 72 hours after the event.</li>
                                 <li><strong>Early withdrawal:</strong> Organizers can request a withdrawal of available funds before the event (processed within 72 hours at most), subject to a minimum available balance of 1,000 FCFA.</li>
                                 <li><strong>Security lock:</strong> Any early withdrawal prevents the event from being cancelled through the platform. Once an early withdrawal is approved, the organizer can no longer cancel their event. If force majeure requires cancellation, the organizer alone bears the legal and financial responsibility for fully refunding buyers. In other words, the organizer makes the refunds themselves, at their own expense, up to the amounts withdrawn.</li>
                             </ul>
@@ -155,8 +155,8 @@
                             <p><strong>Financial responsibility:</strong> In case of permanent cancellation, the Organizer bears the legal and financial responsibility for refunding Buyers in full or in part, up to 95% of the tickets' face value, in accordance with the Terms of Sale.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">12. Payout of revenue and commissions</h6>
-                            <p><strong>PaxEvent commissions:</strong> In return for the ticketing, transaction management and maintenance service, PaxEvent receives a 4% commission on each e-ticket sold. This commission is paid by the buyer on top of the displayed price and is never deducted from the Organizer's revenue. The terms are set in an individual partnership agreement.</p>
-                            <p><strong>Payout times:</strong> Revenue from e-ticket sales (without deducting the PaxEvent commission, paid by the buyer except on cash sales where the organizer bears it) is paid to the Organizer according to the agreed terms (standard or early withdrawals). PaxEvent reserves the right to freeze funds in case of legitimate suspicion of fraud or mass complaints from Buyers.</p>
+                            <p><strong>PaxEvent commissions:</strong> In return for the ticketing, transaction management and maintenance service, PaxEvent receives a 4% commission on each e-ticket sold. It is borne by the Organizer, the buyer or both, according to the Organizer's choice for each event (article 9.2). The terms are set in an individual partnership agreement.</p>
+                            <p><strong>Payout times:</strong> Revenue from e-ticket sales (after deducting the PaxEvent commission share borne by the Organizer) is paid to the Organizer according to the agreed terms (standard or early withdrawals). PaxEvent reserves the right to freeze funds in case of legitimate suspicion of fraud or mass complaints from Buyers.</p>
                             <p class="mb-1 fw-semibold">12.1. Automatic exclusion and ban clause</p>
                             <p>PaxEvent reserves the exclusive right to temporarily suspend or permanently ban, automatically and without notice, the account of any Organizer who fails to meet their contractual and legal obligations.</p>
                             <p><strong>Grounds for a ban:</strong> Automatic exclusion will be applied in particular in case of:</p>

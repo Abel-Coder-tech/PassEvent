@@ -13,7 +13,7 @@
                         <h4 class="fw-bold mb-4" style="color: var(--violet);">
                             <i class="bi bi-arrow-counterclockwise me-2"></i>Refund policy
                         </h4>
-                        <p class="text-muted" style="font-size: 0.85rem;">Last updated: July 2026</p>
+                        <p class="text-muted" style="font-size: 0.85rem;">Last updated: December 2026</p>
 
                         <div class="card border-0 bg-light shadow-none mb-4">
                             <div class="card-body py-3">
@@ -50,7 +50,7 @@
                             <p>If a free event is cancelled, the associated tickets are automatically cancelled. No compensation applies since no financial transaction took place.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">4. Non-refundable transaction fees</h6>
-                            <p>If a ticket is refunded, the service fees originally charged by our partner operators and aggregators (FedaPay and KkiaPay) remain payable by the buyer and are not returned. These technical fees follow the rates in force in Benin (around 1.5% depending on the payment solution). The 4% PaxEvent commission paid by the buyer when purchasing an e-ticket also remains with PaxEvent and is not refunded; it is never deducted from the organizer, except on manual cash sales where it is borne by them.</p>
+                            <p>If a ticket is refunded, the service fees originally charged by our partner operators and aggregators (FedaPay and KkiaPay) remain payable by the buyer and are not returned. These technical fees follow the rates in force in Benin (around 1.5% depending on the payment solution). The 4% PaxEvent commission also remains with PaxEvent: any service fee paid by the buyer is not refunded to them, and the share borne by the organizer remains payable by the organizer.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">5. Special cases</h6>
                             <p>Any exceptional situation not covered by this policy (event postponement, major programme change, etc.) will be handled case by case in coordination with the organizer.</p>

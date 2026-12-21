@@ -63,17 +63,16 @@ class DashboardController extends Controller
         // Calcul de la commission et des recettes nettes
         $commissionPct = \App\Services\CommissionAcheteur::taux();
         $bilanSuivi = app(\App\Services\BilanFinancier::class)->pourEvenements($evenements->whereIn('id', $evenementsIds));
-        $commission = $bilanSuivi['commission_ventes'];
+        // Part à la charge de l'organisateur ; celle de l'acheteur s'ajoute au prix.
+        $commission = $bilanSuivi['commission_organisateur'];
+        $commissionAcheteur = $bilanSuivi['commission_acheteur'];
         // Commissions des affiliés : à la charge de l'organisateur
         $commissionAffiliation = $bilanSuivi['commission_affiliation'];
-        // Commission e-ticket payée par l'acheteur sur mobile money ; sur les
-        // espèces elle reste à la charge de l'organisateur.
-        $commissionEspeces = $bilanSuivi['commission_especes'] ?? 0;
-        $recettesNettes = $recettesTotales - $commissionEspeces - $commissionAffiliation;
+        $recettesNettes = $recettesTotales - $commission - $commissionAffiliation;
         // Formule affichée sous le net total
-        $formuleNet = $commissionAffiliation > 0
-            ? 'Brut − Commission espèces − Commission affiliation'
-            : ($commissionEspeces > 0 ? 'Brut − Commission espèces' : 'Brut');
+        $formuleNet = 'Brut'
+            .($commission > 0 ? ' − Commission PaxEvent' : '')
+            .($commissionAffiliation > 0 ? ' − Commission affiliation' : '');
 
         // Montant retirable : toujours le solde global réel (même calcul que la page Retraits)
         $retirable = $user->soldeRetrait()['soldeDisponible'];
@@ -190,6 +189,7 @@ class DashboardController extends Controller
             'cashRecettes',
             'commission',
             'recettesNettes',
+            'commissionAcheteur',
             'formuleNet',
             'retirable',
             'commissionPct',

@@ -535,9 +535,16 @@
     "POS + imprimante": "POS + printer",
     "QR unique": "Unique QR",
     "Imprimez vos tickets ou louez nos terminaux : chaque entrée est scannée via PaxAgent.": "Print your tickets or rent our terminals: every entry is scanned via PaxAgent.",
-    "Frais de service (4 %)": "Service fee (4%)",
+    "Frais de service (:taux %)": "Service fee (:taux%)",
     "Organisateur vérifié": "Verified organizer",
     "Profil et pièces justificatives validés par PaxEvent": "Profile and supporting documents verified by PaxEvent",
     "Vérifié": "Verified",
-    "Réduction via votre lien de parrainage": "Discount from your referral link"
+    "Réduction via votre lien de parrainage": "Discount from your referral link",
+    "+1 date": "+1 date",
+    "+:n dates": "+:n dates",
+    ":n dates, du :debut au :fin": ":n dates, from :debut to :fin",
+    "Chargement…": "Loading…",
+    "La connexion est lente, encore un instant…": "Your connection is slow, just a moment…",
+    "Pas de connexion. La page s'ouvrira dès qu'elle revient.": "No connection. The page will open as soon as it is back.",
+    "Annuler": "Cancel"
 }

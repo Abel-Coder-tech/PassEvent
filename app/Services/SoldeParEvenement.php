@@ -42,11 +42,15 @@ class SoldeParEvenement
             ->where('statut_paiement', 'payé')
             ->whereNull('lot_physique_id')
             ->selectRaw('evenement_id')
-            ->selectRaw('SUM(CASE WHEN methode_paiement NOT IN (?, ?) THEN montant ELSE 0 END) as mobile', self::ESPECES)
+            ->selectRaw('SUM(CASE WHEN methode_paiement IN (?, ?) THEN 0 ELSE montant END) as mobile', self::ESPECES)
+            // Commission due sur le prix avant cashback (ventes en ligne uniquement)
+            ->selectRaw('SUM(CASE WHEN affiliation_pourcentage IS NULL OR methode_paiement IN (?, ?) THEN 0 ELSE cashback_montant END) as cashback', self::ESPECES)
             ->selectRaw('SUM(montant) as total')
             ->groupBy('evenement_id')
             ->get()
             ->keyBy('evenement_id');
+
+        $conservees = CommissionAcheteur::conserveeSurRembourses($evenements);
 
         $affiliation = AffiliateCommission::whereIn('evenement_id', $ids)
             ->where('statut', '!=', 'annule')
@@ -59,13 +63,17 @@ class SoldeParEvenement
         // Du plus ancien au plus récent (fin de la dernière session)
         $lignes = $evenements
             ->sortBy(fn (Evenement $e) => $e->finVente()?->timestamp ?? PHP_INT_MAX)
-            ->map(function (Evenement $e) use ($ventes, $affiliation) {
+            ->map(function (Evenement $e) use ($ventes, $affiliation, $conservees) {
                 $v = $ventes->get($e->id);
-                // Commission e-ticket payée par l'acheteur sur mobile money ;
-                // sur les espèces, elle reste à la charge de l'organisateur.
-                $cash = max(0, (float) ($v->total ?? 0) - (float) ($v->mobile ?? 0));
-                $net = (float) ($v->mobile ?? 0)
-                    - \App\Services\CommissionAcheteur::surEspeces($cash)
+                // Commission à la charge de l'organisateur : sa part sur le Mobile
+                // Money ; sur les espèces, tout (4 %, ou le taux de l'ancien régime).
+                $mobile = (float) ($v->mobile ?? 0);
+                $cash = max(0, (float) ($v->total ?? 0) - $mobile);
+                $part = CommissionAcheteur::partOrganisateur($e);
+                $partEspeces = $e->commissionNouvelleRegle() ? CommissionAcheteur::taux() : $part;
+                $net = $mobile
+                    - (($mobile + (float) ($v->cashback ?? 0)) * $part + $cash * $partEspeces) / 100
+                    - (float) ($conservees[$e->id] ?? 0)
                     - (float) ($affiliation[$e->id] ?? 0);
 
                 return ['evenement' => $e, 'passe' => $e->evenementPasse(), 'net' => round(max(0, $net), 2)];

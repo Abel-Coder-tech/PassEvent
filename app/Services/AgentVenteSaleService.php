@@ -649,7 +649,7 @@ class AgentVenteSaleService
     public function checkoutPayload(Collection $tickets, Evenement $evenement): array
     {
         $ticket = $tickets->first();
-        // L'acheteur paie le prix + la commission PaxEvent (4 %).
+        // L'acheteur paie le prix + sa part de la commission PaxEvent.
         $montant = CommissionAcheteur::totalCollection($tickets);
         $config = $this->paymentConfig();
 

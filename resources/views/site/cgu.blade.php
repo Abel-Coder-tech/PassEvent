@@ -13,7 +13,7 @@
                         <h4 class="fw-bold mb-4" style="color: var(--violet);">
                             <i class="bi bi-file-earmark-text me-2"></i>Conditions Générales d'Utilisation (CGU)
                         </h4>
-                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Juillet 2026</p>
+                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Décembre 2026</p>
 
                         <div class="card border-0 bg-light shadow-none mb-4">
                             <div class="card-body py-3">
@@ -106,7 +106,7 @@
                             <p class="mb-1 fw-semibold">8.3. Politique de remboursement</p>
                             <ul>
                                 <li><strong>Principe :</strong> Les tickets ne sont ni échangeables ni remboursables.</li>
-                                <li><strong>Cas d'annulation par l'organisateur :</strong> Les tickets sont remboursés aux acheteurs à hauteur de 95% du montant pour tout paiement effectué par mobile money ou espèces (remboursement assuré selon le cas par PaxEvent ou par l'organisateur). La commission de 4 % payée par l'acheteur lors de l'achat reste acquise à PaxEvent et n'est pas remboursée.</li>
+                                <li><strong>Cas d'annulation par l'organisateur :</strong> Les tickets sont remboursés aux acheteurs à hauteur de 95% du montant pour tout paiement effectué par mobile money ou espèces (remboursement assuré selon le cas par PaxEvent ou par l'organisateur). La commission de 4 % reste acquise à PaxEvent : les frais de service éventuellement payés par l'acheteur ne sont pas remboursés, et la part de l'organisateur reste à sa charge.</li>
                                 <li><strong>Cas d'erreur technique imputable à PaxEvent :</strong> En cas de double facturation avérée, PaxEvent annule le doublon et procède au remboursement du montant à l'acheteur.</li>
                             </ul>
 
@@ -119,7 +119,7 @@
                             <p class="mb-1 fw-semibold">9.2. Tarifs et commissions de PaxEvent</p>
                             <ul>
                                 <li><strong>Événements gratuits :</strong> L'accès à la plateforme et la billetterie à 0 FCFA sont 100% gratuits (sans commission, sous réserve de quotas).</li>
-                                <li><strong>Événements payants :</strong> une commission de 4 % est ajoutée au prix du billet et supportée par l'acheteur. Aucune commission PaxEvent n'est prélevée sur les recettes de l'organisateur, sauf pour les ventes manuelles en espèces où la commission reste à sa charge. Les événements créés avant cette mise à jour restent soumis à l'ancien régime (commission à la charge de l'organisateur).</li>
+                                <li><strong>Événements payants :</strong> une commission de 4 % est perçue sur le prix du billet. L'organisateur choisit, pour chaque événement et avant la première vente, qui la paie : lui-même (choix par défaut), l'acheteur, ou les deux selon la répartition qu'il fixe. La part de l'organisateur est déduite de ses recettes ; celle de l'acheteur s'ajoute au prix affiché. Pour les ventes manuelles en espèces, la commission est toujours à la charge de l'organisateur. Les événements créés avant la mise en place de ce choix conservent leurs règles d'origine.</li>
                                 <li>Les services additionnels (campagnes marketing SMS/WhatsApp/Mail, terminaux physiques, agents supplémentaires) font l'objet d'une facturation à la demande.</li>
                             </ul>
                             <p class="mb-1 fw-semibold">9.3. Gestion du personnel et des ventes sur place</p>
@@ -130,7 +130,7 @@
                             </ul>
                             <p class="mb-1 fw-semibold">9.4. Reversement des revenus</p>
                             <ul>
-                                <li><strong>Retrait standard :</strong> Les revenus des ventes (sans déduction de la commission e-ticket, payée par l'acheteur, sauf en espèces où elle est à la charge de l'organisateur) sont versés à l'organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
+                                <li><strong>Retrait standard :</strong> Les revenus des ventes (après déduction de la part de commission à la charge de l'organisateur) sont versés à l'organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
                                 <li><strong>Retrait anticipé :</strong> L'organisateur peut demander un retrait des fonds disponibles avant l'événement (traitement sous 72h maximum), sous réserve d'un solde minimum disponible de 1 000 FCFA.</li>
                                 <li><strong>Blocage de sécurité :</strong> Tout retrait anticipé bloque la possibilité d'annuler l'événement via la plateforme. Dès qu'un retrait par anticipation est validé, l'organisateur ne peut plus annuler son événement. En cas de force majeure l'obligeant à annuler, l'organisateur devra assumer seul la responsabilité juridique et financière du remboursement intégral des acheteurs. Autrement dit, l'organisateur assume lui-même et à ses frais, les remboursements à hauteur des montants retirés.</li>
                             </ul>
@@ -155,8 +155,8 @@
                             <p><strong>Responsabilité financière :</strong> En cas d'annulation définitive, l'Organisateur assume la responsabilité légale et financière du remboursement intégral ou partiel à hauteur de 95% de la valeur faciale des billets auprès des Acheteurs, conformément aux CGV.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">12. Reversement des recettes et commissions</h6>
-                            <p><strong>Commissions de PaxEvent :</strong> En contrepartie du service de billetterie, de gestion des transactions et de maintenance, PaxEvent perçoit une commission de 4 % sur chaque e-ticket vendu. Cette commission est payée par l'acheteur en sus du prix affiché ; elle n'est jamais prélevée sur les recettes de l'Organisateur, sauf sur les ventes manuelles en espèces où elle reste à sa charge. Les modalités sont fixées par contrat de partenariat individuel.</p>
-                            <p><strong>Délais de reversement :</strong> Les recettes issues des ventes d'e-tickets (sans déduction de la commission PaxEvent, payée par l'acheteur sauf en espèces où elle est à la charge de l'organisateur) sont reversées à l'Organisateur selon les modalités convenues (retraits standards ou anticipés). PaxEvent se réserve le droit de geler les fonds en cas de suspicion légitime de fraude ou de réclamation massive des Acheteurs.</p>
+                            <p><strong>Commissions de PaxEvent :</strong> En contrepartie du service de billetterie, de gestion des transactions et de maintenance, PaxEvent perçoit une commission de 4 % sur chaque e-ticket vendu. Elle est supportée par l'Organisateur, par l'acheteur ou par les deux, selon le choix de l'Organisateur pour chaque événement (article 9.2). Les modalités sont fixées par contrat de partenariat individuel.</p>
+                            <p><strong>Délais de reversement :</strong> Les recettes issues des ventes d'e-tickets (après déduction de la part de commission PaxEvent à la charge de l'Organisateur) sont reversées à l'Organisateur selon les modalités convenues (retraits standards ou anticipés). PaxEvent se réserve le droit de geler les fonds en cas de suspicion légitime de fraude ou de réclamation massive des Acheteurs.</p>
                             <p class="mb-1 fw-semibold">12.1. Clause d'exclusion automatique et de bannissement</p>
                             <p>PaxEvent se réserve le droit exclusif de suspendre temporairement ou de bannir définitivement, de manière automatique et sans préavis, le compte de tout Organisateur qui ne respecterait pas ses engagements contractuels et légaux.</p>
                             <p><strong>Motifs de bannissement :</strong> L'exclusion automatique sera prononcée notamment en cas de :</p>

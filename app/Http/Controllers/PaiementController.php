@@ -13,6 +13,7 @@ use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
 use App\Services\WaitlistPromotionService;
 use App\Services\LotAutoService;
+use App\Services\MarketingService;
 use App\Services\PaiementMapper;
 use App\Services\PaymentMonitoringService;
 use App\Services\ReservationLotPhysiqueService;
@@ -192,7 +193,7 @@ class PaiementController extends Controller
                 $groupTickets = $groupe;
             }
         }
-        // L'acheteur paie le prix des billets + la commission PaxEvent (4 %).
+        // L'acheteur paie le prix des billets + sa part de la commission PaxEvent.
         $montantTotal = CommissionAcheteur::totalCollection($groupTickets);
 
         // Lignes du récapitulatif : une par tarif, quantités cumulées.
@@ -200,7 +201,8 @@ class PaiementController extends Controller
             ->map(fn ($tickets) => [
                 'nom' => $tickets->first()->nom_tarif ?? $tickets->first()->tarif?->nom ?? 'Billet',
                 'quantite' => (int) $tickets->sum('quantite'),
-                'montant' => (float) $tickets->sum('montant'),
+                // Prix avant cashback : la réduction a sa propre ligne
+                'montant' => (float) $tickets->sum('montant') + (float) $tickets->sum('cashback_montant'),
             ])->values();
         $nombreBillets = $lignesCommande->sum('quantite');
 
@@ -910,6 +912,27 @@ class PaiementController extends Controller
             $transactionIdPayload = (string) ($tx['id'] ?? $data['id'] ?? '');
 
             return $this->webhookLotPhysique($txData, $referenceLot, $transactionIdPayload, $request);
+        }
+
+        // Pack marketing : crédité même si l'organisateur a fermé la page après paiement
+        if (MarketingService::estTransactionMarketing($txData)) {
+            $achat = MarketingService::confirmer($txData);
+            $this->paymentMonitoring->record(
+                $achat ? 'webhook_pack_marketing_confirme' : 'webhook_pack_marketing_incoherent',
+                [
+                    'transaction_id' => $transactionId,
+                    'reference' => $txData['custom_metadata']['reference'] ?? null,
+                    'received_amount' => (float) ($txData['amount'] ?? 0),
+                    'source' => 'webhook',
+                ],
+                $request,
+                null,
+                $achat ? 'paiement' : 'erreur_paiement',
+                $achat ? 'info' : 'critical',
+                ! $achat,
+            );
+
+            return response()->json($achat ? ['status' => 'ok'] : ['status' => 'ignored', 'reason' => 'marketing_order_mismatch']);
         }
 
         $ticket = null;

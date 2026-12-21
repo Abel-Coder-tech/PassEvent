@@ -157,7 +157,7 @@
                 <div class="flux-label"><i class="bi bi-percent"></i> Commission PaxEvent</div>
                 <div class="flux-value">{{ number_format($commission, 0, ',', ' ') }} F</div>
                 <div class="flux-bar"><i style="width:{{ $commissionFluxPct }}%"></i></div>
-                <div class="flux-note">Acheteur (espèces : vous)</div>
+                <div class="flux-note">{{ $commissionAcheteur > 0 ? 'À votre charge · + '.number_format($commissionAcheteur, 0, ',', ' ').' F payés par les acheteurs' : 'À votre charge' }}</div>
             </div>
             <div class="flux-item" style="--c:var(--vert);">
                 <div class="flux-label"><i class="bi bi-check2-circle"></i> Net total</div>

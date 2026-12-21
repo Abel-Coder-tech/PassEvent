@@ -34,7 +34,7 @@ class DashboardController extends Controller
             'clics' => $linkStats['clics'],
             'ventes' => (int) ($commStats->ventes ?? 0),
             'total_gagne' => (float) ($commStats->total_gagne ?? 0),
-            'evenements_promus' => (int) $affiliate->eventLinks()->where('actif', true)->distinct('evenement_id')->count('evenement_id'),
+            'evenements_promus' => (int) $affiliate->eventLinks()->utilisables()->distinct('evenement_id')->count('evenement_id'),
         ];
 
         $periode = (int) $request->query('periode', 30);
@@ -179,20 +179,27 @@ class DashboardController extends Controller
             'tarifs' => fn ($q) => $q->where('statut', 'actif')->orderBy('prix'),
         ]);
 
-        $commissionPax = \App\Services\CommissionAcheteur::taux();
-        $commissionAffilie = (float) ($lien?->pourcentage ?? $evenement->co_parrainage_pourcentage ?? 0);
+        $commissionPax = \App\Services\CommissionAcheteur::partOrganisateur($evenement);
+        // Taux net : le cashback de l'acheteur est prélevé sur la commission.
+        $tauxBrut = (float) ($lien?->pourcentage ?? $evenement->co_parrainage_pourcentage ?? 0);
+        $commissionAffilie = AffiliationService::tauxNetAffilie($tauxBrut, $evenement->partCashback());
+        $tauxCashback = AffiliationService::tauxCashback($tauxBrut, $evenement->partCashback());
 
-        $noteLignes = $evenement->tarifs->map(function ($tarif) use ($commissionPax, $commissionAffilie) {
+        $noteLignes = $evenement->tarifs->map(function ($tarif) use ($commissionPax, $tauxBrut, $tauxCashback) {
             $prix = (float) $tarif->prix;
-            $partPax = 0.0; // commission payée par l'acheteur, en sus du prix
-            $partAffilie = round($prix * $commissionAffilie / 100, 2);
+            // Part à la charge de l'organisateur ; celle de l'acheteur s'ajoute au prix
+            $repartition = AffiliationService::repartir($prix, $tauxBrut, $tauxCashback);
+            $cashback = $repartition['cashback'];
+            $partAffilie = $repartition['net'];
+            $partPax = round($prix * $commissionPax / 100, 2);
 
             return [
                 'nom' => $tarif->nom,
                 'prix' => $prix,
                 'part_pax' => $partPax,
+                'cashback' => $cashback,
                 'part_affilie' => $partAffilie,
-                'part_organisateur' => round($prix - $partPax - $partAffilie, 2),
+                'part_organisateur' => round($prix - $cashback - $partPax - $partAffilie, 2),
             ];
         });
 

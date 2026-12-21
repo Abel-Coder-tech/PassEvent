@@ -11,7 +11,8 @@ class AffiliateStatisticsService
     {
         $stats = $affiliate->eventLinks()
             ->selectRaw('COUNT(*) as liens')
-            ->selectRaw('SUM(CASE WHEN actif = ? THEN 1 ELSE 0 END) as liens_actifs', [true])
+            // Mêmes conditions que AffiliateEventLink::estUtilisable()
+            ->selectRaw('SUM(CASE WHEN actif = ? AND evenement_id IN (SELECT id FROM evenement WHERE co_parrainage_actif = ? OR liens_affiliation_maintenus = ?) THEN 1 ELSE 0 END) as liens_actifs', [true, true, true])
             ->selectRaw('COALESCE(SUM(clics), 0) as clics')
             ->first();
 

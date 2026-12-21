@@ -55,7 +55,7 @@ class AffiliationController extends Controller
         $stats = [
             'affilies' => $liens->pluck('affiliate_id')->unique()->count(),
             'liens' => $liens->count(),
-            'liens_actifs' => $liens->where('actif', true)->count(),
+            'liens_actifs' => $liens->filter->estUtilisable()->count(),
             'clics' => (int) $liens->sum('clics'),
             'ventes' => (int) AffiliateCommission::whereIn('evenement_id', $evenementIds)
                 ->where('type', AffiliateCommission::TYPE_CO_PARRAINAGE)

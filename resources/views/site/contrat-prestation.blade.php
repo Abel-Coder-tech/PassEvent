@@ -272,14 +272,14 @@ h3 {
 
     <h3>ARTICLE 6 : COMMISSIONS</h3>
     <ul>
-        <li>Pour chaque e-ticket vendu, les frais de commission d'un taux de <strong>{{ number_format($commission_eticket, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket sont intégralement supportés par l'acheteur, en sus du prix affiché ; aucune commission n'est prélevée sur les recettes de l'Organisateur au titre des e-tickets, sauf pour les ventes manuelles en espèces où elle reste à sa charge ;</li>
+        <li>Pour chaque e-ticket vendu, PaxEvent perçoit une commission de <strong>{{ number_format($commission_eticket, 1, ',', ' ') }} %</strong> de la valeur nominale du ticket. L'Organisateur choisit, pour chaque événement, qui la supporte : lui-même (choix par défaut, la commission est alors déduite de ses recettes), l'acheteur (elle s'ajoute au prix affiché, sous le nom « Frais de service »), ou les deux selon la répartition qu'il fixe. Ce choix ne peut plus être modifié dès la première vente ou le premier paiement en cours. Pour les ventes manuelles en espèces, la commission est toujours à la charge de l'Organisateur ;</li>
         <li>Pour chaque ticket physique généré, les frais de commission sont à la charge de l'Organisateur : <strong>3 %</strong> de la valeur nominale du ticket si la capacité déclarée de l'événement est inférieure à 500 personnes, <strong>2 %</strong> si elle est de 500 personnes ou plus. Le taux de 2 % est provisoire : si moins de 500 billets physiques sont réellement générés à la clôture de l'événement, le taux de 3 % est appliqué et l'écart est déduit du solde retirable. Un taux spécifique peut être fixé par le superadmin pour tenir compte d'exceptions.</li>
     </ul>
-    <p style="font-size: 10px; color: #333;">Les événements créés avant la mise à jour du 17/12/2026 restent soumis à l'ancien régime (commission à la charge de l'Organisateur). Les taux ci-dessus sont ceux en vigueur à la date de génération du présent contrat ({{ now()->format('d/m/Y') }}).</p>
+    <p style="font-size: 10px; color: #333;">Les événements créés avant la mise en place du choix du payeur de la commission des e-tickets conservent les règles applicables à la date de leur création. Les taux ci-dessus sont ceux en vigueur à la date de génération du présent contrat ({{ now()->format('d/m/Y') }}).</p>
 
     <h3>ARTICLE 7 : RETRAIT DES AVOIRS</h3>
     <ul>
-        <li><strong>Retrait standard :</strong> Les recettes issues des ventes d'e-tickets (sans déduction de la commission PaxEvent, payée par l'acheteur sauf en espèces où elle est à la charge de l'Organisateur) sont versées à l'Organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
+        <li><strong>Retrait standard :</strong> Les recettes issues des ventes d'e-tickets, déduction faite de la part de commission PaxEvent à la charge de l'Organisateur, sont versées à l'Organisateur dans un délai de 0 à 72h après la tenue de l'événement.</li>
         <li><strong>Retrait anticipé :</strong> L'organisateur peut demander un retrait des fonds disponibles avant la tenue de l'événement, avec un délai de traitement maximal de 72h. Le solde minimum disponible autorisé est de 1 000 FCFA.</li>
         <li><strong>Frais de retrait (PAYOUT) :</strong> Les demandes de reversement des avoirs de l'Organisateur vers son compte Mobile Money s'effectuent depuis son interface d'administration. Conformément au barème technique des agrégateurs partenaires, des frais de transaction s'appliquent selon les tranches et/ou conditions suivantes :
             <ul>
@@ -334,7 +334,7 @@ h3 {
         <li>PaxEvent informe les acheteurs par e-mail.</li>
         <li>PaxEvent transmet les coordonnées officielles de l'Organisateur (nom, adresse, e-mail, téléphone) aux acheteurs pour faciliter leurs recours directs.</li>
     </ul>
-    <p><strong>Frais de commissions :</strong> La commission des e-tickets, payée par l'acheteur, reste intégralement acquise à PaxEvent et ne peut, en aucun cas, faire l'objet de remboursement. Il en va de même de la commission des tickets physiques, à la charge de l'Organisateur.</p>
+    <p><strong>Frais de commissions :</strong> La commission des e-tickets, qu'elle soit supportée par l'Organisateur, par l'acheteur ou partagée, reste intégralement acquise à PaxEvent et ne peut, en aucun cas, faire l'objet de remboursement. En cas de remboursement d'un ticket, la part à la charge de l'Organisateur reste donc due par lui. Il en va de même de la commission des tickets physiques, à la charge de l'Organisateur.</p>
 
     <h3>ARTICLE 15 : CLAUSE DE BANNISSEMENT</h3>
     <p>En cas de fraude avérée, de publication d'événement fictif, ou de non-respect de la législation béninoise sur le numérique, PaxEvent résiliera immédiatement ce contrat, procédera au bannissement définitif du compte de l'Organisateur et au gel conservatoire de ses fonds pendant 90 jours.</p>

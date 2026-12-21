@@ -86,53 +86,74 @@
                 <h5>Détails de l'événement</h5>
             </div>
             <div class="panel-card-body">
-                <div class="d-flex flex-column flex-sm-row gap-3">
-                    @if($evenement->image)
-                        <img src="{{ asset('storage/' . $evenement->image) }}" alt="{{ $evenement->titre }}"
-                             class="rounded flex-shrink-0" style="width: 160px; max-width: 100%; aspect-ratio: 3 / 4; object-fit: cover;">
-                    @endif
-                    <div class="flex-grow-1 min-w-0">
-                        @php
-                            $badgeClass = match($evenement->statut) {
-                                'publié' => 'badge-publie',
-                                'brouillon' => 'status-brouillon',
-                                'terminé' => 'status-termine',
-                                'annulé' => 'badge bg-danger',
-                                default => 'status-brouillon',
-                            };
-                        @endphp
-                        @php $typeLabel = match($evenement->type_evenement) { 'formation' => 'Formation', 'conference' => 'Conférence', default => 'Spectacle / Soirée' }; @endphp
-                        <dl class="row g-0 mb-0 event-details" style="font-size: 0.85rem;">
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Date</dt><dd>{{ $evenement->date_event->format('d/m/Y à H:i') }}</dd>
-                            </div>
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Lieu</dt><dd>{{ $evenement->lieu }}</dd>
-                            </div>
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Capacité</dt><dd>{{ $evenement->capacite }} places en ligne</dd>
-                            </div>
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Statut</dt><dd><span class="status-badge {{ $badgeClass }}">{{ ucfirst($evenement->statut) }}</span></dd>
-                            </div>
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Type</dt><dd><span class="badge" style="background: rgba(123,63,160,0.12); color: var(--violet);">{{ $typeLabel }}</span></dd>
-                            </div>
-                            <div class="col-6 col-lg-4 mb-2">
-                                <dt>Ventes</dt>
-                                <dd>
-                                    @if($evenement->billetteriePasOuverte())
-                                        <span class="badge bg-danger">Fermées</span>
-                                    @else
-                                        <span class="badge bg-success">Ouvertes</span>
-                                    @endif
-                                </dd>
-                            </div>
-                        </dl>
-                        @if($evenement->description)
-                            <p class="text-muted mb-0 mt-1" style="font-size: 0.85rem; white-space: pre-line;">{{ $evenement->description }}</p>
+                @php
+                    $badgeClass = match($evenement->statut) {
+                        'publié' => 'badge-publie',
+                        'brouillon' => 'status-brouillon',
+                        'terminé' => 'status-termine',
+                        'annulé' => 'badge bg-danger',
+                        default => 'status-brouillon',
+                    };
+                    $typeLabel = match($evenement->type_evenement) { 'formation' => 'Formation', 'conference' => 'Conférence', default => 'Spectacle / Soirée' };
+                    // Lien vers l'étape correspondante de l'assistant de modification
+                    $lienEtape = $evenement->modificationGlobaleVerrouillee()
+                        ? fn ($etape) => null
+                        : fn ($etape) => route('admin.evenements.edit', $evenement->id) . '#' . $etape;
+                @endphp
+                <div class="ev-recap">
+                    <div class="ev-rc ev-rc--principal">
+                        <div class="ev-rc-h"><span>Événement</span>@include('evenements.partials.recap-modifier', ['lien' => $lienEtape('infos'), 'cible' => "l'événement"])</div>
+                        @if($evenement->image)
+                            <img src="{{ asset('storage/' . $evenement->image) }}" alt="Image de couverture" class="ev-rc-img">
+                        @else
+                            <div class="ev-rc-img ev-rc-img--vide">Aucune image</div>
                         @endif
+                        <p class="fw-semibold">{{ $evenement->titre }}</p>
+                        <p>{{ $typeLabel }}@if($evenement->categorie) · {{ $evenement->categorie }}@endif</p>
+                        <p><span class="status-badge {{ $badgeClass }}">{{ ucfirst($evenement->statut) }}</span></p>
                     </div>
+                    <div class="ev-rc-pile">
+                        <div class="ev-rc">
+                            <div class="ev-rc-h"><span>{{ $jours->count() > 1 ? 'Dates' : 'Date' }}</span>@include('evenements.partials.recap-modifier', ['lien' => $lienEtape('dates'), 'cible' => 'les dates'])</div>
+                            @if($jours->count() > 1)
+                                @foreach($jours as $jour)
+                                    <p>{{ $jour->libelle() }} : {{ $jour->date_debut->format('d/m/Y à H:i') }}</p>
+                                @endforeach
+                            @else
+                                <p>{{ $evenement->date_event->format('d/m/Y à H:i') }}</p>
+                            @endif
+                        </div>
+                        <div class="ev-rc">
+                            <div class="ev-rc-h"><span>Lieu et capacité</span>@include('evenements.partials.recap-modifier', ['lien' => $lienEtape('lieu'), 'cible' => 'le lieu et la capacité'])</div>
+                            <p>{{ $evenement->lieu }}</p>
+                            <p>{{ $evenement->capacite }} places en ligne</p>
+                        </div>
+                        <div class="ev-rc">
+                            <div class="ev-rc-h"><span>Accès et ventes</span></div>
+                            <p>{{ $evenement->gratuit ? 'Gratuit' : 'Payant' }}</p>
+                            @unless($evenement->gratuit)
+                                @php
+                                    $partAch = \App\Services\CommissionAcheteur::partAcheteur($evenement);
+                                    $partOrg = \App\Services\CommissionAcheteur::partOrganisateur($evenement);
+                                    $pct = fn ($n) => rtrim(rtrim(number_format($n, 2, ',', ''), '0'), ',').' %';
+                                @endphp
+                                <p>Frais PaxEvent : {{ $partAch <= 0 ? $pct($partOrg).' à votre charge' : ($partOrg <= 0 ? $pct($partAch).' payés par l\'acheteur' : 'vous '.$pct($partOrg).', acheteur '.$pct($partAch)) }}</p>
+                            @endunless
+                            <p>
+                                @if($evenement->billetteriePasOuverte())
+                                    <span class="badge bg-danger">Ventes fermées</span>
+                                @else
+                                    <span class="badge bg-success">Ventes ouvertes</span>
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                    @if($evenement->description)
+                        <div class="ev-rc ev-rc--large">
+                            <div class="ev-rc-h"><span>Description</span>@include('evenements.partials.recap-modifier', ['lien' => $lienEtape('infos'), 'cible' => 'la description'])</div>
+                            <p style="white-space: pre-line;">{{ $evenement->description }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -375,19 +396,22 @@
                         </span>
                     </p>
                     <p class="text-muted" style="font-size:0.82rem;">Les affiliés peuvent générer un lien dédié et touchent ce pourcentage sur chaque billet vendu via ce lien.</p>
-                    <form action="{{ route('admin.evenements.coparrainage', $evenement->id) }}" method="POST" onsubmit="return confirm('Désactiver le co-parrainage de cet événement ?')">
+                    <form action="{{ route('admin.evenements.coparrainage', $evenement->id) }}" method="POST" onsubmit="return confirm('Désactiver le co-parrainage ? Tous les liens des affiliés cesseront de fonctionner.')">
                         @csrf
                         <button type="submit" class="btn py-2 fw-semibold" style="border-radius:8px; border:1px solid var(--danger); color: var(--danger); background:transparent;">
                             <i class="bi bi-x-circle me-1"></i> Désactiver le co-parrainage
                         </button>
                     </form>
                 @else
+                    @if($evenement->liens_affiliation_maintenus)
+                        <p class="small mb-2"><i class="bi bi-info-circle me-1"></i>Les liens d'affiliation déjà partagés continuent de fonctionner, avec leur commission d'origine. Pour les arrêter, réactivez puis désactivez le co-parrainage.</p>
+                    @endif
                     <p class="text-muted" style="font-size:0.82rem;">Ouvrez cet événement aux affiliés : ils touchent un pourcentage du prix de chaque billet vendu via leur lien.</p>
                     <form action="{{ route('admin.evenements.coparrainage', $evenement->id) }}" method="POST" class="d-flex gap-2 align-items-stretch" style="max-width: 420px;">
                         @csrf
                         <div class="input-group">
                             <input type="number" name="co_parrainage_pourcentage" class="form-control @error('co_parrainage_pourcentage') is-invalid @enderror"
-                                   min="1" step="0.5" max="100"
+                                   min="1" step="0.5" max="{{ $evenement->commissionNouvelleRegle() ? 100 - \App\Services\CommissionAcheteur::partOrganisateur($evenement) : 100 }}"
                                    value="{{ old('co_parrainage_pourcentage') }}" placeholder="ex. 10">
                             <span class="input-group-text">%</span>
                         </div>
@@ -396,20 +420,13 @@
                         </button>
                     </form>
                     @error('co_parrainage_pourcentage') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                    <div class="mt-2" style="max-width:220px;">
-                        <label class="form-label small fw-semibold">Cashback acheteur (%)</label>
-                        <input type="number" name="cashback_pourcentage" class="form-control form-control-sm @error('cashback_pourcentage') is-invalid @enderror"
-                               min="0" step="0.1" max="100"
-                               value="{{ old('cashback_pourcentage', $evenement->cashback_pourcentage) }}" placeholder="ex. 0.5">
-                        <div class="form-text">Prélevé sur la commission de l'affilié.</div>
-                        @error('cashback_pourcentage') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                    </div>
+                    <div class="form-text mt-2">Répartition automatique : 75 % affilié / 25 % cashback acheteur. Les liens déjà créés prendront ce taux.</div>
                 @endif
                 </div>
                 <div class="col-lg-5">
                 <div class="alert alert-warning d-flex align-items-start gap-2 mb-0" style="border:none;background:var(--warning-pale);border-radius:12px;padding:0.75rem 1rem;border-left:4px solid var(--warning);">
                     <i class="bi bi-exclamation-triangle-fill" style="color:#8b6914;"></i>
-                    <small style="color:#6c5b3a;">La commission de co-parrainage est <strong style="color:#8b6914;">à votre charge</strong> (l'organisateur) : elle est prélevée sur vos recettes. Elle n'est jamais facturée à l'acheteur du billet. La commission PaxEvent de 4 % est, elle, payée par l'acheteur et ne réduit pas vos recettes, sauf en vente manuelle espèce où elle reste à votre charge.</small>
+                    <small style="color:#6c5b3a;">La commission de co-parrainage est <strong style="color:#8b6914;">à votre charge</strong> (l'organisateur) : elle est prélevée sur vos recettes. Elle n'est jamais facturée à l'acheteur du billet. Elle s'ajoute à votre part de la commission PaxEvent.</small>
                 </div>
                 </div>
                 </div>
@@ -421,7 +438,20 @@
 
 @section('styles')
 <style>
-    .event-details dt { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); margin-bottom: 2px; }
-    .event-details dd { margin-bottom: 0; }
+    /* Mêmes blocs que le récapitulatif de l'assistant de création */
+    .ev-recap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .ev-rc{border:1px solid var(--ligne);border-radius:12px;padding:14px 16px;min-width:0}
+    .ev-rc-pile{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .ev-rc-pile .ev-rc{flex:1 0 auto}
+    .ev-rc--large{grid-column:1 / -1}
+    .ev-rc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;margin-bottom:6px;min-height:32px}
+    .ev-rc p{margin:0;padding:7px 0;font-size:.85rem;color:#4a4453;line-height:1.45;overflow-wrap:anywhere}
+    .ev-rc p + p{border-top:1px solid var(--ligne)}
+    .ev-rc-img{display:block;width:100%;height:220px;object-fit:cover;border-radius:10px;margin:4px 0 10px}
+    .ev-rc-img--vide{display:flex;align-items:center;justify-content:center;background:var(--violet-pale);color:var(--gris-fonce);font-size:.8rem}
+    .panel-card .ev-rc-edit{display:inline-flex;align-items:center;gap:5px;border-radius:99px;background:var(--accent);color:var(--sombre);font-size:.78rem;font-weight:600;padding:5px 12px;min-height:32px;text-decoration:none}
+    .panel-card .ev-rc-edit:hover{background:#f0c800}
+    .ev-rc-edit:focus-visible{outline:3px solid rgba(84,38,128,.45);outline-offset:2px}
+    @media (max-width:767.98px),(min-width:992px) and (max-width:1199.98px){.ev-recap{grid-template-columns:minmax(0,1fr)}}
 </style>
 @endsection

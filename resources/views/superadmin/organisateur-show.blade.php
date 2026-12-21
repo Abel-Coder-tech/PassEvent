@@ -372,8 +372,8 @@
 
     <div class="sa-card mb-4">
         <div class="sa-card-header">
-            <span><i class="bi bi-percent me-2" style="color: var(--sa-primary);"></i>Commission</span>
-            <span class="text-muted" style="font-size:0.8rem;">Spécifique événement &gt; dashboard &gt; défaut {{ rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',') }} %</span>
+            <span><i class="bi bi-percent me-2" style="color: var(--sa-primary);"></i>Commission e-ticket (événements créés avant le 17/12/2026)</span>
+            <span class="text-muted" style="font-size:0.8rem;">Les nouveaux événements sont à {{ rtrim(rtrim(number_format(\App\Services\CommissionAcheteur::taux(), 2, ',', ''), '0'), ',') }} %. Ordre : événement &gt; dashboard &gt; défaut {{ rtrim(rtrim(number_format(\App\Models\Setting::commissionParDefaut(), 2, ',', ''), '0'), ',') }} %</span>
         </div>
         <div class="sa-card-body">
             <form action="{{ route('superadmin.organisateurs.commission', $user) }}" method="POST">

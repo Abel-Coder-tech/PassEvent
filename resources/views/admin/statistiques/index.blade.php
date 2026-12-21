@@ -174,7 +174,7 @@
                             <th>Statut</th>
                             <th class="text-end">Billets vendus</th>
                             <th class="text-end">Revenus</th>
-                            <th class="text-end">Commission (acheteur)</th>
+                            <th class="text-end">Commission à votre charge</th>
                             <th class="text-end">Net</th>
                             <th>Retrait</th>
                         </tr>
@@ -239,26 +239,38 @@
                         <span class="fw-bold">{{ $resumeFinancier['gratuits'] }}</span>
                     </div>
                     <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
-                        @php
-                            $taux = $resumeFinancier['commission_taux'] ?? null;
-                            $fmtTaux = fn ($t) => rtrim(rtrim(number_format((float) $t, 2, ',', ''), '0'), ',');
-                        @endphp
                         <span class="text-muted">
-                            Commission PaxEvent (acheteur / espèces : organisateur) :
-                            @if($resumeFinancier['commission_taux_multiples'] ?? false)
-                                taux par événement
-                            @else
-                                {{ $fmtTaux($taux ?? $commissionPct) }} %
+                            Commission PaxEvent à votre charge
+                            @if($resumeFinancier['commission_acheteur'] > 0)
+                                <small class="d-block">+ {{ number_format($resumeFinancier['commission_acheteur'], 0, ',', ' ') }} FCFA payés par les acheteurs</small>
                             @endif
                         </span>
-                        <span class="fw-bold" style="color: var(--vert);">{{ number_format($resumeFinancier['commission'], 0, ',', ' ') }} FCFA</span>
+                        <span class="fw-bold" style="color: var(--danger);">-{{ number_format($resumeFinancier['commission_organisateur'], 0, ',', ' ') }} FCFA</span>
                     </div>
+                    @if($resumeFinancier['commission_affiliation'] > 0)
                     <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
-                        <span class="text-muted">Remboursements</span>
-                        <span class="fw-bold" style="color: var(--danger);">-{{ number_format($resumeFinancier['remboursements'], 0, ',', ' ') }} FCFA</span>
+                        <span class="text-muted">Commissions des affiliés</span>
+                        <span class="fw-bold" style="color: var(--danger);">-{{ number_format($resumeFinancier['commission_affiliation'], 0, ',', ' ') }} FCFA</span>
+                    </div>
+                    @endif
+                    @if($resumeFinancier['commission_physique'] > 0)
+                    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
+                        <span class="text-muted">Complément de commission sur billets physiques</span>
+                        <span class="fw-bold" style="color: var(--danger);">-{{ number_format($resumeFinancier['commission_physique'], 0, ',', ' ') }} FCFA</span>
+                    </div>
+                    @endif
+                    @if($resumeFinancier['encaisse_direct'] > 0)
+                    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
+                        <span class="text-muted">Déjà encaissé par vous <small class="d-block">Espèces et billets physiques</small></span>
+                        <span class="fw-bold" style="color: var(--danger);">-{{ number_format($resumeFinancier['encaisse_direct'], 0, ',', ' ') }} FCFA</span>
+                    </div>
+                    @endif
+                    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 py-2" style="border-bottom: 1px solid var(--gris-clair);">
+                        <span class="text-muted">Remboursements <small class="d-block">Déjà exclus des revenus bruts</small></span>
+                        <span class="fw-bold">{{ number_format($resumeFinancier['remboursements'], 0, ',', ' ') }} FCFA</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-3 rounded" style="background: rgba(18,151,110,0.08);">
-                        <span class="fw-bold" style="font-size: 1rem; color: var(--vert);">Net a reverser</span>
+                        <span class="fw-bold" style="font-size: 1rem; color: var(--vert);">Net à reverser <small class="d-block fw-normal text-muted">Sur la période, avant retraits et remboursements en cours</small></span>
                         <span class="fw-bold" style="font-size: 1.25rem; color: var(--vert);">{{ number_format($resumeFinancier['net_reverser'], 0, ',', ' ') }} FCFA</span>
                     </div>
                 </div>

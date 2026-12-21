@@ -79,7 +79,7 @@
                                 <a href="{{ route('affiliate.evenements.show', $ev) }}" class="fw-semibold text-decoration-none small text-truncate d-block" style="color:inherit;">{{ $ev->titre }}</a>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     {{ $ev->user?->nom ?? 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
-                                    · <span class="text-success">{{ rtrim(rtrim(number_format((float) $ev->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} %</span>
+                                    · <span class="text-success">{{ rtrim(rtrim(number_format($ev->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} %</span>
                                 </div>
                             </div>
                             <form action="{{ route('affiliate.liens.generer', $ev) }}" method="POST" class="flex-shrink-0">
@@ -107,7 +107,7 @@
                             $ventes = (int) ($lien->ventes_count ?? 0);
                             $comm = (float) ($lien->commissions_sum_montant ?? 0);
                         @endphp
-                        <div class="d-flex align-items-center gap-3 p-2 border rounded-3 {{ !$lien->actif ? 'bg-light' : 'bg-white' }}">
+                        <div class="d-flex align-items-center gap-3 p-2 border rounded-3 {{ !$lien->estUtilisable() ? 'bg-light' : 'bg-white' }}">
                             @if($detailUrl)
                                 <a href="{{ $detailUrl }}" class="aff-ev-thumb" style="width:56px;height:56px;">
                                     @if($lien->evenement?->image)
@@ -124,7 +124,7 @@
                                     @else
                                         <span class="fw-semibold small">—</span>
                                     @endif
-                                    @if(!$lien->actif)<span class="badge bg-secondary-subtle text-secondary-emphasis">Inactif</span>@endif
+                                    @if($lien->evenement && !$lien->evenement->liensAffiliationOuverts())<span class="badge bg-secondary-subtle text-secondary-emphasis">Désactivé par l'organisateur</span>@elseif(!$lien->actif)<span class="badge bg-secondary-subtle text-secondary-emphasis">Inactif</span>@endif
                                 </div>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     {{ $lien->clics }} clics · {{ $ventes }} ventes · {{ number_format($comm, 0, ',', ' ') }} FCFA

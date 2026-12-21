@@ -38,10 +38,10 @@
 <div class="page-content">
     <x-hero chip="Retraits" icone="bi-cash-stack"
         titre="Vos retraits"
-        texte="Mobile Money sans commission e-ticket ; espèces : commission à votre charge."
+        texte="Mobile Money encaissé, moins votre part de la commission PaxEvent."
         :etapes="[
             ['val' => number_format($mobileRecettes, 0, ',', ' ').' F', 'lib' => 'Revenu'],
-            ['val' => number_format($commissionTotale, 0, ',', ' ').' F', 'lib' => 'Commission (acheteur)'],
+            ['val' => number_format($commissionOrganisateur, 0, ',', ' ').' F', 'lib' => 'Commission à votre charge'],
             ['val' => number_format($soldeDisponible, 0, ',', ' ').' F', 'lib' => 'Retirable', 'accent' => true],
         ]" />
 
@@ -51,6 +51,9 @@
         @endif
         @if($retraitsEnCours > 0)
             <span class="small text-muted"><i class="bi bi-hourglass-split me-1"></i> En cours de traitement : <strong>{{ number_format($retraitsEnCours, 0, ',', ' ') }} F</strong> <span class="text-muted">(déjà déduits du solde retirable)</span></span>
+        @endif
+        @if($remboursementsEnCours > 0)
+            <span class="small text-muted">Remboursements en cours : <strong>{{ number_format($remboursementsEnCours, 0, ',', ' ') }} F</strong> (déjà déduits du solde retirable)</span>
         @endif
         @if($soldeDisponible > 0)
             <button type="button" class="btn text-white fw-semibold" style="background: var(--violet-clair); border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#retraitModal">

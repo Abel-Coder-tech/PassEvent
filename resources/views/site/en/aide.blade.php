@@ -346,6 +346,7 @@
                                     <li>Click <strong>"Create an event"</strong> or the <strong>"+"</strong> button.</li>
                                     <li>Enter the name, description, date and venue, then add an attractive cover image.</li>
                                     <li>Set your ticket types (free/paid, standard/VIP, internal/external, etc.).</li>
+                                    <li>For a paid event, choose who pays the PaxEvent fee (4%): you, the buyer, or both.</li>
                                     <li>Publish your event.</li>
                                 </ol>
                             </div>
@@ -479,7 +480,7 @@
                                 <ul style="padding-left:1.2rem;margin:0 0 1rem;">
                                     <li>Accessing an event on paxevent.com is <strong>free</strong>.</li>
                                     <li>Publishing an event on paxevent.com is <strong>completely free</strong>.</li>
-                                    <li>A <strong>4%</strong> commission is added to the ticket price and paid by the buyer: you receive the full ticket price (e.g. on a 1,000 FCFA ticket, the buyer pays 1,040 FCFA and you receive 1,000 FCFA).</li>
+                                    <li>A <strong>4%</strong> commission is charged on each paid ticket. When creating the event, you choose who pays it: you, the buyer, or both. For a 1,000 FCFA ticket: if you pay it, the buyer pays 1,000 FCFA and you receive 960 FCFA; if you split it equally, they pay 1,020 FCFA and you receive 980 FCFA; if the buyer pays it, they pay 1,040 FCFA and you receive 1,000 FCFA. This choice is locked from the first sale. On manual cash sales, the commission is always yours to pay.</li>
                                     <li>PaxEvent charges no commission on free events, although the number of free tickets per event may be limited.</li>
                                     <li>PaxEvent charges on request for the following additional services:<br>
                                         - creating more than 2 agent accounts (scan and sales)<br>
@@ -508,7 +509,7 @@
                                 <hr style="margin:0.75rem 0;">
 
                                 <h6 style="color:var(--violet);font-weight:700;margin-bottom:0.5rem;">Are free events really free?</h6>
-                                <p style="font-size:0.85rem;color:#495057;margin:0;">Yes, no fees or commissions apply to 0 FCFA tickets. The 4% commission only applies to paid e-tickets and is paid by the buyer. Events created before the update remain under the previous regime.</p>
+                                <p style="font-size:0.85rem;color:#495057;margin:0;">Yes, no fees or commissions apply to 0 FCFA tickets. The 4% commission only applies to paid e-tickets; the organizer chooses who pays it for each event.</p>
                             </div>
                         </div>
                     </div>
@@ -523,7 +524,7 @@
                     <div class="aide-organiser-grid">
                         <div class="aide-org-item">
                             <i class="bi bi-percent"></i>
-                            <span>4% e-ticket commission (buyer)</span>
+                            <span>4% e-ticket commission (you, the buyer or shared)</span>
                         </div>
                         <div class="aide-org-item">
                             <i class="bi bi-phone"></i>

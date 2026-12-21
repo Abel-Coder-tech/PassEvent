@@ -218,7 +218,12 @@
                                        placeholder="Héritage ({{ $labelCommissionEffectif }} %)" style="padding-right:2.2rem;">
                                 <span class="sa-detail-suffixe">%</span>
                             </div>
-                            <small class="sa-detail-aide">Effectif : {{ $labelCommissionEffectif }} %</small>
+                            @if($evenement->commissionNouvelleRegle())
+                                @php $pctFrais = fn ($n) => rtrim(rtrim(number_format($n, 2, ',', ''), '0'), ','); @endphp
+                                <small class="sa-detail-aide">Sans effet ici : {{ $pctFrais(\App\Services\CommissionAcheteur::taux()) }} % fixes (organisateur {{ $pctFrais(\App\Services\CommissionAcheteur::partOrganisateur($evenement)) }} %, acheteur {{ $pctFrais(\App\Services\CommissionAcheteur::partAcheteur($evenement)) }} %)</small>
+                            @else
+                                <small class="sa-detail-aide">Effectif : {{ $labelCommissionEffectif }} %</small>
+                            @endif
                         </div>
                         <div class="col-md-6">
                             <label class="sa-detail-champ-label" for="max_agents_vente">

@@ -42,8 +42,8 @@
         'acces' => ['gratuit'],
         'dates' => ['duree', 'date_event', 'jours'],
         'lieu' => ['lieu', 'capacite', 'meme_capacite', 'capacites_jours'],
-        'billets' => ['tarifs', 'generer_vip'],
-        'recap' => ['co_parrainage_actif', 'co_parrainage_pourcentage', 'cashback_pourcentage', 'statut', 'billetterie_plus_tard', 'billetterie_ouvre_le'],
+        'billets' => ['tarifs', 'generer_vip', 'commission_payeur', 'commission_part_acheteur'],
+        'recap' => ['co_parrainage_actif', 'co_parrainage_pourcentage', 'statut', 'billetterie_plus_tard', 'billetterie_ouvre_le'],
     ];
     $etapeDuChamp = fn (string $cle) => collect($champsParEtape)
         ->search(fn ($champs) => in_array(explode('.', $cle)[0], $champs, true));
@@ -131,6 +131,14 @@
 .wz-link:hover{text-decoration:underline}
 .wz-info{background:#eef7f4;border-radius:10px;padding:12px 14px;font-size:.85rem;color:#245a4c;line-height:1.5}
 .wz-alert{background:#fdf0ef;border-radius:10px;padding:12px 14px;font-size:.85rem;color:#9c2f27;margin-bottom:16px}
+.wz-attention{display:flex;gap:8px;background:var(--warning-pale);border-left:4px solid var(--warning);border-radius:12px;padding:10px 14px;font-size:.85rem;color:#8b6914}
+.wz-cards-mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wz-cards-mini .wz-card-body{padding:12px 8px;text-align:center;justify-content:center}
+.wz-cards-mini .wz-card-t{font-size:.95rem}
+@media (max-width:575.98px){.wz-cards-mini{gap:8px}.wz-cards-mini .wz-card-body{padding:12px 4px}.wz-cards-mini .wz-card-t{font-size:.84rem;white-space:nowrap}}
+.wz-parts{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px;font-size:.85rem;font-weight:600}
+.wz-parts .input-group{margin-top:4px}
+.wz-frais-res{margin:14px 0;font-size:.9rem;color:var(--sombre)}
 .wz-alert ul{margin:4px 0 0;padding-left:18px}
 .wz-gauge{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;padding:8px 0;border-bottom:1px dashed var(--ligne)}
 .wz-ok{color:#245a4c;font-weight:600}.wz-ko{color:var(--danger);font-weight:600}
@@ -396,6 +404,47 @@
                         </div>
                     </div>
                     <div class="form-text" id="wz-max-tarifs">Jusqu'à {{ \App\Http\Controllers\EvenementController::MAX_TARIFS }} tarifs par événement, VIP automatique compris.</div>
+
+                    {{-- Qui paie la commission PaxEvent --}}
+                    @php $tauxFrais = rtrim(rtrim(number_format($fraisCommission['taux'], 2, ',', ''), '0'), ','); @endphp
+                    <div class="wz-block mt-3" id="wz-frais">
+                        <div class="fw-semibold mb-3">Qui paie les frais PaxEvent ({{ $tauxFrais }}&nbsp;%)&nbsp;?</div>
+                        @if($fraisCommission['ancienRegime'])
+                            <div class="form-text">Cet événement a été créé avant ce choix : la commission reste à votre charge.</div>
+                        @else
+                            <div class="wz-cards wz-cards-mini" role="radiogroup" aria-label="Qui paie les frais PaxEvent">
+                                @foreach([
+                                    'organisateur' => 'Moi',
+                                    'partage' => 'Partagé',
+                                    'acheteur' => 'L\'acheteur',
+                                ] as $valeur => $libelle)
+                                    <label class="wz-card">
+                                        <input type="radio" name="commission_payeur" value="{{ $valeur }}" @checked(old('commission_payeur', $fraisCommission['payeur']) === $valeur) @disabled($fraisCommission['verrouille'])>
+                                        <span class="wz-card-body">
+                                            <span class="wz-card-t">{{ $libelle }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @php $partSaisie = (float) old('commission_part_acheteur', $fraisCommission['part']); @endphp
+                            <div id="wz-frais-part" class="wz-parts mt-3 d-none">
+                                <label for="wz-part-moi">Vous
+                                    <span class="input-group"><input type="number" class="form-control" id="wz-part-moi" min="0" max="{{ $fraisCommission['taux'] }}" step="0.5" inputmode="decimal" value="{{ round($fraisCommission['taux'] - $partSaisie, 2) }}" @disabled($fraisCommission['verrouille'])><span class="input-group-text">%</span></span>
+                                </label>
+                                <label for="commission_part_acheteur">Acheteur
+                                    <span class="input-group"><input type="number" class="form-control" id="commission_part_acheteur" name="commission_part_acheteur" min="0" max="{{ $fraisCommission['taux'] }}" step="0.5" inputmode="decimal" value="{{ $partSaisie }}" @disabled($fraisCommission['verrouille'])><span class="input-group-text">%</span></span>
+                                </label>
+                            </div>
+                            <div class="wz-frais-res" id="wz-frais-exemple" aria-live="polite"></div>
+                            <div class="wz-attention">
+                                @if($fraisCommission['verrouille'])
+                                    <i class="bi bi-lock-fill" aria-hidden="true"></i><span>Ventes commencées : choix bloqué.</span>
+                                @else
+                                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>Espèces et remboursements : frais à votre charge.</span>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
                 </section>
 
                 {{-- 7. OPTIONS ET RECAPITULATIF --}}
@@ -415,13 +464,17 @@
                                 <input type="number" step="0.5" min="1" max="{{ $maxCoParrainage }}" class="form-control" id="co_parrainage_pourcentage" name="co_parrainage_pourcentage" value="{{ old('co_parrainage_pourcentage') }}" placeholder="ex. 10">
                                 <span class="input-group-text">%</span>
                             </div>
-                            <div class="form-text">Maximum {{ $maxCoParrainage }} %. La commission PaxEvent de 4 % est payée par l'acheteur et ne réduit pas ce plafond.</div>
-                            <label class="form-label fw-semibold mt-2" for="cashback_pourcentage">Cashback acheteur</label>
-                            <div class="input-group">
-                                <input type="number" step="0.1" min="0" max="100" class="form-control" id="cashback_pourcentage" name="cashback_pourcentage" value="{{ old('cashback_pourcentage', 0) }}" placeholder="ex. 0.5">
-                                <span class="input-group-text">%</span>
+                            <div class="form-text" id="wz-co-max">Maximum {{ $maxCoParrainage }} %.</div>
+                            <div class="form-text mt-2">
+                                @if(isset($evenement) && $evenement->co_parrainage_actif && $evenement->partCashback() <= 0)
+                                    Co-parrainage déjà en cours : l'affilié garde toute la commission, sans cashback acheteur.
+                                @else
+                                    Répartition automatique : 75 % à l'affilié, 25 % de cashback à l'acheteur (ex. 2 % → 1,5 % + 0,5 %).
+                                @endif
+                                @isset($evenement)
+                                    Un nouveau taux s'applique à tous les liens, pour les prochains achats seulement.
+                                @endisset
                             </div>
-                            <div class="form-text">Prélevé sur la commission de l'affilié, offert en remise immédiate à l'acheteur. Doit être inférieur à la commission.</div>
                         </div>
                     </div>
                     @if(Auth::user()->statut !== 'actif')
@@ -492,7 +545,7 @@
     const NOMS_BILLETS = ['Standard', 'VIP', 'VVIP', 'Étudiant', 'Prévente', 'Personnalisé'];
     const NOMS_PACKS = ['Pass complet', 'Pass VIP', 'Personnalisé'];
     const CHAMPS_SIMPLES = ['type_evenement', 'categorie', 'autre_categorie', 'titre', 'description', 'gratuit', 'duree',
-        'date_event', 'lieu', 'capacite', 'meme_capacite', 'generer_vip', 'co_parrainage_actif', 'co_parrainage_pourcentage', 'cashback_pourcentage', 'billetterie_plus_tard', 'billetterie_ouvre_le'];
+        'date_event', 'lieu', 'capacite', 'meme_capacite', 'generer_vip', 'commission_payeur', 'commission_part_acheteur', 'co_parrainage_actif', 'co_parrainage_pourcentage', 'billetterie_plus_tard', 'billetterie_ouvre_le'];
 
     let sequence = 1;
     const nouvelId = () => sequence++;
@@ -723,6 +776,7 @@
 
     // Jauges, badges des jours, date de fin de vente des packs
     function majCalculs() {
+        rendreFrais();
         const plein = nbTarifs() >= MAX_TARIFS;
         $$('[data-ajout-tarif]').forEach((b) => { b.disabled = plein; });
         $('#wz-max-tarifs').classList.toggle('text-danger', plein);
@@ -806,12 +860,57 @@
         $('#wz-autre-cat').classList.toggle('d-none', cat !== 'Autre');
     }
 
+    // Frais de service : montants réels calculés sur le premier billet payant.
+    const TAUX_FRAIS = {{ $fraisCommission['taux'] }};
+    const FRAIS_ANCIEN = @json($fraisCommission['ancienRegime']);
+    const pct = (n) => (Math.round(n * 100) / 100).toLocaleString('fr-FR') + ' %';
+    function partAcheteurFrais(payeur) {
+        if (payeur === 'acheteur') return TAUX_FRAIS;
+        if (payeur !== 'partage') return 0;
+        // Saisie en cours ou hors limites : le calcul reste entre 0 et le taux
+        return Math.min(TAUX_FRAIS, Math.max(0, parseFloat($('#commission_part_acheteur').value) || 0));
+    }
+    // Les deux parts sont liées : saisir l'une ajuste l'autre
+    function lierParts(source, cible) {
+        source?.addEventListener('input', () => {
+            const n = parseFloat(source.value);
+            cible.value = isNaN(n) ? '' : Math.round(Math.min(TAUX_FRAIS, Math.max(0, TAUX_FRAIS - n)) * 100) / 100;
+            rendreFrais();
+        });
+    }
+    lierParts($('#wz-part-moi'), $('#commission_part_acheteur'));
+    lierParts($('#commission_part_acheteur'), $('#wz-part-moi'));
+
+    function rendreFrais() {
+        if (FRAIS_ANCIEN) return;
+        // Après restauration d'un brouillon, « Vous » suit la part de l'acheteur
+        const champMoi = $('#wz-part-moi'), saisie = parseFloat($('#commission_part_acheteur').value);
+        if (document.activeElement !== champMoi && !isNaN(saisie)) champMoi.value = Math.round((TAUX_FRAIS - saisie) * 100) / 100;
+        const billet = tarifsActifs().find((t) => num(t.prix) > 0);
+        const prix = billet ? num(billet.prix) : 5000;
+        const f = (n) => (Math.round(n * 100) / 100).toLocaleString('fr-FR') + ' F';
+        const part = partAcheteurFrais(radio('commission_payeur'));
+        $('#wz-frais-exemple').innerHTML = 'Billet à ' + f(prix) + ' : l’acheteur paie <strong>' + f(prix * (1 + part / 100)) + '</strong>, vous recevez <strong>' + f(prix * (1 - (TAUX_FRAIS - part) / 100)) + '</strong>';
+        $('#wz-frais-part').classList.toggle('d-none', radio('commission_payeur') !== 'partage');
+        // L'affiliation ne peut porter que sur ce qui reste du prix du billet
+        const max = Math.round((100 - (TAUX_FRAIS - part)) * 100) / 100;
+        $('#co_parrainage_pourcentage').max = max;
+        $('#wz-co-max').textContent = 'Maximum ' + pct(max) + (max < 100 ? ', une fois déduite votre part des frais PaxEvent.' : '.');
+    }
+
     function rendreOptions() {
         const gratuit = estGratuit();
+        rendreFrais();
         $('#wz-co').classList.toggle('d-none', gratuit);
         $$('input', $('#wz-co')).forEach((el) => { el.disabled = gratuit; });
         $('#wz-co-champs').classList.toggle('d-none', gratuit || !$('#co_parrainage_actif').checked);
         if ($('#billetterie_plus_tard')) $('#wz-bill-date').classList.toggle('d-none', !$('#billetterie_plus_tard').checked);
+    }
+
+    function libelleFrais() {
+        const part = partAcheteurFrais(radio('commission_payeur'));
+        if (part <= 0) return 'À votre charge';
+        return part >= TAUX_FRAIS ? 'Payés par l’acheteur' : 'Partagés : vous ' + pct(TAUX_FRAIS - part) + ', acheteur ' + pct(part);
     }
 
     function rendreRecap() {
@@ -851,7 +950,7 @@
             bloc('Dates', 'dates', jours.map((j, i) => (multi ? 'Jour ' + (i + 1) + ' : ' : '') + fmtDate(j.date))),
             bloc('Lieu et capacité', 'lieu', [$('#lieu').value.trim() || 'Lieu à renseigner'].concat(capacites)),
             bloc('Billets', gratuit ? 'acces' : 'billets', billets.length ? billets : ['Aucun billet']),
-        ].concat($('#billetterie_plus_tard') && $('#billetterie_plus_tard').checked
+        ].concat(gratuit || FRAIS_ANCIEN ? [] : [bloc('Frais de service (' + TAUX_FRAIS + ' %)', 'billets', [libelleFrais()])]).concat($('#billetterie_plus_tard') && $('#billetterie_plus_tard').checked
             ? [bloc('Billetterie', 'recap', ['Ouverture plus tard' + ($('#billetterie_ouvre_le').value ? ' · le ' + fmtDate($('#billetterie_ouvre_le').value) : ' · manuelle')])]
             : []).join('');
     }
@@ -936,6 +1035,8 @@
         }
         if (etape === 'billets' && !estGratuit()) {
             const tarifs = tarifsActifs();
+            const partage = $('#commission_part_acheteur');
+            if (!FRAIS_ANCIEN && !partage.disabled && radio('commission_payeur') === 'partage' && !(parseFloat(partage.value) > 0 && parseFloat(partage.value) < TAUX_FRAIS)) e.push('Partage des frais : chaque part doit être comprise entre 0 et ' + TAUX_FRAIS + ' %.');
             // Multijours : un jour dont le prix est vide ou 0 est gratuit (quantité facultative).
             const jourGratuitVide = (t) => estMulti() && t.jourId !== 'pack' && (t.prix === '' || num(t.prix) === 0);
             if (!tarifs.length) e.push('Ajoutez au moins un billet.');
@@ -949,10 +1050,6 @@
         }
         if (etape === 'recap' && !estGratuit() && $('#co_parrainage_actif').checked && !$('#co_parrainage_pourcentage').value) {
             e.push('Indiquez la commission à reverser aux affiliés.');
-        }
-        if (etape === 'recap' && !estGratuit() && $('#co_parrainage_actif').checked
-            && parseFloat($('#cashback_pourcentage').value || 0) >= parseFloat($('#co_parrainage_pourcentage').value || 0)) {
-            e.push('Le cashback acheteur doit être inférieur à la commission de l’affilié.');
         }
         return e;
     }
@@ -1106,7 +1203,7 @@
             if (el.checked) etat.tarifsJours.push(nouveauTarif({ nom: el.dataset.pack, jourId: 'pack' }));
             rendreBillets();
         }
-        else if (['gratuit', 'duree', 'meme_capacite', 'generer_vip', 'co_parrainage_actif', 'billetterie_plus_tard', 'categorie'].includes(el.name)) {
+        else if (['gratuit', 'duree', 'meme_capacite', 'generer_vip', 'commission_payeur', 'commission_part_acheteur', 'co_parrainage_actif', 'billetterie_plus_tard', 'categorie'].includes(el.name)) {
             rendreTout();
             if (el.name === 'gratuit') allerA(courante);
         }
@@ -1214,7 +1311,9 @@
     let etapeDepart = 'type';
     if (EDITION) {
         chargerDepuisAncien(ANCIEN);
-        etapeDepart = ETAPE_ERREUR || 'type';
+        // La fiche de l'événement peut ouvrir directement une étape (#dates, #lieu…)
+        const etapeLien = window.location.hash.slice(1);
+        etapeDepart = ETAPE_ERREUR || (ETAPES.includes(etapeLien) ? etapeLien : 'type');
         if (EDITION.image) {
             $('#wz-img').src = EDITION.image;
             $('#wz-img').classList.remove('d-none');

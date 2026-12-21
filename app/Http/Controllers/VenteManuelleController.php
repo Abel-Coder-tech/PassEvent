@@ -366,9 +366,9 @@ class VenteManuelleController extends Controller
                 'id' => $tickets[0]->id,
                 'transaction_id' => $groupTransactionId,
                 'montant' => (int) $montantTotal,
-                'montant_a_payer' => $evenement->commissionNouvelleRegle()
-                    ? (int) CommissionAcheteur::total($montantTotal)
-                    : (int) $montantTotal,
+                'montant_a_payer' => (int) CommissionAcheteur::totalCollection(
+                    collect($tickets)->each(fn ($t) => $t->setRelation('evenement', $evenement))
+                ),
                 'nom_acheteur' => $tickets[0]->nom_acheteur,
                 'email_acheteur' => $tickets[0]->email_acheteur,
                 'evenement_titre' => $evenement->titre,

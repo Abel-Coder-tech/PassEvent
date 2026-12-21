@@ -150,13 +150,13 @@
             </div>
             @forelse ($liens as $i => $lien)
                 @php($ventes = (int) ($ventesParLien[$lien->id] ?? 0))
-                <div class="cp-affilie {{ $lien->actif ? '' : 'est-inactif' }}">
+                <div class="cp-affilie {{ $lien->estUtilisable() ? '' : 'est-inactif' }}">
                     <span class="cp-rang {{ $i < 3 && $ventes > 0 ? 'cp-rang-' . ($i + 1) : '' }}">{{ $i + 1 }}</span>
                     <span class="cp-avatar">{{ $initiales($lien->affiliate?->nom_complet) }}</span>
                     <div class="cp-affilie-info">
                         <div class="cp-affilie-nom">
                             {{ $lien->affiliate?->nom_complet ?? '—' }}
-                            @unless ($lien->actif)<span class="cp-chip cp-chip-gris">Inactif</span>@endunless
+                            @unless ($lien->estUtilisable())<span class="cp-chip cp-chip-gris">Inactif</span>@endunless
                         </div>
                         <div class="cp-affilie-sous">{{ Str::limit($lien->evenement?->titre ?? '—', 28) }} · {{ $taux($lien->pourcentage) }}</div>
                         <div class="cp-barre"><span style="width: {{ round($ventes / $maxVentes * 100) }}%"></span></div>

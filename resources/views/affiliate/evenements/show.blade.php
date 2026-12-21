@@ -32,14 +32,16 @@
             </div>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            @if($evenement->statut === 'publié')
+            @if(!$evenement->liensAffiliationOuverts())
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">Co-parrainage désactivé par l'organisateur</span>
+            @elseif($evenement->statut === 'publié')
                 <span class="badge bg-success-subtle text-success-emphasis">Co-parrainage actif</span>
             @else
                 <span class="badge bg-secondary-subtle text-secondary-emphasis">Événement {{ $evenement->statut }}</span>
             @endif
             @if($lien)
-                <span class="badge {{ $lien->actif ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">
-                    {{ $lien->actif ? 'Votre lien est actif' : 'Votre lien est inactif' }}
+                <span class="badge {{ $lien->estUtilisable() ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">
+                    {{ $lien->estUtilisable() ? 'Votre lien est actif' : 'Votre lien est inactif' }}
                 </span>
             @endif
         </div>
@@ -113,10 +115,10 @@
                     <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
                         <div>
                             <h2 class="h6 fw-bold mb-1"><i class="bi bi-cash-coin me-1"></i> Combien vous rapporte chaque billet ?</h2>
-                            <p class="text-muted small mb-0">Votre gain estimé est calculé à partir du prix du billet et du taux de co-parrainage fixé par l'organisateur.</p>
+                            <p class="text-muted small mb-0">Votre gain estimé est calculé à partir du prix du billet et du taux de co-parrainage fixé par l'organisateur, cashback de l'acheteur déduit.</p>
                         </div>
                         <div class="text-end flex-shrink-0">
-                            <div class="text-muted small">Commission acheteur (en plus)</div>
+                            <div class="text-muted small">Commission PaxEvent (organisateur)</div>
                             <div class="fw-bold" style="color:var(--violet);">{{ $fmtPct($commissionPax) }} %</div>
                         </div>
                     </div>
@@ -133,7 +135,8 @@
                                     <tr class="small text-muted">
                                         <th>Tarif</th>
                                         <th class="text-end">Prix du billet</th>
-                                        <th class="text-end">Frais de service (acheteur)</th>
+                                        <th class="text-end">Commission PaxEvent (organisateur)</th>
+                                        <th class="text-end">Cashback acheteur</th>
                                         <th class="text-end">Votre gain estimé par billet</th>
                                         <th class="text-end">Net organisateur</th>
                                     </tr>
@@ -147,6 +150,7 @@
                                                 {{ $fmt($ligne['part_pax']) }} F
                                                 <span class="text-muted">({{ $fmtPct($commissionPax) }} %)</span>
                                             </td>
+                                            <td class="text-end small">{{ $fmt($ligne['cashback']) }} F</td>
                                             <td class="text-end small fw-semibold" style="color:var(--violet);">
                                                 {{ $fmt($ligne['part_affilie']) }} F
                                             </td>
@@ -279,7 +283,7 @@
                             <div class="form-text">
                                 Code : <span class="fw-semibold">{{ $lien->code }}</span> ·
                                 {{ $lien->clics }} clic(s) ·
-                                {{ $lien->actif ? 'Actif' : 'Inactif' }}
+                                {{ $lien->estUtilisable() ? 'Actif' : 'Inactif' }}
                             </div>
                             <form method="POST" action="{{ route('affiliate.liens.toggle', $lien) }}" class="mt-2">
                                 @csrf

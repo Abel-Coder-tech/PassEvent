@@ -39,6 +39,7 @@ class AffiliationController extends Controller
             'liens_actifs' => AffiliateEventLink::where('actif', true)->count(),
             'clics' => (int) AffiliateEventLink::sum('clics'),
             'commissions_total' => (float) AffiliateCommission::where('statut', '!=', 'annule')->sum('montant'),
+            'cashback_total' => (float) AffiliateCommission::where('statut', '!=', 'annule')->sum('cashback_montant'),
             'commissions_count' => AffiliateCommission::where('statut', '!=', 'annule')->count(),
             'commissions_co' => (float) AffiliateCommission::where('type', AffiliateCommission::TYPE_CO_PARRAINAGE)
                 ->where('statut', '!=', 'annule')
@@ -68,6 +69,7 @@ class AffiliationController extends Controller
             ->select('evenement_id')
             ->selectRaw('COUNT(*) as commissions_count')
             ->selectRaw('COALESCE(SUM(montant), 0) as commissions_total')
+            ->selectRaw('COALESCE(SUM(cashback_montant), 0) as cashback_total')
             ->selectRaw('COALESCE(SUM(CASE WHEN statut = ? THEN montant ELSE 0 END), 0) as commissions_en_attente', ['en_attente'])
             ->selectRaw('COALESCE(SUM(CASE WHEN statut = ? THEN montant ELSE 0 END), 0) as commissions_payees', ['paye'])
             ->where('type', AffiliateCommission::TYPE_CO_PARRAINAGE)
@@ -93,6 +95,7 @@ class AffiliationController extends Controller
                     'clics' => (int) $evenement->affiliateEventLinks->sum('clics'),
                     'commissions_count' => (int) ($commission->commissions_count ?? 0),
                     'commissions' => (float) ($commission->commissions_total ?? 0),
+                    'cashback' => (float) ($commission->cashback_total ?? 0),
                     'en_attente' => (float) ($commission->commissions_en_attente ?? 0),
                     'paye' => (float) ($commission->commissions_payees ?? 0),
                 ];
@@ -246,6 +249,7 @@ class AffiliationController extends Controller
 
         $stats = [
             'total' => (float) AffiliateCommission::where('statut', '!=', 'annule')->sum('montant'),
+            'cashback' => (float) AffiliateCommission::where('statut', '!=', 'annule')->sum('cashback_montant'),
             'en_attente' => (float) AffiliateCommission::where('statut', 'en_attente')->sum('montant'),
             'disponible' => (float) AffiliateCommission::where('statut', 'disponible')->sum('montant'),
             'paye' => (float) AffiliateCommission::where('statut', 'paye')->sum('montant'),

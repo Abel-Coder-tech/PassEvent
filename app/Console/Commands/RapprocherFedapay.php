@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Ticket;
 use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
+use App\Services\MarketingService;
 use App\Services\PaiementMapper;
 use App\Services\PaymentMonitoringService;
 use App\Services\ReconciliationService;
@@ -66,6 +67,16 @@ class RapprocherFedapay extends Command
             // Les lots de QR codes ont leur propre flux (webhook/callback dédiés
             // et table lots_physiques) : ne pas les signaler comme orphelins.
             if ($this->estTransactionLotPhysique($references, $transaction)) {
+                continue;
+            }
+
+            // Pack marketing payé : crédité ici si webhook et retour ont échoué.
+            if (MarketingService::estTransactionMarketing($transaction)) {
+                if (! $dryRun && ! MarketingService::confirmer($transaction)) {
+                    $anomalies++;
+                    $this->warn("  · {$transactionId} : pack marketing introuvable ou montant incohérent");
+                }
+
                 continue;
             }
 

@@ -24,6 +24,22 @@ use Illuminate\Support\Facades\DB;
  */
 class AffiliationService
 {
+    // Part de la commission rendue à l'acheteur, pour les co-parrainages ouverts
+    // depuis la mise en place du cashback (voir Evenement::partCashback()).
+    public const PART_CASHBACK = 0.25;
+
+    /** Cashback acheteur (points de %) pour un taux de commission donné. */
+    public static function tauxCashback(float $tauxCommission, float $part = self::PART_CASHBACK): float
+    {
+        return round(max(0.0, $tauxCommission) * $part, 2);
+    }
+
+    /** Ce que l'affilié touche réellement (points de %), cashback déduit. */
+    public static function tauxNetAffilie(float $tauxCommission, float $part = self::PART_CASHBACK): float
+    {
+        return round(max(0.0, $tauxCommission) - self::tauxCashback($tauxCommission, $part), 2);
+    }
+
     /**
      * Répartit le pot de commission entre l'affilié et l'acheteur.
      * Le cashback est prélevé sur la commission, jamais en plus pour l'organisateur.
@@ -107,12 +123,13 @@ class AffiliationService
             return;
         }
 
-        $repartition = self::repartir(
-            $base,
-            (float) $lien->pourcentage,
-            $evenement->cashbackPourcentage()
-        );
-        if ($repartition['net'] <= 0) {
+        // Taux et cashback sont ceux de l'achat : ils ne dépendent pas des
+        // réglages modifiés entre la réservation et le paiement.
+        $taux = (float) ($ticket->affiliation_pourcentage ?? $lien->pourcentage);
+        $brut = round($base * $taux / 100, 2);
+        $cashback = min($brut, (float) $ticket->cashback_montant);
+        $net = round($brut - $cashback, 2);
+        if ($net <= 0) {
             return;
         }
 
@@ -121,11 +138,11 @@ class AffiliationService
             $lien->affiliate_id,
             AffiliateCommission::TYPE_CO_PARRAINAGE,
             $base,
-            $repartition['taux_net'],
-            $repartition['net'],
+            round($net / $base * 100, 2),
+            $net,
             $evenement,
             $lien->id,
-            $repartition['cashback']
+            $cashback
         );
     }
 

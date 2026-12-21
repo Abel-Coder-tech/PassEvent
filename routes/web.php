@@ -15,6 +15,7 @@ use App\Http\Controllers\AppReleaseController;
 use App\Http\Controllers\Auth\DefiSecuriteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CodePromoController;
+use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\EvenementPublicController;
@@ -59,6 +60,7 @@ Route::post('/evenements/{evenement}/liste-attente', [EvenementPublicController:
 Route::post('/evenements/{evenement}/contacter-organisateur', [EvenementPublicController::class, 'contacterOrganisateur'])->name('evenements.contacter-organisateur')->middleware('throttle:5,10');
 
 Route::get('/paiement/callback', [PaiementController::class, 'callback'])->name('paiement.callback')->middleware('throttle:20,5');
+Route::get('/marketing/callback', [MarketingController::class, 'callback'])->name('marketing.callback')->middleware('throttle:20,5');
 Route::post('/paiement/webhook', [PaiementController::class, 'webhook'])->name('paiement.webhook')->middleware('throttle:120,1');
 
 Route::get('/paiement/{ticket}', [PaiementController::class, 'show'])->name('paiement.show');
@@ -504,6 +506,10 @@ Route::middleware(['auth', 'gestion.org', 'compte_actif', 'no_cache', 'compte_in
             Route::delete('/{agentVente}', [AdminAgentVenteController::class, 'destroy'])->name('destroy');
             Route::get('/stats/{evenement}', [AdminAgentVenteController::class, 'statsEvenement'])->name('stats-evenement');
         });
+
+        Route::get('/marketing', [MarketingController::class, 'index'])->name('marketing.index');
+        Route::post('/marketing/commander', [MarketingController::class, 'commander'])->name('marketing.commander');
+        Route::get('/marketing/paiement/{reference}', [MarketingController::class, 'checkout'])->name('marketing.checkout');
 
         Route::prefix('lots-physiques')->name('lots-physiques.')->group(function () {
             Route::get('/', [AdminLotPhysiqueController::class, 'index'])->name('index');

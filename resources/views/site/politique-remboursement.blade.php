@@ -13,7 +13,7 @@
                         <h4 class="fw-bold mb-4" style="color: var(--violet);">
                             <i class="bi bi-arrow-counterclockwise me-2"></i>Politique de remboursement
                         </h4>
-                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Juillet 2026</p>
+                        <p class="text-muted" style="font-size: 0.85rem;">Dernière mise à jour : Décembre 2026</p>
 
                         <div class="card border-0 bg-light shadow-none mb-4">
                             <div class="card-body py-3">
@@ -50,7 +50,7 @@
                             <p>Si un événement gratuit est annulé, les tickets associés sont automatiquement annulés. Aucun dédommagement n'est applicable puisqu'aucune transaction financière n'a eu lieu.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">4. Frais de Transaction Non Remboursables</h6>
-                            <p>En cas de remboursement d'un ticket, les frais de service initialement prélevés par nos opérateurs et agrégateurs partenaires (FedaPay et KkiaPay) restent à la charge de l'acheteur et ne sont pas restitués. Ces frais techniques correspondent aux barèmes en vigueur au Bénin (environ 1,5% selon la solution de paiement). La commission PaxEvent de 4 % payée par l'acheteur lors de l'achat d'un e-ticket reste également acquise à PaxEvent et n'est pas remboursée ; elle n'est jamais prélevée sur l'organisateur, sauf sur les ventes manuelles en espèces où elle reste à sa charge.</p>
+                            <p>En cas de remboursement d'un ticket, les frais de service initialement prélevés par nos opérateurs et agrégateurs partenaires (FedaPay et KkiaPay) restent à la charge de l'acheteur et ne sont pas restitués. Ces frais techniques correspondent aux barèmes en vigueur au Bénin (environ 1,5% selon la solution de paiement). La commission PaxEvent de 4 % reste également acquise à PaxEvent : les frais de service éventuellement payés par l'acheteur ne lui sont pas remboursés, et la part à la charge de l'organisateur reste due par celui-ci.</p>
 
                             <h6 class="fw-bold mt-4 mb-2">5. Cas Particuliers</h6>
                             <p>Pour toute situation exceptionnelle non mentionnée dans cette politique (report de l'événement, modification majeure du programme, etc.), le traitement se fera au cas par cas en coordination avec l'organisateur.</p>

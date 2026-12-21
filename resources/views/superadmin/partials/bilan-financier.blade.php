@@ -7,7 +7,7 @@
 @php
     $f = fn ($v) => number_format((float) $v, 0, ',', ' ').' F';
     $billets = fn ($n) => number_format($n, 0, ',', ' ').' billet'.($n > 1 ? 's' : '');
-    $commissions = $bilan['commission_ventes'] + $bilan['commission_physique'] + $bilan['commission_affiliation'];
+    $commissions = $bilan['commission_organisateur'] + $bilan['commission_physique'] + $bilan['commission_affiliation'];
     $part = fn ($v) => $bilan['montant_genere'] > 0 ? round($v / $bilan['montant_genere'] * 100) : 0;
 @endphp
 <div class="sa-card mb-4 bf">
@@ -50,7 +50,10 @@
                 <small>Commissions</small>
                 <strong>{{ $f($commissions) }}</strong>
                 <ul>
-                    <li>PaxEvent sur les ventes : {{ $f($bilan['commission_ventes']) }}</li>
+                    <li>PaxEvent, part de l'organisateur : {{ $f($bilan['commission_organisateur']) }}</li>
+                    @if($bilan['commission_acheteur'] > 0)
+                        <li class="text-muted">En plus, payés par les acheteurs : {{ $f($bilan['commission_acheteur']) }}</li>
+                    @endif
                     @if($bilan['physique_nb'] > 0 || $bilan['commission_physique'] > 0)
                         <li>Billets physiques : {{ $f($bilan['commission_physique']) }}@if($bilan['commission_physique_payee'] > 0) <span class="text-muted">(dont {{ $f($bilan['commission_physique_payee']) }} déjà réglés)</span>@endif</li>
                     @endif
@@ -88,6 +91,13 @@
                         <ul><li>+ {{ $f($solde['retraitsEnCours']) }} en attente / en cours</li></ul>
                     @endif
                 </div>
+                @if($solde['remboursementsEnCours'] > 0)
+                <div class="bf-op">−</div>
+                <div class="bf-terme bf-moins">
+                    <small>Remboursements en cours</small>
+                    <strong>{{ $f($solde['remboursementsEnCours']) }}</strong>
+                </div>
+                @endif
                 <div class="bf-op">=</div>
                 <div class="bf-terme bf-reste">
                     <small>Reste à verser</small>

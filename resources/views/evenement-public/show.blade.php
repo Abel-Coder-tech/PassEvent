@@ -32,6 +32,9 @@
     $remplissage = (int) round($evenement->tauxRemplissage());
     $textes = $evenement->getTextes();
     $multiJour = $evenement->estMultiJour();
+    $vignette = $evenement->vignetteDate();
+    // Part des frais de service payée par l'acheteur, annoncée avant le paiement
+    $partFrais = \App\Services\CommissionAcheteur::partAcheteur($evenement);
     $nbJours = max(1, $evenement->dates->count());
     $fmtPrix = fn ($prix) => (float) $prix <= 0 ? __('Gratuit') : number_format((float) $prix, 0, ',', ' ').' F';
     $organisateur = $evenement->user;
@@ -83,53 +86,49 @@
 @endphp
 
 <div class="show-event">
-    <!-- Hero -->
-    <div class="show-hero">
-        <div class="container">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-7">
-                    @if($evenement->categorie)
-                        <span class="show-badge">{{ __(ucfirst($evenement->categorie)) }}</span>
-                    @endif
-                    @if($organisateurVerifie)
-                        <span class="show-verified-badge" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
-                            <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
-                        </span>
-                    @endif
-                    <h1 class="show-title">{{ $evenement->titre }}</h1>
-                    <div class="show-meta">
-                        @if($evenement->dates && $evenement->dates->count() > 1)
-                            <span><i class="bi bi-calendar3"></i> {{ $evenement->dates->map(fn($d) => $d->date_debut->isoFormat('D MMM') . ' '.__('à').' ' . $d->date_debut->format('H:i'))->implode(' · ') }}</span>
-                        @else
-                            <span><i class="bi bi-calendar3"></i> {{ $evenement->date_event->isoFormat('D MMM YYYY') }}</span>
-                            <span><i class="bi bi-clock"></i> {{ $evenement->date_event->format('H:i') }}</span>
-                        @endif
-                        <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
-                        @if($evenementPasse ?? false)
-                            @if($bilan = $evenement->bilanVentes())
-                                <span><i class="bi bi-people"></i> {{ $bilan }}</span>
-                            @endif
-                        @elseif(!$estComplet)
-                            <span><i class="bi bi-people"></i> {{ $evenement->libellePlaces() }}</span>
+    {{-- En-tête : même carte que le récapitulatif d'achat (titre et infos sur l'image), tout le contenu est dans la carte --}}
+    <div class="container">
+        <div class="show-entete">
+            <div class="show-entete-image" @if($evenement->image) style="background-image:linear-gradient(90deg,rgba(33,28,49,.75) 0%,rgba(33,28,49,.3) 40%,rgba(33,28,49,0) 70%),linear-gradient(180deg,rgba(33,28,49,.1) 0%,rgba(33,28,49,.45) 45%,rgba(33,28,49,.96) 100%),url('{{ asset('storage/' . $evenement->image) }}');" @endif>
+                @if($vignette)
+                    <div class="show-date">
+                        <span class="show-date-jour">{{ $vignette['jour'] }}</span>
+                        <span class="show-date-mois">{{ $vignette['mois'] }}</span>
+                        @if($vignette['detail'])
+                            <span class="show-date-detail">{{ $vignette['detail'] }}</span>
                         @endif
                     </div>
-                </div>
-                <div class="col-lg-5 text-lg-end">
-                    @if($evenement->image)
-                        <div class="show-hero-image">
-                            <img src="{{ asset('storage/' . $evenement->image) }}" alt="{{ $evenement->titre }}">
-                        </div>
+                @endif
+                @if($organisateurVerifie)
+                    <span class="show-verified-badge" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
+                        <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
+                    </span>
+                @endif
+                @if($evenement->categorie)
+                    <div class="show-kicker">{{ __(ucfirst($evenement->categorie)) }}</div>
+                @endif
+                <h1 class="show-title">{{ $evenement->titre }}</h1>
+                <div class="show-meta">
+                    {{-- Date seule : les heures par jour sont dans « Programme » (multijours) --}}
+                    @if($periode = $evenement->periodeTexte())
+                        <span><i class="bi bi-calendar3"></i> {{ $periode }}</span>
+                    @endif
+                    <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
+                    @if($evenementPasse ?? false)
+                        @if($bilan = $evenement->bilanVentes())
+                            <span><i class="bi bi-people"></i> {{ $bilan }}</span>
+                        @endif
+                    @elseif(!$estComplet)
+                        <span><i class="bi bi-people"></i> {{ $evenement->libellePlaces() }}</span>
                     @endif
                 </div>
             </div>
-        </div>
-    </div>
 
-    {{-- Emplacement de la barre d'achat mobile, juste après l'image --}}
-    <div class="achat-emplacement d-lg-none" id="barreEmplacement"></div>
+            {{-- Emplacement de la barre d'achat mobile, juste après l'image --}}
+            <div class="achat-emplacement d-lg-none" id="barreEmplacement"></div>
 
-    <div class="container">
-        <div class="row g-5 py-4">
+            <div class="show-entete-corps">
+        <div class="row g-0">
             <!-- Colonne gauche : Description + Achat -->
             <div class="col-lg-8 show-event-content">
 
@@ -139,7 +138,7 @@
                             <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;"><i class="bi bi-share-fill"></i></div>
                             <div style="min-width:0;">
                                 <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">{{ __("Co-parrainage activé") }}</div>
-                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
+                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format($evenement->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
                             </div>
                         </div>
                         <a href="{{ auth('affiliate')->check() ? route('affiliate.liens') : route('affiliate.register') }}" style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.38rem 0.6rem;border-radius:8px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;text-decoration:none;font-weight:700;font-size:0.72rem;white-space:nowrap;flex-shrink:0;">
@@ -148,18 +147,16 @@
                     </div>
                 @endif
 
-                <!-- Description -->
-                <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-info-circle"></i> {{ __("Description") }}</h5>
-                    @if($evenement->description)
+                <!-- Description (masquée si l'organisateur n'en a pas saisi) -->
+                @if(filled($evenement->description))
+                    <div class="show-card show-card-left">
+                        <h5 class="show-card-title">{{ __("Description") }}</h5>
                         <p class="show-card-text show-desc" id="show-desc">{{ $evenement->description }}</p>
                         <button type="button" class="show-desc-toggle d-none" id="show-desc-toggle" aria-controls="show-desc" aria-expanded="false">
                             <span>{{ __("Lire plus") }}</span>
                         </button>
-                    @else
-                        <p class="show-card-text text-muted">{{ __("Aucune description disponible.") }}</p>
-                    @endif
-                </div>
+                    </div>
+                @endif
 
                 <!-- Achat -->
                 <div class="show-purchase-wrap" id="reserver">
@@ -222,7 +219,6 @@
                                 <small class="text-muted">{{ $evenement->libellePlaces() }}</small>
                             </div>
                         </div>
-                        <hr class="my-3">
                         <form action="{{ route('evenements.achat', $evenement) }}" method="POST">
                             @csrf
                             <input type="hidden" name="gratuit" value="1">
@@ -235,7 +231,6 @@
                                     <button type="button" id="qtyPlusG">+</button>
                                 </div>
                             </div>
-                            <hr>
                             <div class="mb-3">
                                 <label class="show-label">{{ __('Prénom et Nom') }} <span class="text-danger">*</span></label>
                                 <input type="text" class="show-input" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
@@ -268,7 +263,6 @@
                                     <small class="text-muted">{{ $evenement->libellePlaces() }}</small>
                                 </div>
                             </div>
-                            <hr class="my-3">
 
                             <label class="show-label">{{ __("Choisissez vos billets") }}</label>
                             @if($lignesAchat->isEmpty())
@@ -307,8 +301,7 @@
                                 @endforeach
                             @endforeach
 
-                            <hr>
-                            <div class="mb-3">
+                            <div class="mb-3 mt-4">
                                 <label class="show-label" for="nom_acheteur">{{ __('Prénom et Nom') }} <span class="text-danger">*</span></label>
                                 <input type="text" class="show-input" id="nom_acheteur" name="nom_acheteur" value="{{ old('nom_acheteur') }}" placeholder="{{ __('Ex : Kofi Mensah') }}" required>
                             </div>
@@ -324,6 +317,12 @@
                                 <label class="show-label" for="code_promo">{{ __('Code promo') }} <span class="text-muted fw-normal">({{ __('optionnel') }})</span></label>
                                 <input type="text" class="show-input" id="code_promo" name="code_promo" value="{{ old('code_promo') }}" placeholder="PROMO-XXXXXX" style="text-transform:uppercase;">
                             </div>
+                            @if($partFrais > 0)
+                                <div class="show-frais">
+                                    <span>{{ __('Frais de service (:taux %)', ['taux' => rtrim(rtrim(number_format($partFrais, 2, ',', ''), '0'), ',')]) }}</span>
+                                    <strong data-frais>0 FCFA</strong>
+                                </div>
+                            @endif
                             <div class="show-total" id="blocTotal">
                                 <span class="fw-bold" data-nombre>{{ __("Aucun billet choisi") }}</span>
                                 <span class="show-total-price" data-total>0 FCFA</span>
@@ -359,7 +358,7 @@
                             <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;"><i class="bi bi-share-fill"></i></div>
                             <div style="min-width:0;">
                                 <div style="font-weight:700;font-size:0.8rem;color:#211C31;line-height:1.1;">{{ __("Co-parrainage activé") }}</div>
-                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format((float) $evenement->co_parrainage_pourcentage, 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
+                                <div style="font-size:0.72rem;color:#6c757d;line-height:1.1;">{{ rtrim(rtrim(number_format($evenement->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} % / {{ __('billet') }}</div>
                             </div>
                         </div>
                         <a href="{{ auth('affiliate')->check() ? route('affiliate.liens') : route('affiliate.register') }}" style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.38rem 0.6rem;border-radius:8px;background:linear-gradient(135deg,#542680,#9972B0);color:#fff;text-decoration:none;font-weight:700;font-size:0.72rem;white-space:nowrap;flex-shrink:0;">
@@ -371,7 +370,7 @@
                 @if($evenement->dates->count() > 1 && ! ($billetteriePasOuverte ?? false))
                     <!-- Programme -->
                     <div class="show-card show-card-left">
-                        <h5 class="show-card-title"><i class="bi bi-calendar3"></i> {{ __("Programme") }}</h5>
+                        <h5 class="show-card-title">{{ __("Programme") }}</h5>
                         <ul class="list-unstyled mb-0">
                             @foreach($evenement->dates as $jour)
                                 @php $tarifDuJour = $tarifs->firstWhere('evenement_date_id', $jour->id); @endphp
@@ -388,7 +387,7 @@
 
                 <!-- Partager -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-share"></i> {{ __("Partager") }}</h5>
+                    <h5 class="show-card-title">{{ __("Partager") }}</h5>
                     <div class="d-flex flex-wrap gap-2">
                         <button type="button" class="show-share-btn" onclick="copyLink()" title="{{ __('Copier le lien') }}">
                             <i class="bi bi-link-45deg"></i>
@@ -423,7 +422,7 @@
 
                 <!-- Lieu -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-pin-map"></i> {{ __("Lieu") }}</h5>
+                    <h5 class="show-card-title">{{ __("Lieu") }}</h5>
                     <div class="show-map">
                         <a class="show-map-ouvrir" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($evenement->lieu) }}" target="_blank" rel="noopener" aria-label="Ouvrir l'itinéraire vers {{ $evenement->lieu }} dans Google Maps">
                             <span><i class="bi bi-cursor-fill me-1"></i> {{ __("Suivre l'itinéraire") }}</span>
@@ -444,7 +443,7 @@
 
                 <!-- Organisateur -->
                 <div class="show-card show-card-left">
-                    <h5 class="show-card-title"><i class="bi bi-envelope"></i> {{ __('Une question ?') }}</h5>
+                    <h5 class="show-card-title">{{ __('Une question ?') }}</h5>
                     <div class="show-org">
                         <div class="show-org-avatar" aria-hidden="true">{{ $orgInitiales }}</div>
                         <div class="show-org-info">
@@ -463,12 +462,13 @@
                         <i class="bi bi-envelope me-2" aria-hidden="true"></i> {{ __("Contacter l'organisateur") }}
                     </button>
                 </div>
+            </div>
 
                 <!-- Autres événements -->
                 @if($autresEvenements->isNotEmpty())
-                    <div class="show-card show-card-left">
-                        <h6 class="fw-bold mb-3" style="color:#211C31;"><i class="bi bi-calendar-event me-2" style="color:var(--violet);"></i>{{ __("Autres événements") }}</h6>
-                        <div class="d-flex flex-column gap-3">
+                    <div class="col-12 show-autres">
+                        <h5 class="show-card-title">{{ __("Autres événements") }}</h5>
+                        <div class="show-autres-grille">
                             @foreach($autresEvenements as $autre)
                                 <a href="{{ route('evenements.public.show', $autre) }}" class="show-other-card">
                                     @if($autre->image)
@@ -486,10 +486,10 @@
                         </div>
                     </div>
                 @endif
+        </div>
             </div>
         </div>
     </div>
-
 
     {{-- Liste d'attente d'un tarif complet --}}
     <div class="modal fade" id="modalListeAttente" tabindex="-1" aria-labelledby="titreListeAttente" aria-hidden="true">
@@ -546,8 +546,8 @@
 .achat-sep{color:#b7b0c0;margin:0 .15rem}
 .achat-l1 .achat-montant{display:inline}
 .achat-step{display:inline-flex;align-items:center;gap:.6rem}
-@media (max-width:575.98px){.achat-ligne{gap:.5rem;padding:.7rem .75rem}.achat-step{gap:.35rem}.achat-step button{width:32px!important;height:32px!important}.achat-l1{font-size:1.15rem}.achat-l2{font-size:.78rem}.achat-sep{margin:0 .05rem}#reserver .show-card{padding-left:.85rem;padding-right:.85rem}.achat-eco{font-size:.66rem;padding:.1rem .4rem;margin-left:.2rem}}
-.achat-step button{width:36px;height:36px;border-radius:50%;border:0;background:#3b3a8f;color:#fff;font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+@media (max-width:575.98px){.achat-ligne{gap:.5rem;padding:.7rem .75rem}.achat-step{gap:.35rem}.achat-step button{width:32px!important;height:32px!important}.achat-l1{font-size:1.15rem}.achat-l2{font-size:.78rem}.achat-sep{margin:0 .05rem}.achat-eco{font-size:.66rem;padding:.1rem .4rem;margin-left:.2rem}}
+.achat-step button{width:36px;height:36px;border-radius:50%;border:0;background:#542680;color:#fff;font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .achat-step button[data-moins]{background:#fff;border:1.5px solid #d9d4df;color:#6b6474}
 .achat-step button:disabled{background:#fff;border:1.5px solid #e6e3eb;color:#c9c3d1}
 .achat-step span{min-width:18px;text-align:center;font-weight:700;color:#6b6474}
@@ -622,42 +622,61 @@
     padding-bottom: 3rem;
 }
 
-/* ===== HERO ===== */
-.show-hero {
-    padding: 4rem 0 2.5rem;
-    background: #111;
+/* ===== EN-TÊTE (style du récapitulatif d'achat) ===== */
+.show-event { padding-top: 2rem; }
+.show-entete {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    overflow: clip; /* « hidden » empêcherait la colonne droite de rester collée au défilement */
+    box-shadow: 0 6px 24px rgba(33,28,49,.08);
+}
+.show-entete-image {
     position: relative;
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #542680, #9972B0) center 30% / cover;
+    color: #fff;
 }
-.show-hero::after {
-    content: '';
+.show-date {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(84,38,128,0.08) 0%, transparent 100%);
-    pointer-events: none;
+    top: 1.5rem;
+    right: 1.5rem;
+    min-width: 64px;
+    padding: .55rem .8rem;
+    border-radius: 14px;
+    background: #fff;
+    color: #211C31;
+    text-align: center;
+    line-height: 1.1;
 }
-.show-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.8rem;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 6px;
-    color: rgba(255,255,255,0.5);
-    font-size: 0.7rem;
-    font-weight: 600;
+.show-date-jour { display: block; font-size: 1.6rem; font-weight: 800; white-space: nowrap; }
+.show-date-mois { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #542680; }
+.show-date-detail { display: block; margin-top: .3rem; padding-top: .3rem; border-top: 1px solid #ece8f0; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.show-kicker {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    margin-bottom: 1rem;
+    opacity: .9;
 }
+.show-entete-corps { padding: 1.5rem; }
+.show-org-verifie { display:inline-flex; color:#2e7d4f; font-size:1rem; cursor:help; }
+/* En haut à gauche de l'image ; la marge basse pousse le titre et les infos en bas */
 .show-verified-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     padding: 0.25rem 0.7rem;
-    margin: 0 0.4rem 1rem 0;
     border-radius: 999px;
-    background: rgba(46, 125, 79, 0.16);
-    border: 1px solid rgba(46, 125, 79, 0.45);
-    color: #d8f3df;
+    align-self: flex-start;
+    margin-bottom: auto;
+    white-space: nowrap;
+    background: rgba(35, 99, 64, 0.85);
+    color: #fff;
     font-size: 0.72rem;
     font-weight: 700;
     cursor: help;
@@ -670,13 +689,13 @@
 }
 .show-org-info { min-width:0; }
 .show-org-nom { display:flex; align-items:center; gap:.35rem; font-weight:800; color:#211C31; font-size:.95rem; }
-.show-org-verifie { display:inline-flex; color:#2e7d4f; font-size:1rem; cursor:help; }
 .show-org-role { font-size:.78rem; color:#6c757d; }
 .show-title {
     font-size: 2.2rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #fff;
-    margin: 0 0 1rem;
+    margin: .2rem 0 0;
+    overflow-wrap: anywhere;
     line-height: 1.2;
     letter-spacing: -0.02em;
 }
@@ -684,10 +703,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
-    color: rgba(255,255,255,0.5);
-    font-size: 0.82rem;
+    margin-top: .6rem;
+    color: rgba(255,255,255,.92);
+    font-size: 0.92rem;
 }
-.show-meta i { margin-right: 0.35rem; color: rgba(255,255,255,0.25); }
+.show-meta i { margin-right: 0.35rem; }
 .show-status-badge {
     display: inline-flex;
     padding: 0.35rem 1rem;
@@ -705,17 +725,6 @@
     background: rgba(231,76,60,0.08);
     color: #e74c3c;
     border: 1px solid rgba(231,76,60,0.12);
-}
-
-/* ===== HERO IMAGE ===== */
-.show-hero-image {
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
-}
-.show-hero-image img {
-    width: 100%;
-    display: block;
 }
 
 /* ===== INFOS ===== */
@@ -739,23 +748,14 @@
 
 /* ===== CARDS ===== */
 .show-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 1.5rem;
-    margin-bottom: 1.25rem;
-    border: 1px solid #ede5f0;
-    transition: box-shadow 0.2s;
+    margin-bottom: 2.25rem;
 }
-.show-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
+.show-card:last-child { margin-bottom: 0; }
 .show-card-title {
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 800;
     color: #211C31;
-    margin: 0 0 0.75rem;
-}
-.show-card-title i {
-    margin-right: 0.5rem;
-    color: var(--violet);
+    margin: 0 0 0.85rem;
 }
 .show-card-text {
     font-size: 0.88rem;
@@ -810,8 +810,6 @@
     align-items: center;
     gap: .9rem;
     margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #f0ebf3;
 }
 .show-qr-cadre { position: relative; flex-shrink: 0; }
 .alerte-ouverture { margin-top: 1rem; }
@@ -882,6 +880,7 @@
     font-size: 1.4rem;
 }
 .show-ticket-header {
+    margin-bottom: 1.25rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -967,26 +966,27 @@
     text-align: center; font-weight: 700; font-size: 0.95rem;
     outline: none;
 }
+.show-frais { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; font-size: .95rem; color: #211C31; }
 .show-total {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 0.85rem 1rem;
-    border-radius: 10px;
-    background: #f8f6f9;
+    align-items: baseline;
+    border-top: 2px dashed #ddd6e3;
+    padding-top: 1rem;
     margin-bottom: 1rem;
+    color: #211C31;
 }
 .show-total-price {
-    font-size: 1.3rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    color: #542680;
+    color: #211C31;
 }
 .show-btn {
     display: block;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.85rem;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-weight: 700;
     font-size: 0.9rem;
     text-align: center;
@@ -994,12 +994,12 @@
     transition: all 0.25s;
 }
 .show-btn-primary {
-    background: linear-gradient(135deg, #542680, #9972B0);
+    text-decoration: none;
+    background: #542680;
     color: #fff;
 }
 .show-btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(84,38,128,0.35);
+    background: #45206a;
     color: #fff;
 }
 .show-btn-primary:disabled {
@@ -1014,6 +1014,8 @@
 }
 
 /* ===== AUTRES ÉVÉNEMENTS ===== */
+.show-autres { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #ece8f0; }
+.show-autres-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
 .show-other-card {
     display: flex;
     align-items: center;
@@ -1063,10 +1065,13 @@
         position: sticky;
         top: 90px;
         align-self: start;
+        padding-left: 1.5rem;
     }
+    /* Filet entre les deux colonnes, sur toute la hauteur */
+    .show-event-content { padding-right: 1.5rem; border-right: 1px solid #ece8f0; }
 }
 @media (max-width: 991px) {
-    .show-event-sidebar { position: static; }
+    .show-event-sidebar { position: static; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #ece8f0; }
 }
 .share-native {
     background: linear-gradient(135deg, #542680, #7b3fa0) !important;
@@ -1137,9 +1142,18 @@
     .co-parrain-banner { flex-direction: column; align-items: flex-start; }
     .co-parrain-btn { width: 100%; justify-content: center; }
 }
+@media (max-width: 991.98px) {
+    body.achat-a-l-ecran .pax-whatsapp { opacity: 0; visibility: hidden; pointer-events: none; }
+    /* Au-dessus de la barre d'achat quand elle est fixée en bas */
+    body.achat-barre-ouverte:not(.achat-barre-en-ligne) .pax-whatsapp { bottom: 98px; }
+}
 @media (max-width: 767px) {
-    .show-hero { padding: 2.5rem 0 2rem; }
-    .show-title { font-size: 1.5rem; }
+    .show-date { top: 1.25rem; right: 1.25rem; min-width: 56px; padding: .45rem .65rem; }
+    .show-date-jour { font-size: 1.3rem; }
+    .show-event { padding-top: 1rem; }
+    .show-entete-image { min-height: 380px; padding: 1.25rem; }
+    .show-entete-corps { padding: 1.25rem; }
+    .show-title { font-size: 1.6rem; }
     .show-infos { gap: 0.5rem; }
 }
 </style>
@@ -1156,6 +1170,14 @@
 
 @section('scripts')
 <script>
+// Téléphone : le bouton WhatsApp s'efface tant que le formulaire d'achat est à l'écran.
+document.addEventListener('DOMContentLoaded', function () {
+    const formulaire = document.querySelector('#reserver form');
+    if (!formulaire || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entrees) {
+        document.body.classList.toggle('achat-a-l-ecran', entrees[entrees.length - 1].isIntersecting);
+    }).observe(formulaire);
+});
 // Description longue : 5 lignes (3 sur mobile), bouton « Lire plus / Réduire ».
 (function () {
     const desc = document.getElementById('show-desc');
@@ -1355,6 +1377,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('formAchat');
     if (!form) return;
 
+    const PART_FRAIS = {{ $partFrais }};
     const QUANTITES_INITIALES = @json((object) $quantitesInitiales);
     const lignes = Array.from(form.querySelectorAll('[data-tarif]'));
     const btnPayer = document.getElementById('btnPayer');
@@ -1381,7 +1404,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function rendre() {
         const nombre = lignes.reduce((s, l) => s + quantite(l), 0);
-        const total = lignes.reduce((s, l) => s + quantite(l) * parseFloat(l.dataset.prix), 0);
+        const sousTotal = lignes.reduce((s, l) => s + quantite(l) * parseFloat(l.dataset.prix), 0);
+        const frais = Math.round(sousTotal * PART_FRAIS) / 100;
+        const total = Math.round(sousTotal + frais);
+        document.querySelectorAll('[data-frais]').forEach((el) => { el.textContent = new Intl.NumberFormat('fr-FR').format(total - sousTotal) + ' FCFA'; });
         const texteNombre = nombre === 0 ? @json(__('Aucun billet choisi')) : nombre + ' ' + (nombre > 1 ? @json(__('billets')) : @json(__('billet')));
         document.querySelectorAll('[data-nombre]').forEach((el) => { el.textContent = texteNombre; });
         document.querySelectorAll('[data-total]').forEach((el) => { el.textContent = nombre === 0 ? '0 FCFA' : fmt(total); });

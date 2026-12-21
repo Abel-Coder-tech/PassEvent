@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Observers\EvenementObserver;
+use App\Services\AffiliationService;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -65,6 +66,7 @@ class Evenement extends Model
         'ventes_especes',
         'commission_pourcentage',
         'commission_nouvelle_regle',
+        'commission_part_acheteur',
         'co_parrainage_actif',
         'co_parrainage_pourcentage',
         'cashback_pourcentage',
@@ -84,9 +86,11 @@ class Evenement extends Model
             'billetterie_ouvre_le' => 'datetime',
             'commission_pourcentage' => 'float',
             'commission_nouvelle_regle' => 'boolean',
+            'commission_part_acheteur' => 'decimal:2',
             'co_parrainage_actif' => 'boolean',
             'co_parrainage_pourcentage' => 'float',
             'cashback_pourcentage' => 'float',
+            'liens_affiliation_maintenus' => 'boolean',
             'max_agents_vente' => 'integer',
             'a_la_une' => 'boolean',
             'a_la_une_ordre' => 'integer',
@@ -370,6 +374,80 @@ class Evenement extends Model
     public function dates(): HasMany
     {
         return $this->hasMany(EvenementDate::class, 'evenement_id')->orderBy('ordre')->orderBy('date_debut');
+    }
+
+    /**
+     * Textes de la vignette date affichée sur l'image de la page publique, sans les heures.
+     *  - un jour : « 31 / déc. »
+     *  - jours qui se suivent : « 8–9 / janv. / 2 jours »
+     *  - à cheval sur deux mois : « 30–1 / janv. – févr. / 3 jours »
+     *  - dates espacées : première date puis « +2 dates », un intervalle serait trompeur
+     *
+     * @return array{jour: string, mois: string, detail: string|null}|null
+     */
+    public function vignetteDate(): ?array
+    {
+        $debuts = $this->dates->pluck('date_debut')->filter()->sort()->values();
+        if ($debuts->isEmpty()) {
+            $debuts = collect([$this->date_event])->filter()->values();
+        }
+        if ($debuts->isEmpty()) {
+            return null;
+        }
+
+        $premier = $debuts->first();
+        $jours = $debuts->unique(fn ($date) => $date->toDateString())->values();
+        $dernier = $jours->last();
+        $mois = fn ($date) => $date->isoFormat('MMM');
+
+        if ($jours->count() === 1) {
+            return ['jour' => $premier->format('j'), 'mois' => $mois($premier), 'detail' => null];
+        }
+
+        $seSuivent = $premier->copy()->startOfDay()->addDays($jours->count() - 1)->isSameDay($dernier);
+        if (! $seSuivent) {
+            $autres = $jours->count() - 1;
+
+            return [
+                'jour' => $premier->format('j'),
+                'mois' => $mois($premier),
+                'detail' => $autres === 1 ? __('+1 date') : __('+:n dates', ['n' => $autres]),
+            ];
+        }
+
+        return [
+            'jour' => $premier->format('j').'–'.$dernier->format('j'),
+            'mois' => $premier->isSameMonth($dernier) ? $mois($premier) : $mois($premier).' – '.$mois($dernier),
+            'detail' => __(':n jours', ['n' => $jours->count()]),
+        ];
+    }
+
+    /**
+     * Dates de l'événement en une phrase courte, sans les heures :
+     * « 31 déc. 2026 », « Du 8 au 9 janvier » ou « 3 dates, du 8 au 22 janvier ».
+     */
+    public function periodeTexte(): ?string
+    {
+        $jours = $this->dates->pluck('date_debut')->filter()->sort()
+            ->unique(fn ($date) => $date->toDateString())->values();
+        $premier = $jours->first() ?? $this->date_event;
+        if (! $premier) {
+            return null;
+        }
+        if ($jours->count() <= 1) {
+            return $premier->isoFormat('D MMM YYYY');
+        }
+
+        $dernier = $jours->last();
+        $bornes = [
+            'debut' => $premier->isoFormat($premier->isSameMonth($dernier) ? 'Do' : 'Do MMMM'),
+            'fin' => $dernier->isoFormat('Do MMMM'),
+        ];
+        $seSuivent = $premier->copy()->startOfDay()->addDays($jours->count() - 1)->isSameDay($dernier);
+
+        return $seSuivent
+            ? __('Du :debut au :fin', $bornes)
+            : __(':n dates, du :debut au :fin', ['n' => $jours->count()] + $bornes);
     }
 
     // Un événement est considéré multijours dès qu'il possède plus d'une
@@ -1047,15 +1125,64 @@ class Evenement extends Model
     }
 
     /**
-     * Le nouveau régime (4 % payés par l'acheteur) ne s'applique qu'aux
-     * événements créés après sa mise en place. Les événements déjà présents
-     * gardent l'ancien régime, à la charge de l'organisateur.
+     * Les liens des affiliés fonctionnent-ils ? Oui si le co-parrainage est
+     * actif, ou s'il était déjà désactivé avant que la désactivation ne coupe
+     * les liens (voir la migration liens_affiliation_maintenus).
      */
+    public function liensAffiliationOuverts(): bool
+    {
+        return $this->co_parrainage_actif || $this->liens_affiliation_maintenus;
+    }
+
     public function cashbackPourcentage(): float
     {
         return (float) ($this->cashback_pourcentage ?? 0);
     }
 
+    /**
+     * Part de la commission d'affiliation rendue à l'acheteur (0 à 1). Elle est
+     * propre à l'événement : 25 % pour les co-parrainages ouverts depuis la mise
+     * en place du cashback, 0 pour ceux qui étaient déjà en cours.
+     */
+    public function partCashback(): float
+    {
+        $commission = (float) ($this->co_parrainage_pourcentage ?? 0);
+        $cashback = $this->cashbackPourcentage();
+        if ($commission <= 0 || $cashback <= 0) {
+            return 0.0;
+        }
+
+        // Évite de propager l'arrondi du taux enregistré (0,63 pour 2,5 %)
+        return abs(AffiliationService::tauxCashback($commission) - $cashback) < 0.001
+            ? AffiliationService::PART_CASHBACK
+            : min(1.0, $cashback / $commission);
+    }
+
+    /** Ce qu'un nouvel affilié toucherait sur cet événement (points de %). */
+    public function tauxNetAffilie(): float
+    {
+        return AffiliationService::tauxNetAffilie((float) ($this->co_parrainage_pourcentage ?? 0), $this->partCashback());
+    }
+
+    /**
+     * Le choix « qui paie la commission » est figé dès qu'un billet payant est
+     * vendu ou en cours de paiement : tous les acheteurs paient pareil et le
+     * montant attendu d'un paiement ne change pas en route.
+     */
+    public function partCommissionVerrouillee(): bool
+    {
+        return $this->tickets()
+            ->whereNull('lot_physique_id')
+            ->where('montant', '>', 0)
+            ->whereIn('statut_paiement', ['payé', 'remboursé', 'en_attente'])
+            ->exists();
+    }
+
+    /**
+     * Le régime à 4 % (réparti selon commission_part_acheteur) ne s'applique
+     * qu'aux événements créés après sa mise en place. Les événements plus
+     * anciens gardent leur taux, à la charge de l'organisateur.
+     */
     public function commissionNouvelleRegle(): bool
     {
         // Attribut absent (schéma de test réduit ou objet non encore chargé) :

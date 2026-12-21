@@ -134,6 +134,10 @@
     <script>document.documentElement.classList.add('fouc');</script>
     <style>html.fouc body{visibility:hidden!important}</style>
     <link rel="preload" href="/assets/css/bootstrap.min.css" as="style">
+    @if(request()->boolean('capture'))
+    <style>#tarteaucitronRoot,#tarteaucitron,#tarteaucitronBack,#paxConsentBanner{display:none!important}body.tarteaucitron-modal-open{overflow:auto!important}</style>
+    <script>setTimeout(function(){['tarteaucitronRoot','tarteaucitron','tarteaucitronBack','paxConsentBanner'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});document.body.classList.remove('tarteaucitron-modal-open');},800);</script>
+    @endif
     <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="/assets/css/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -1446,5 +1450,6 @@
         @media (max-width: 575.98px) { .pax-whatsapp { right: 14px; bottom: 14px; width: 52px; height: 52px; font-size: 1.6rem; } }
     </style>
     @include('partials.loading-boutons')
+    @include('partials.chargement-logo')
 </body>
 </html>

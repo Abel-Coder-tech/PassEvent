@@ -6,11 +6,14 @@ use App\Models\Evenement;
 use App\Models\EvenementDate;
 use App\Models\Tarif;
 use App\Jobs\SendTicketEmailJob;
+use App\Services\AffiliationService;
+use App\Services\CommissionAcheteur;
 use App\Services\ContratService;
 use App\Services\EvenementStatisticsService;
 use App\Services\TicketStatisticsService;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -61,8 +64,79 @@ class EvenementController extends Controller
         if (! Auth::user()->peutCreerEvenement()) { // compte rejeté ou bloqué
             return redirect()->route('dashboard')->with('error', 'Votre compte ne permet pas de créer un événement pour le moment.');
         }
-        $maxCoParrainage = 100;
-        return view('evenements.create', compact('maxCoParrainage'));
+
+        // Le dernier choix de l'organisateur est repris ; à défaut, il supporte la commission.
+        $dernierePart = Evenement::where('user_id', Auth::id())
+            ->where('gratuit', false)
+            ->whereNotNull('commission_part_acheteur')
+            ->latest('id')
+            ->value('commission_part_acheteur');
+
+        return view('evenements.create', [
+            'maxCoParrainage' => 100,
+            'fraisCommission' => $this->optionsCommission((float) ($dernierePart ?? 0)),
+        ]);
+    }
+
+    // Choix « qui paie la commission » tel qu'affiché dans l'assistant.
+    private function optionsCommission(float $partAcheteur, ?Evenement $evenement = null): array
+    {
+        $taux = CommissionAcheteur::taux();
+        $partage = $partAcheteur > 0 && $partAcheteur < $taux;
+
+        return [
+            'taux' => $taux,
+            'payeur' => match (true) {
+                $partage => CommissionAcheteur::PAYEUR_PARTAGE,
+                $partAcheteur >= $taux => CommissionAcheteur::PAYEUR_ACHETEUR,
+                default => CommissionAcheteur::PAYEUR_ORGANISATEUR,
+            },
+            'part' => $partage ? $partAcheteur : CommissionAcheteur::partPartageParDefaut(),
+            'verrouille' => (bool) $evenement?->partCommissionVerrouillee(),
+            'ancienRegime' => $evenement !== null && ! $evenement->commissionNouvelleRegle(),
+        ];
+    }
+
+    private function reglesCommission(): array
+    {
+        return [
+            'commission_payeur' => ['nullable', Rule::in([
+                CommissionAcheteur::PAYEUR_ORGANISATEUR,
+                CommissionAcheteur::PAYEUR_PARTAGE,
+                CommissionAcheteur::PAYEUR_ACHETEUR,
+            ])],
+            'commission_part_acheteur' => [
+                'exclude_unless:commission_payeur,'.CommissionAcheteur::PAYEUR_PARTAGE,
+                'required', 'numeric', 'decimal:0,2', 'gt:0', 'lt:'.CommissionAcheteur::taux(),
+            ],
+        ];
+    }
+
+    private function messagePartage(): string
+    {
+        return 'Partage des frais : chaque part doit être comprise entre 0 et '.CommissionAcheteur::taux().' % (2 décimales maximum).';
+    }
+
+    // Part de l'acheteur demandée (en points de %), 0 par défaut : l'organisateur supporte tout.
+    private function partCommissionDemandee(Request $request): float
+    {
+        return match ($request->input('commission_payeur')) {
+            CommissionAcheteur::PAYEUR_ACHETEUR => CommissionAcheteur::taux(),
+            CommissionAcheteur::PAYEUR_PARTAGE => (float) $request->input('commission_part_acheteur'),
+            default => 0.0,
+        };
+    }
+
+    // Les événements de l'ancien régime gardent leur plafond de 100 %.
+    private function partPourPlafond(Evenement $evenement): float
+    {
+        return $evenement->commissionNouvelleRegle() ? CommissionAcheteur::partOrganisateur($evenement) : 0.0;
+    }
+
+    // Affiliation + part de commission de l'organisateur ne peuvent pas dépasser le prix du billet.
+    private function maxCoParrainage(float $partOrganisateur): float
+    {
+        return max(1.0, 100 - $partOrganisateur);
     }
 
     // Limites de l'assistant de création (alignées sur la gestion des tarifs)
@@ -86,9 +160,10 @@ class EvenementController extends Controller
         $gratuit = $request->boolean('gratuit');
         $multi = $request->input('duree') === 'plusieurs';
 
-        // Co-parrainage : commission offerte aux affiliés, plafonnée à 100 %
-        // (la commission PaxEvent est payée par l'acheteur, elle ne réduit pas ce plafond).
-        $maxCoParrainage = 100;
+        // Co-parrainage : plafonné à ce qui reste du prix une fois déduite la
+        // part de commission PaxEvent à la charge de l'organisateur.
+        $partAcheteur = $gratuit ? 0.0 : $this->partCommissionDemandee($request);
+        $maxCoParrainage = $this->maxCoParrainage(CommissionAcheteur::taux() - $partAcheteur);
 
         $rules = [
             'type_evenement' => 'required|in:spectacle,formation,conference',
@@ -124,9 +199,9 @@ class EvenementController extends Controller
             // contrôlés plus bas ; les packs et les événements d'un jour les exigent.
             $rules['tarifs.*.prix'] = ($multi ? 'nullable' : 'required').'|numeric|min:0';
             $rules['tarifs.*.qte'] = ($multi ? 'nullable' : 'required').'|integer|min:1';
+            $rules += $this->reglesCommission();
             $rules['co_parrainage_actif'] = 'nullable|boolean';
             $rules['co_parrainage_pourcentage'] = "nullable|numeric|min:1|max:{$maxCoParrainage}|required_if:co_parrainage_actif,1";
-            $rules['cashback_pourcentage'] = 'nullable|numeric|min:0|max:100';
 
             if ($multi) {
                 $rules['tarifs.*.jour'] = 'required|string';
@@ -174,6 +249,7 @@ class EvenementController extends Controller
                 'tarifs.*.qte.integer' => 'Le nombre de places doit être un nombre entier.',
                 'tarifs.*.qte.min' => 'Le nombre de places doit être d\'au moins 1.',
                 'tarifs.*.jour.required' => 'Indiquez le jour de chaque billet.',
+                'commission_part_acheteur.*' => $this->messagePartage(),
                 'co_parrainage_pourcentage.required_if' => 'Indiquez la commission à reverser aux affiliés.',
                 'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
                 'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % ",
@@ -273,6 +349,7 @@ class EvenementController extends Controller
         $attributs['date_event'] = $dateEvent;
         $attributs['user_id'] = Auth::id();
         $attributs['gratuit'] = $gratuit;
+        $attributs['commission_part_acheteur'] = $partAcheteur;
 
         // Billetterie ouverte dès la publication, ou ouverture plus tard (date facultative)
         $plusTard = $request->boolean('billetterie_plus_tard') && Auth::user()->statut === 'actif';
@@ -286,13 +363,9 @@ class EvenementController extends Controller
         $attributs['co_parrainage_pourcentage'] = $attributs['co_parrainage_actif']
             ? (float) $validated['co_parrainage_pourcentage']
             : null;
-        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
-        if ($attributs['co_parrainage_actif'] && $cashback >= (float) $attributs['co_parrainage_pourcentage']) {
-            throw ValidationException::withMessages([
-                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
-            ]);
-        }
-        $attributs['cashback_pourcentage'] = $attributs['co_parrainage_actif'] ? $cashback : 0;
+        $attributs['cashback_pourcentage'] = $attributs['co_parrainage_actif']
+            ? AffiliationService::tauxCashback((float) $attributs['co_parrainage_pourcentage'])
+            : 0;
 
         if ($request->hasFile('image')) {
             $attributs['image'] = $request->file('image')->store('evenements', 'public');
@@ -526,7 +599,7 @@ class EvenementController extends Controller
         $evenement->load('tarifs', 'dates');
         $joursAvecScansReussis = $evenement->joursAvecScansReussis();
 
-        $maxCoParrainage = 100;
+        $fraisCommission = $this->optionsCommission(CommissionAcheteur::partAcheteur($evenement), $evenement);
 
         // La modification reprend l'assistant de création, prérempli avec
         // l'événement (sauf après une erreur : la saisie est alors reprise).
@@ -558,7 +631,8 @@ class EvenementController extends Controller
         ];
 
         return view('evenements.create', [
-            'maxCoParrainage' => $maxCoParrainage,
+            'maxCoParrainage' => 100,
+            'fraisCommission' => $fraisCommission,
             'evenement' => $evenement,
             'edition' => $edition,
             'joursAvecScansReussis' => $joursAvecScansReussis,
@@ -614,6 +688,8 @@ class EvenementController extends Controller
             'lieu' => $evenement->lieu,
             'capacite' => (string) $evenement->capacite,
             'tarifs' => $evenement->gratuit ? [] : $tarifs,
+            'commission_payeur' => ($frais = $this->optionsCommission(CommissionAcheteur::partAcheteur($evenement)))['payeur'],
+            'commission_part_acheteur' => (string) $frais['part'],
             'co_parrainage_actif' => $evenement->co_parrainage_actif ? '1' : null,
             'co_parrainage_pourcentage' => $evenement->co_parrainage_pourcentage,
             'statut' => $evenement->statut,
@@ -635,11 +711,19 @@ class EvenementController extends Controller
         $assistant = $request->has('duree');
         $donneesAssistant = $assistant ? $this->validerAssistantEdition($request) : null;
 
-        // Co-parrainage : commission offerte aux affiliés, plafonnée à 100 %
-        // (la commission PaxEvent est payée par l'acheteur, elle ne réduit pas ce plafond).
-        $maxCoParrainage = 100;
+        // Qui paie la commission : modifiable tant qu'aucun billet payant n'est
+        // vendu ou en cours de paiement (jamais sur un événement de l'ancien régime).
+        $changeCommission = $request->filled('commission_payeur')
+            && ! $request->boolean('gratuit')
+            && $evenement->commissionNouvelleRegle()
+            && ! $evenement->partCommissionVerrouillee();
+        $partOrganisateur = $changeCommission
+            ? CommissionAcheteur::taux() - $this->partCommissionDemandee($request)
+            : $this->partPourPlafond($evenement);
+        // Un taux d'affiliation déjà enregistré reste accepté.
+        $maxCoParrainage = max($this->maxCoParrainage($partOrganisateur), $changeCommission ? 0 : (float) $evenement->co_parrainage_pourcentage);
 
-        $validated = $request->validate([
+        $validated = $request->validate($this->reglesCommission() + [
             'titre' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'date_event' => 'required|date',
@@ -653,7 +737,6 @@ class EvenementController extends Controller
             'gratuit' => 'nullable|boolean',
             'co_parrainage_actif' => 'nullable|boolean',
             'co_parrainage_pourcentage' => "nullable|numeric|min:1|max:{$maxCoParrainage}|required_if:co_parrainage_actif,1",
-            'cashback_pourcentage' => 'nullable|numeric|min:0|max:100',
             'billetterie_plus_tard' => 'nullable|boolean',
             'billetterie_ouvre_le' => 'nullable|date',
         ], [
@@ -671,6 +754,7 @@ class EvenementController extends Controller
             'image.image' => 'Le fichier doit être une image.',
             'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
             'statut.required' => 'Le statut est obligatoire.',
+            'commission_part_acheteur.*' => $this->messagePartage(),
             'co_parrainage_pourcentage.required_if' => 'Indiquez la commission à reverser aux affiliés.',
             'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
             'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} %.",
@@ -717,18 +801,24 @@ class EvenementController extends Controller
 
         $validated['gratuit'] = $request->boolean('gratuit');
 
+        unset($validated['commission_payeur'], $validated['commission_part_acheteur']);
+        if ($changeCommission) {
+            $validated['commission_part_acheteur'] = $this->partCommissionDemandee($request);
+        }
+
         // Normalise le co-parrainage : impossible sur un événement gratuit, null si désactivé
         $validated['co_parrainage_actif'] = !$validated['gratuit'] && $request->boolean('co_parrainage_actif');
         $validated['co_parrainage_pourcentage'] = $validated['co_parrainage_actif']
             ? (float) $validated['co_parrainage_pourcentage']
             : null;
-        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
-        if ($validated['co_parrainage_actif'] && $cashback >= (float) $validated['co_parrainage_pourcentage']) {
-            throw ValidationException::withMessages([
-                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
-            ]);
-        }
-        $validated['cashback_pourcentage'] = $validated['co_parrainage_actif'] ? $cashback : 0;
+        // Un co-parrainage déjà en cours garde sa règle de cashback (0 s'il est
+        // antérieur au cashback) ; seule une nouvelle ouverture applique les 25 %.
+        $partCashback = $evenement->co_parrainage_actif && (float) $evenement->co_parrainage_pourcentage > 0
+            ? $evenement->partCashback()
+            : AffiliationService::PART_CASHBACK;
+        $validated['cashback_pourcentage'] = $validated['co_parrainage_actif']
+            ? AffiliationService::tauxCashback((float) $validated['co_parrainage_pourcentage'], $partCashback)
+            : 0;
 
         $datesData = $this->extraireDatesSupplementaires($request, $validated['date_event']);
         // Seuls les jours déjà scannés sont figés : tarifs et billets suivent le jour déplacé.
@@ -867,23 +957,17 @@ class EvenementController extends Controller
             return back()->with('success', 'Co-parrainage désactivé pour cet événement.');
         }
 
-        $maxCoParrainage = 100;
+        $maxCoParrainage = $this->maxCoParrainage($this->partPourPlafond($evenement));
 
         $validated = $request->validate([
             'co_parrainage_pourcentage' => "required|numeric|min:1|max:{$maxCoParrainage}",
-            'cashback_pourcentage' => 'nullable|numeric|min:0|max:100',
         ], [
             'co_parrainage_pourcentage.required' => 'Indiquez la commission à reverser aux affiliés.',
             'co_parrainage_pourcentage.min' => 'La commission de co-parrainage doit être d\'au moins 1 %.',
             'co_parrainage_pourcentage.max' => "La commission de co-parrainage ne peut pas dépasser {$maxCoParrainage} % ",
         ]);
 
-        $cashback = (float) ($validated['cashback_pourcentage'] ?? 0);
-        if ($cashback >= (float) $validated['co_parrainage_pourcentage']) {
-            throw ValidationException::withMessages([
-                'cashback_pourcentage' => 'Le cashback acheteur doit être inférieur à la commission de l’affilié.',
-            ]);
-        }
+        $cashback = AffiliationService::tauxCashback((float) $validated['co_parrainage_pourcentage']);
 
         $evenement->update([
             'co_parrainage_actif' => true,

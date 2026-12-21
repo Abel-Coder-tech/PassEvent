@@ -16,7 +16,7 @@
             </div>
             <div class="sa-card-body">
                 <p class="text-muted mb-3" style="font-size:0.9rem;">
-                    Taux appliqué aux tickets physiques quand aucun taux propre n'est défini. La commission des e-tickets est fixée à 4 % et payée par l'acheteur : elle ne se règle pas ici.
+                    Taux appliqué aux tickets physiques quand aucun taux propre n'est défini. La commission des e-tickets est fixée à 4 % ; chaque organisateur choisit qui la paie pour son événement : elle ne se règle pas ici.
                 </p>
                 <form action="{{ route('superadmin.parametres.commission-defaut.update') }}" method="POST">
                     @csrf
