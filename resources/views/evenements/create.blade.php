@@ -249,13 +249,13 @@
                                 <div class="form-text"><span id="wz-desc-count">0</span> / 1000 caractères</div>
                             </div>
                             <div class="mb-1">
-                                <span class="form-label fw-semibold d-block">Image de couverture <span class="fw-normal text-muted">(facultatif)</span></span>
+                                <span class="form-label fw-semibold d-block">Image de couverture @if($edition && $evenement->image)<span class="fw-normal text-muted">(facultatif)</span>@else<span class="text-danger">(obligatoire)</span>@endif</span>
                                 <label class="wz-drop" for="image" id="wz-drop">
                                     <img id="wz-img" alt="Aperçu de l'image choisie" class="d-none">
                                     <span class="d-block fw-semibold text-dark mb-1" id="wz-drop-titre">Glissez une image ici ou cliquez pour choisir</span>
                                     <span class="d-block small">JPG ou PNG · les grandes photos sont réduites automatiquement{{ $edition && $evenement->image ? ' · laissez vide pour garder l\'image actuelle' : '' }}</span>
                                 </label>
-                                <input type="file" class="visually-hidden" id="image" name="image" accept="image/*">
+                                <input type="file" class="visually-hidden" id="image" name="image" accept="image/*" @unless($edition && $evenement->image) required @endunless>
                                 <div id="wz-img-trop-lourde" class="text-danger small mt-1 d-none">
                                     <i class="bi bi-exclamation-circle me-1"></i>Image trop lourde : le maximum est 2 Mo.
                                 </div>
@@ -1013,7 +1013,8 @@
         if (etape === 'infos') {
             if (!$('#titre').value.trim()) e.push('Le titre est obligatoire.');
             const f = $('#image').files[0];
-            if (f && f.size > 2 * 1024 * 1024) e.push('L’image dépasse 2 Mo.');
+            if (!f && !(EDITION && EDITION.image)) e.push('Choisissez une image de couverture.');
+            else if (f && f.size > 2 * 1024 * 1024) e.push('L’image dépasse 2 Mo.');
         }
         if (etape === 'acces' && radio('gratuit') === undefined) e.push('Indiquez si l’événement est gratuit ou payant.');
         if (etape === 'dates') {

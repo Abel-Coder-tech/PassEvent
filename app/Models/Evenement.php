@@ -450,6 +450,25 @@ class Evenement extends Model
             : __(':n dates, du :debut au :fin', ['n' => $jours->count()] + $bornes);
     }
 
+    /**
+     * Heure de début affichée sous le titre : « 20:00 », ou « À partir de 18:00 »
+     * (la plus tôt) quand les jours ne commencent pas tous à la même heure.
+     */
+    public function heureTexte(): ?string
+    {
+        $debuts = $this->dates->pluck('date_debut')->filter();
+        if ($debuts->isEmpty()) {
+            $debuts = collect([$this->date_event])->filter();
+        }
+        $heures = $debuts->map(fn ($date) => $date->format('H:i'))->unique()->sort()->values();
+
+        return match (true) {
+            $heures->isEmpty() => null,
+            $heures->count() === 1 => $heures->first(),
+            default => __('À partir de :heure', ['heure' => $heures->first()]),
+        };
+    }
+
     // Un événement est considéré multijours dès qu'il possède plus d'une
     // session. La capacité est alors raisonnée par jour.
     public function estMultiJour(): bool

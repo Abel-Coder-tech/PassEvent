@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $evenement->titre . ' — PaxEvent')
-@section('description', Str::limit($evenement->description ?? __('Consultez les détails de cet événement sur PaxEvent.'), 160))
+@section('description', Str::limit(trim((string) $evenement->description) ?: __('Consultez les détails de cet événement sur PaxEvent.'), 160))
 @section('og_title', $evenement->titre)
 @php
     $datesPartage = $evenement->dates->isNotEmpty()
@@ -109,9 +109,11 @@
                 @endif
                 <h1 class="show-title">{{ $evenement->titre }}</h1>
                 <div class="show-meta">
-                    {{-- Date seule : les heures par jour sont dans « Programme » (multijours) --}}
                     @if($periode = $evenement->periodeTexte())
                         <span><i class="bi bi-calendar3"></i> {{ $periode }}</span>
+                    @endif
+                    @if($heure = $evenement->heureTexte())
+                        <span><i class="bi bi-clock"></i> {{ $heure }}</span>
                     @endif
                     <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
                     @if($evenementPasse ?? false)

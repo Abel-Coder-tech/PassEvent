@@ -171,7 +171,7 @@ class EvenementController extends Controller
             'autre_categorie' => 'nullable|string|max:255|required_if:categorie,Autre',
             'titre' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|max:2048', // 2 Mo
+            'image' => 'required|image|max:2048', // 2 Mo, obligatoire à la création
             'gratuit' => 'required|boolean',
             'duree' => 'required|in:un,plusieurs',
             'lieu' => 'required|string|max:255',
@@ -218,6 +218,7 @@ class EvenementController extends Controller
                 'titre.required' => 'Le titre de l\'événement est obligatoire.',
                 'titre.max' => 'Le titre ne doit pas dépasser 255 caractères.',
                 'description.max' => 'La description ne doit pas dépasser 1 000 caractères.',
+                'image.required' => 'Choisissez une image de couverture.',
                 'image.image' => 'Le fichier doit être une image.',
                 'image.max' => 'L\'image ne doit pas dépasser 2 Mo.',
                 'gratuit.required' => 'Indiquez si l\'événement est gratuit ou payant.',
