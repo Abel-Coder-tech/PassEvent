@@ -84,7 +84,7 @@ class LotPhysiqueController extends Controller
             'evenementsAuto' => $this->evenementsAuto($user),
             'tauxCommission' => $user->commission_physique !== null
                 ? (float) $user->commission_physique
-                : \App\Models\LotPhysique::TAUX_PETIT_EVENEMENT,
+                : \App\Models\LotPhysique::TAUX_FIXE,
             'emailDefaut' => $user->email,
         ]);
     }

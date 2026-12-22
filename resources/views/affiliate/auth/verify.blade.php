@@ -1,7 +1,7 @@
 @extends('auth.register.layout')
 
 @section('title', 'Vérification affilié — PaxEvent')
-@section('step', 0)
+@section('step', 1)
 @section('page-title', 'Vérification')
 @section('page-subtitle')
 Un code de vérification a été envoyé à&nbsp;:
@@ -79,7 +79,7 @@ Un code de vérification a été envoyé à&nbsp;:
         box.id = 'resend-error';
         box.className = 'alert-danger';
         box.textContent = message;
-        document.querySelector('.card-register').prepend(box);
+        document.querySelector('.auth-bloc').prepend(box);
     }
 
     function resendCode() {

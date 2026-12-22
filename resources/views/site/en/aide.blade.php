@@ -260,7 +260,7 @@
     <div class="container position-relative" style="z-index:2;">
         <div class="row justify-content-center text-center">
             <div class="col-lg-8">
-                <span class="aide-faq-chip" style="background:rgba(178,224,214,0.12);border-color:rgba(178,224,214,0.2);color:#9972B0;">ORGANIZER GUIDE</span>
+                <span class="aide-faq-chip pax-pastille-sombre">ORGANIZER GUIDE</span>
                 <h1 class="aide-hero-title" style="font-size:2rem;">How does it work?</h1>
                 <p class="aide-hero-sub" style="color:var(--accent);">3 steps to sell your tickets with ease</p>
             </div>

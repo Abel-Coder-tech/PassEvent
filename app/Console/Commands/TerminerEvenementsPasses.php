@@ -23,9 +23,6 @@ class TerminerEvenementsPasses extends Command
             ->each(function (Evenement $evenement) use (&$count) {
                 if ($evenement->evenementPasse()) {
                     $evenement->update(['statut' => 'terminé']);
-                    // Révision des taux physiques provisoires (2 % -> 3 % si moins
-                    // de 500 billets ont réellement été générés).
-                    \App\Services\CommissionPhysique::appliquerRevision($evenement);
                     $count++;
                 }
             });

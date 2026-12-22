@@ -547,5 +547,21 @@
     "Chargement…": "Loading…",
     "La connexion est lente, encore un instant…": "Your connection is slow, just a moment…",
     "Pas de connexion. La page s'ouvrira dès qu'elle revient.": "No connection. The page will open as soon as it is back.",
-    "Annuler": "Cancel"
+    "Annuler": "Cancel",
+    "Démo organisateur": "Organizer demo",
+    "Essayez PaxEvent sans créer de compte : événement, vente manuelle, retrait et tickets physiques.": "Try PaxEvent without an account: event, manual sale, withdrawal and printed tickets.",
+    "Créer un événement": "Create an event",
+    "De l’affiche aux tarifs, jusqu’à la publication": "From poster to prices, all the way to publishing",
+    "Vente manuelle": "Manual sale",
+    "Un client paie sur place, son billet est prêt": "A customer pays on site, their ticket is ready",
+    "Retrait": "Withdrawal",
+    "Votre argent sur Mobile Money": "Your money on Mobile Money",
+    "Ticket physique": "Printed ticket",
+    "Des tickets à imprimer, avec QR code": "Tickets to print, with a QR code",
+    "Essayez PaxEvent comme un organisateur": "Try PaxEvent as an organizer",
+    "Choisissez une action, puis utilisez le téléphone comme le vôtre. Rien n’est enregistré.": "Pick an action, then use the phone as if it were yours. Nothing is saved. The app is in French.",
+    "Les noms et les montants sont fictifs.": "Names and amounts are fictional.",
+    "Remettre la démo à zéro": "Reset the demo",
+    "Créer mon vrai compte": "Create my real account",
+    "Téléphone de démonstration": "Demo phone"
 }

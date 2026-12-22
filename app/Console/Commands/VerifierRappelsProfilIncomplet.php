@@ -63,17 +63,19 @@ class VerifierRappelsProfilIncomplet extends Command
             $this->warn('Aucun rappel envoyé sur cette période.');
         } else {
             $this->table(
-                ['ID', 'Organisateur', 'Email', 'Inscrit le', 'Envoyé le', 'Délai', 'Origine', 'Statut'],
+                ['ID', 'Organisateur', 'Email', 'Inscrit le', '1er rappel', 'Dernier envoi', 'Délai', 'Origine', 'Statut'],
                 $envoyes->map(function (User $user) use ($manuels) {
                     $cree = $this->date($user->created_at);
                     $envoye = $this->date($user->rappel_profil_envoye_le);
-                    $minutes = $cree && $envoye ? $cree->diffInMinutes($envoye) : null;
+                    $premier = $this->date($user->premier_rappel_envoye_le);
+                    $minutes = $cree && $premier ? $cree->diffInMinutes($premier) : null;
 
                     return [
                         $user->id,
                         $user->nom,
                         $user->email,
                         $cree?->format('d/m/Y H:i') ?? '—',
+                        $premier?->format('d/m/Y H:i') ?? '—',
                         $envoye?->format('d/m/Y H:i') ?? '—',
                         $minutes === null ? '—' : ($minutes < 60 ? $minutes.' min' : round($minutes / 60, 1).' h'),
                         $manuels->has($user->id) ? 'Manuel' : 'Automatique',

@@ -78,7 +78,7 @@
                             <div class="flex-grow-1 min-w-0">
                                 <a href="{{ route('affiliate.evenements.show', $ev) }}" class="fw-semibold text-decoration-none small text-truncate d-block" style="color:inherit;">{{ $ev->titre }}</a>
                                 <div class="text-muted" style="font-size:0.75rem;">
-                                    {{ $ev->user?->nom ?? 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
+                                    {{ $ev->user?->nomPublic() ?: 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
                                     · <span class="text-success">{{ rtrim(rtrim(number_format($ev->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} %</span>
                                 </div>
                             </div>

@@ -1,7 +1,7 @@
 @extends('auth.register.layout')
 
 @section('title', 'Identité — PaxEvent')
-@section('step', 1)
+@section('step', 2)
 @section('page-title', 'Votre identité')
 @section('page-subtitle', 'Qui êtes-vous ?')
 

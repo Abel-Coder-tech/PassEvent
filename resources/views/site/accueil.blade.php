@@ -4,7 +4,7 @@
     {{-- Polices de remplacement pour le titre PaxAgent (voir .app-titre-pax / .app-titre-agent) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@800&display=swap&text=PaxAgent" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@800&display=swap&text=PaxAgent" rel="stylesheet" media="print" onload="this.media='all'">
 @endpush
 
 @section('title', __('PaxEvent - Billetterie en ligne au Bénin'))
@@ -151,7 +151,7 @@
 
     .hero-title {
         /* Même police que le « Pax » de PaxAgent */
-        font-family: 'Neometric', 'Poppins', sans-serif;
+        font-family: 'Neometric', 'Segoe UI', system-ui, -apple-system, sans-serif;
         font-weight: 800;
         font-style: normal;
         letter-spacing: -0.035em;
@@ -568,7 +568,7 @@
 .une-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(33,28,49,0) 30%, rgba(33,28,49,0.85) 100%);
+    background: linear-gradient(180deg, rgba(33,28,49,0) 20%, rgba(33,28,49,0.6) 45%, rgba(33,28,49,0.9) 68%, rgba(33,28,49,0.97) 100%);
 }
 .une-badges {
     position: absolute;
@@ -610,7 +610,7 @@
 .une-meta {
     font-size: 0.9rem;
     margin: 0 0 0.9rem;
-    opacity: 0.92;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
 .une-meta i { margin-right: 0.3rem; }
 .une-sep { margin: 0 0.6rem; opacity: 0.6; }
@@ -971,7 +971,7 @@
     font-display: swap;
 }
 .app-titre-pax {
-    font-family: 'Neometric', 'Poppins', sans-serif;
+    font-family: 'Neometric', 'Segoe UI', system-ui, -apple-system, sans-serif;
     font-weight: 800;
     font-style: italic;
     letter-spacing: -0.03em;

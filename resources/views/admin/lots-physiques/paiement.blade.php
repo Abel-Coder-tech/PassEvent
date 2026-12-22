@@ -89,11 +89,6 @@
                         <small class="text-muted" style="font-size:.75rem;">Paiement sécurisé par</small>
                         <strong style="color:#542680;font-size:.9rem;">FedaPay</strong>
                     </div>
-                    @if($lots->first()->commission_provisoire)
-                    <div class="text-center mt-2" style="font-size:.78rem;color:#999;">
-                        <i class="bi bi-info-circle me-1"></i> Taux de 2 % provisoire, confirmé à la clôture de l'événement.
-                    </div>
-                    @endif
 
                     <div class="text-center mt-3">
                         <a href="{{ route('admin.lots-physiques.index') }}" style="color:#542680;font-size:.85rem;font-weight:600;text-decoration:none;">

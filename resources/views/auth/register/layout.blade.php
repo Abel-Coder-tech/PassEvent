@@ -2,20 +2,59 @@
 
 @section('styles')
 <style>
-    body {
-        background: linear-gradient(135deg, #f5f5f7 0%, #e8e0ec 100%) !important;
-    }
+    body { background: #faf9fc !important; }
+
+    /* Illustrations à gauche, formulaire à droite, sans carte (formulaire seul sur mobile) */
+    .auth-visuel { display: none; }
     .card-register {
-        background: #fff;
-        border-radius: 20px;
-        padding: 1.5rem;
-        max-width: 420px;
+        width: 100%;
+        max-width: 440px;
         margin: 0 auto;
-        box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+        padding: 1.5rem 0;
+        align-self: center;
     }
-    .card-register .logo { max-width: 150px; height: auto; display: block; margin: 0 auto 1rem; }
-    .card-register h1 { font-size: 1.5rem; font-weight: 700; color: #1d1d1f; margin-bottom: .35rem; text-align: center; }
-    .card-register .subtitle { font-size: .9rem; color: #6c757d; margin-bottom: 1.5rem; text-align: center; }
+    .auth-entete { margin-bottom: 1.5rem; }
+    .auth-entete h1 { font-size: 1.35rem; font-weight: 700; color: #3f3850; margin: .35rem 0 .4rem; }
+    .auth-entete p { font-size: .92rem; color: #6c757d; margin: 0; }
+    .auth-entete .auth-marque { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: #211C31; margin: 0; }
+    .auth-bloc { background: #fff; border-radius: 14px; padding: 1.5rem; }
+    .auth-bloc h2 { font-size: 1.15rem; font-weight: 700; color: #211C31; margin: 0 0 .25rem; }
+    .auth-bloc .subtitle { font-size: .9rem; color: #6c757d; margin-bottom: 1.25rem; }
+    .auth-champ { position: relative; }
+    .auth-champ > .bi { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: #8d8799; z-index: 2; }
+    .card-register .auth-champ .form-control { padding-left: 2.6rem; background-image: none; }
+    .auth-separation { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0 1rem; font-size: .75rem; letter-spacing: .03em; text-transform: uppercase; color: #6c757d; }
+    .auth-separation::before, .auth-separation::after { content: ''; flex: 1; border-top: 1px solid #e0dde3; }
+    .card-register .btn-secondary.auth-autre { color: #211C31; margin-top: 0; }
+    .auth-conditions { font-size: .78rem; line-height: 1.5; color: #6c757d; text-align: center; margin: 1.5rem 0 0; }
+    .auth-conditions a { color: inherit; text-decoration: underline; }
+    @media (min-width: 992px) {
+        .auth-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; min-height: 620px; }
+        .auth-visuel { display: block; padding: 0 3rem 2.5rem; margin-top: -10px; }
+        /* Illustrations superposées : l'une s'efface, puis la suivante apparaît. Le fondu
+           de Bootstrap laisse voir les deux dessins mélangés (fonds transparents). */
+        .auth-visuel .carousel-inner { display: grid; }
+        .auth-visuel .carousel-item {
+            grid-area: 1 / 1; display: block; float: none; margin: 0; transform: none;
+            opacity: 0; visibility: hidden;
+            transition: opacity .3s ease-in, visibility 0s .3s;
+        }
+        .auth-visuel .carousel-item.active:not(.carousel-item-start, .carousel-item-end),
+        .auth-visuel .carousel-item-next.carousel-item-start,
+        .auth-visuel .carousel-item-prev.carousel-item-end {
+            opacity: 1; visibility: visible;
+            transition: opacity .5s ease-out .25s, visibility 0s .25s;
+        }
+        @media (prefers-reduced-motion: reduce) { .auth-visuel .carousel-item.carousel-item { transition: none; } }
+        .auth-visuel img { display: block; width: 100%; height: 400px; object-fit: contain; }
+        .auth-visuel-texte { min-height: 5.5rem; padding-top: 1.5rem; text-align: center; }
+        .auth-visuel-texte h2 { font-size: 1.35rem; font-weight: 700; color: #211C31; margin: 0 0 .35rem; }
+        .auth-visuel-texte p { font-size: .95rem; color: #6c757d; margin: 0; }
+        .auth-visuel .carousel-control-prev, .auth-visuel .carousel-control-next { width: 2.5rem; height: 2.5rem; top: 180px; color: #542680; opacity: 1; font-size: 1.1rem; }
+        .auth-visuel .carousel-indicators { bottom: 0; margin-bottom: 0; }
+        .auth-visuel .carousel-indicators [data-bs-target] { width: 8px; height: 8px; border: 0; border-radius: 4px; background: #cbbfd8; opacity: 1; transition: width .2s; }
+        .auth-visuel .carousel-indicators .active { width: 20px; background: #542680; }
+    }
     .card-register .form-control, .card-register .form-select {
         border-radius: 10px; padding: 0.65rem 1rem; border: 1.5px solid #e0dde3;
     }
@@ -89,72 +128,122 @@
     .back-link { font-size: 0.85rem; color: #6c757d; margin-top: 0.75rem; }
     .back-link a { color: #6c757d; text-decoration: none; }
 
-    .progress-volet {
-        background: #f8f6f9;
-        border-radius: 12px;
-        padding: 0.75rem 1rem 1rem;
-        margin-bottom: 1.25rem;
-        border: 1px solid #eee;
-    }
-    .progress-volet-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: #9972B0;
-        margin-bottom: 0.75rem;
-    }
-    .progress-volet-body { padding-top: 0; }
-    .volet-steps {
-        display: flex;
-        gap: 0;
-        border-radius: 3px;
-        overflow: hidden;
-    }
-    .volet-step {
-        flex: 1;
-        height: 5px;
-        background: #542680;
-        transition: background 0.3s;
-    }
-    .volet-step.done { background: #2e7d4f; }
+    /* Étapes numérotées : pastille, nom, précision */
+    .auth-etapes { display: flex; list-style: none; padding: 0; margin: 0 0 1.5rem; text-align: center; color: #8d8799; }
+    .auth-etapes li { flex: 1; padding: 0 .35rem; }
+    .auth-pastille { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto .5rem; border: 2px solid #d3cfda; border-radius: 50%; background: #fff; font-weight: 700; }
+    .auth-etapes strong { display: block; font-size: .9rem; font-weight: 600; }
+    .auth-etapes small { display: block; font-size: .76rem; line-height: 1.35; color: #6c757d; }
+    .auth-etapes .active, .auth-etapes .faite { color: #542680; }
+    .auth-etapes .active .auth-pastille { border-color: #542680; background: #542680; color: #fff; }
+    .auth-etapes .faite .auth-pastille { border-color: #542680; }
 </style>
 @endsection
 
 @section('content')
+    @php
+        $affilie = request()->routeIs('affiliate.*');
+        $inscription = request()->routeIs('inscriptions.*', 'affiliate.register*');
+        $etape = $inscription ? (int) trim($__env->yieldContent('step')) : null;
+        // Lien vers l'autre page (connexion <-> inscription) : seulement sur la première page de chaque parcours
+        $versAutre = $inscription ? $etape === 0 : (request()->routeIs('affiliate.login') || (request()->routeIs('login') && ! session('success')));
+
+        // Quatre illustrations, légendées selon la page : connexion ou inscription, organisateur ou affilié
+        $diapos = match (true) {
+            request()->routeIs('affiliate.register*') => [
+                ['auth-tickets', 'Inscrivez-vous comme affilié', 'Choisissez les événements à partager'],
+                ['auth-scan', 'Recevez votre lien', 'Partagez-le avec son QR code'],
+                ['auth-comptoir', 'Gagnez une commission', 'Sur chaque billet acheté avec votre lien'],
+                ['auth-guichet', 'Commencez maintenant', 'Votre compte se crée en trois étapes'],
+            ],
+            request()->routeIs('affiliate.*') => [
+                ['auth-comptoir', 'Connectez-vous à votre espace', 'Suivez les achats faits avec vos liens'],
+                ['auth-scan', 'Retrouvez vos liens', 'Partagez-les avec leur QR code'],
+                ['auth-tickets', 'Suivez vos commissions', 'Billet par billet'],
+                ['auth-guichet', 'Trouvez d’autres événements', 'Et partagez-les à votre réseau'],
+            ],
+            request()->routeIs('inscriptions.*') => [
+                ['auth-guichet', 'Inscrivez-vous et ouvrez votre billetterie', 'Votre compte se crée en trois étapes'],
+                ['auth-tickets', 'Créez vos billets', 'En ligne ou imprimés'],
+                ['auth-comptoir', 'Vendez facilement', 'Vos acheteurs paient depuis leur téléphone'],
+                ['auth-scan', 'Contrôlez les entrées', 'Un QR code unique sur chaque billet'],
+            ],
+            default => [
+                ['auth-scan', 'Connectez-vous à votre espace', 'Retrouvez vos événements en quelques secondes'],
+                ['auth-comptoir', 'Suivez vos ventes', 'Chaque achat apparaît dans votre tableau de bord'],
+                ['auth-tickets', 'Gérez vos billets', 'En ligne ou imprimés'],
+                ['auth-guichet', 'Préparez votre prochain événement', 'Ouvrez la vente quand vous êtes prêt'],
+            ],
+        };
+    @endphp
     <div class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6 col-xl-5">
-                <div class="card-register">
-                    @hasSection('step')
-                    @php
-                        $allSteps = [0 => 'Compte', 1 => 'Identité'];
-                        $current = (int) $__env->yieldContent('step');
-                    @endphp
-                    <div class="progress-volet">
-                        <div class="progress-volet-header">
-                            <span><i class="bi bi-stack me-1"></i> Progression</span>
-                        </div>
-                        <div class="progress-volet-body">
-                            <div class="volet-steps">
-                                @foreach($allSteps as $i => $label)
-                                <div class="volet-step {{ $i < $current ? 'done' : ($i === $current ? 'active' : '') }}"></div>
-                                @endforeach
+        <div class="auth-duo">
+            <aside id="authIllustrations" class="auth-visuel carousel slide" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="false" aria-label="Présentation de PaxEvent">
+                <div class="carousel-inner">
+                    @foreach($diapos as $i => [$image, $titre, $texte])
+                        <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
+                            <img src="{{ asset('images/visuels/'.$image.'.webp') }}" alt="" loading="lazy">
+                            <div class="auth-visuel-texte">
+                                <h2>{{ $titre }}</h2>
+                                <p>{{ $texte }}</p>
                             </div>
                         </div>
-                    </div>
+                    @endforeach
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#authIllustrations" data-bs-slide="prev" aria-label="Précédent"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#authIllustrations" data-bs-slide="next" aria-label="Suivant"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <div class="carousel-indicators">
+                    @foreach($diapos as $i => $diapo)
+                        <button type="button" data-bs-target="#authIllustrations" data-bs-slide-to="{{ $i }}" class="{{ $i === 0 ? 'active' : '' }}" aria-label="Illustration {{ $i + 1 }}"></button>
+                    @endforeach
+                </div>
+            </aside>
+            <div class="card-register">
+                <div class="auth-entete">
+                    <h1 class="auth-marque">{{ $inscription ? 'Inscription' : 'Connexion' }}</h1>
+                    @if($inscription)
+                        <p>Remplissez le formulaire pour commencer</p>
+                    @else
+                        <p>{{ $affilie ? 'Accédez à votre espace affilié et suivez vos commissions facilement.' : 'Accédez à votre espace et gérez vos événements facilement.' }}</p>
                     @endif
+                </div>
+
+                @if($inscription)
+                    <ol class="auth-etapes">
+                        @foreach([['Email', 'Votre adresse email'], ['Vérification', 'Code reçu par email'], ['Identité', 'Vos informations']] as $i => [$nom, $precision])
+                            <li class="{{ $i < $etape ? 'faite' : ($i === $etape ? 'active' : '') }}" @if($i === $etape) aria-current="step" @endif>
+                                <span class="auth-pastille">@if($i < $etape)<i class="bi bi-check-lg" aria-label="Terminée"></i>@else{{ $i + 1 }}@endif</span>
+                                <strong>{{ $nom }}</strong>
+                                <small>{{ $precision }}</small>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+
+                <div class="auth-bloc">
                     @hasSection('page-title')
-                    <h1>@yield('page-title')</h1>
+                    <h2>@yield('page-title')</h2>
                     @endif
                     @hasSection('page-subtitle')
                     <p class="subtitle">@yield('page-subtitle')</p>
                     @endif
                     @yield('card-content')
+
+                    @if($versAutre)
+                        <div class="auth-separation">{{ $inscription ? 'Déjà un compte ?' : 'Nouveau sur PaxEvent ?' }}</div>
+                        @if($inscription)
+                            <a href="{{ route($affilie ? 'affiliate.login' : 'login') }}" class="btn-secondary auth-autre">Se connecter</a>
+                        @else
+                            <a href="{{ route($affilie ? 'affiliate.register' : 'inscriptions.organisateur') }}" class="btn-secondary auth-autre">Créer un compte</a>
+                        @endif
+                    @endif
                 </div>
+
+                <p class="auth-conditions">
+                    {{ $inscription ? 'En vous inscrivant' : 'En vous connectant' }}, vous acceptez nos
+                    <a href="{{ route('cgu') }}">Conditions d'utilisation</a> et notre
+                    <a href="{{ route('confidentialite') }}">Politique de confidentialité</a>
+                </p>
             </div>
         </div>
     </div>

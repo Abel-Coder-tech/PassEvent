@@ -1,8 +1,6 @@
 @extends('auth.register.layout')
 
 @section('title', 'Connexion — PaxEvent')
-@section('page-title', 'Connexion')
-@section('page-subtitle', 'Accédez à votre tableau de bord')
 
 @section('card-content')
 @if (session('status'))
@@ -24,46 +22,38 @@
         </a>
     </div>
 @else
-    @if(config('services.google.client_id'))
-        <a href="{{ route('google.redirect') }}" class="btn-google w-100 mb-3">
-            <i class="bi bi-google" style="color:#4285F4;font-size:1.1rem;"></i> Se connecter avec Google
-        </a>
-        <div class="divider mb-3">
-            <span style="background:#fff;padding:0 12px;color:#6c757d;font-size:.85rem;">ou</span>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('login.post') }}">
         @csrf
         <div class="mb-3 text-start">
-            <label class="form-label">Email</label>
-            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email"
-                   placeholder="Entrez votre email" value="{{ old('email') }}" required autofocus>
-            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <label class="form-label" for="email">Adresse email</label>
+            <div class="auth-champ"><i class="bi bi-envelope" aria-hidden="true"></i>
+            <input type="email" id="email" autocomplete="username" class="form-control @error('email') is-invalid @enderror" name="email"
+                   placeholder="Entrez votre email" value="{{ old('email') }}" required autofocus></div>
+            @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
         </div>
         <div class="mb-2 text-start">
-            <label class="form-label">Mot de passe</label>
-            <div style="position:relative;">
-                <input type="password" class="form-control @error('mot_de_passe') is-invalid @enderror"
+            <div class="d-flex justify-content-between align-items-baseline">
+                <label class="form-label" for="mot_de_passe">Mot de passe</label>
+                <a href="{{ route('password.request') }}" style="color:#542680;font-size:0.82rem;font-weight:600;text-decoration:none;">Mot de passe oublié ?</a>
+            </div>
+            <div class="auth-champ"><i class="bi bi-lock" aria-hidden="true"></i>
+                <input type="password" autocomplete="current-password" class="form-control @error('mot_de_passe') is-invalid @enderror"
                        id="mot_de_passe" name="mot_de_passe" placeholder="Entrez votre mot de passe" required>
                 <button type="button" class="btn position-absolute border-0 bg-transparent toggle-password"
                         style="right:4px;top:50%;transform:translateY(-50%);padding:4px;z-index:5;">
                     <i class="bi bi-eye" style="color:#9a9a9a;"></i>
                 </button>
             </div>
-            @error('mot_de_passe')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            @error('mot_de_passe')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
         </div>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('password.request') }}" style="color:#542680;font-size:0.82rem;font-weight:600;">Mot de passe oublié ?</a>
-        </div>
-        <button type="submit" class="btn-primary" style="margin-top:0;">Se connecter</button>
+        <button type="submit" class="btn-primary" style="margin-top:.75rem;">Se connecter</button>
     </form>
-    <p class="text-center mt-3" style="font-size:.75rem;color:#9a9a9a;line-height:1.5;">
-        <i class="bi bi-shield-check me-1"></i>PaxEvent ne vous demandera jamais votre mot de passe ni un code reçu par email ou SMS.
-    </p>
-    <p class="text-center mt-3" style="font-size:0.85rem;color:#6c757d;">
-        Pas encore de compte ? <a href="{{ route('inscriptions.organisateur') }}" style="color:#542680;font-weight:600;text-decoration:underline;">Créer un compte</a>
-    </p>
+    @if(config('services.google.client_id'))
+        <a href="{{ route('google.redirect') }}" class="btn-google w-100 mt-2">
+            <i class="bi bi-google" style="color:#4285F4;font-size:1.1rem;"></i> Se connecter avec Google
+        </a>
+    @endif
+    
 @endif
 @endsection
 

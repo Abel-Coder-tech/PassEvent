@@ -1,7 +1,7 @@
 @extends('auth.register.layout')
 
 @section('title', 'Inscription affilié — PaxEvent')
-@section('step', 1)
+@section('step', 2)
 @section('page-title', 'Vos informations')
 @section('page-subtitle', 'Dernière étape avant votre espace affilié')
 

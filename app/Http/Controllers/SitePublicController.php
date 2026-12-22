@@ -80,6 +80,12 @@ class SitePublicController extends Controller
         return $this->vue('aide');
     }
 
+    // Démo organisateur : téléphone simulé dans le navigateur, rien n'est enregistré
+    public function demo()
+    {
+        return $this->vue('demo');
+    }
+
     // Formulaire de contact public
     public function contact()
     {

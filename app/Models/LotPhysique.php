@@ -14,12 +14,8 @@ class LotPhysique extends Model
     // Taux de commission par défaut des tickets physiques
     public const TAUX_AUTO = 5.0;
 
-    // Nouvelle grille : taux selon la capacité déclarée de l'événement.
-    public const SEUIL_GRAND_EVENEMENT = 500;
-
-    public const TAUX_PETIT_EVENEMENT = 3.0;
-
-    public const TAUX_GRAND_EVENEMENT = 2.0;
+    // Taux fixe des tickets physiques, quelle que soit la quantité.
+    public const TAUX_FIXE = 3.0;
 
     public const FORMAT_BRACELET = 'br';
 

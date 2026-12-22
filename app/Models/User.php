@@ -192,6 +192,7 @@ class User extends Authenticatable
             'mandat_accorde_le' => 'datetime',
             'mandat_retire_le' => 'datetime',
             'tutoriel_vu_le' => 'datetime',
+            'premier_rappel_envoye_le' => 'datetime',
         ];
     }
 
@@ -356,6 +357,31 @@ class User extends Authenticatable
             'professionnel' => 'Professionnel',
             default => $this->type ? ucfirst($this->type) : 'Non renseigné',
         };
+    }
+
+    // Nom montré au public : une entreprise apparaît sous son nom, jamais sous
+    // celui de son représentant.
+    public function nomPublic(): string
+    {
+        $entreprise = $this->estEntreprise() ? trim((string) $this->organisation) : '';
+
+        return $entreprise !== '' ? $entreprise : trim((string) $this->nom);
+    }
+
+    public function estEntreprise(): bool
+    {
+        return $this->type === 'organisation' && $this->type_detail === 'entreprise';
+    }
+
+    // Initiales de l'avatar, tirées du même nom que celui affiché
+    public function initialesPubliques(): string
+    {
+        $nom = $this->nomPublic();
+        $mots = $nom !== trim((string) $this->nom)
+            ? preg_split('/\s+/u', $nom, -1, PREG_SPLIT_NO_EMPTY)
+            : [trim((string) $this->prenom), $nom];
+
+        return mb_strtoupper(implode('', array_map(fn ($mot) => mb_substr($mot, 0, 1), array_slice($mots, 0, 2))));
     }
 
     public function getSoldeAttribute(): float

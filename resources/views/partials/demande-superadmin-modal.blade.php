@@ -192,7 +192,7 @@
                         <div id="demande_info_commission" class="mt-2" style="display:none;">
                             <div class="alert alert-info py-2 px-3 mb-0" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                Commission tickets physiques : <strong>3 %</strong> (moins de 500 personnes) ou <strong>2 %</strong> (à partir de 500), à votre charge, ainsi que les frais d'impression si vous l'avez demandée. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
+                                Commission tickets physiques : <strong>3 %</strong> fixe, à votre charge, ainsi que les frais d'impression si vous l'avez demandée. Après paiement, nous posons les QR codes sur votre template et vous transmettons la planche.
                             </div>
                         </div>
                         </section>
@@ -243,7 +243,7 @@
 
                         <div class="alert alert-info py-2 px-3 mb-0 mt-2" style="border-radius:8px;font-size:0.78rem;background:#f0f7ff;border:1px solid #d6e6ff;color:#1c5ba8;">
                             <i class="bi bi-info-circle me-1"></i>
-                            <strong>3 %</strong> du prix du ticket (2 % à partir de 500 personnes) + frais d'impression si demandée, payés via FedaPay. Les QR codes sont posés après confirmation.
+                            <strong>3 %</strong> du prix du ticket (taux fixe) + frais d'impression si demandée, payés via FedaPay. Les QR codes sont posés après confirmation.
                         </div>
                     </div>
                 </div>

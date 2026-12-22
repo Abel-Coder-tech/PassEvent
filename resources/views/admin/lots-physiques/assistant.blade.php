@@ -113,7 +113,7 @@
             <section class="wz-step d-none" data-etape="quantites">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
                     <p class="text-muted small mb-0">Pour <strong id="qtesEventTitre"></strong></p>
-                    <small class="text-muted">Commission : <strong>{{ number_format($tauxCommission, 1, ',', '') }} %</strong> du prix du billet (grille 3 % / 2 %, taux confirmé à la clôture)</small>
+                    <small class="text-muted">Commission : <strong>{{ number_format($tauxCommission, 1, ',', '') }} %</strong> du prix du billet (taux fixe, quelle que soit la quantité)</small>
                 </div>
                 <div id="tarifsListe"></div>
                 <div id="erreurQuantites" class="text-danger small mt-2 d-none" role="alert"></div>
@@ -241,9 +241,7 @@ const FORMATS = @json(\App\Models\LotPhysique::FORMATS);
 const PRIX_FEUILLE_A4 = {{ \App\Models\LotPhysique::PRIX_FEUILLE_A4 }};
 const PRIX_BRACELET = {{ \App\Models\LotPhysique::PRIX_BRACELET_TYVEEK }};
 const TAILLE_MAX_IMAGE = {{ \App\Models\LotPhysique::TAILLE_MAX_TEMPLATE_OCTETS }};
-const SEUIL_COMMISSION = {{ \App\Models\LotPhysique::SEUIL_GRAND_EVENEMENT }};
-const TAUX_PETIT = {{ \App\Models\LotPhysique::TAUX_PETIT_EVENEMENT }};
-const TAUX_GRAND = {{ \App\Models\LotPhysique::TAUX_GRAND_EVENEMENT }};
+const TAUX_FIXE = {{ \App\Models\LotPhysique::TAUX_FIXE }};
 
 function formatsSelectionnes() {
     return Array.from(document.querySelectorAll('.format-check:checked')).map(c => c.value);
@@ -431,14 +429,14 @@ function commissionDuLot(qte, prix, etat) {
     let montant = 0, sommeTaux = 0;
     for (let k = 0; k < qte; k++) {
         const rang = etat.deja + k + 1;
-        const taux = rang <= SEUIL_COMMISSION ? TAUX_PETIT : TAUX_GRAND;
+        const taux = TAUX_FIXE;
         montant += prix * taux / 100;
         sommeTaux += taux;
     }
     etat.deja += qte;
     return {
         montant: Math.round(montant * 100) / 100,
-        taux: qte > 0 ? Math.round(sommeTaux / qte * 100) / 100 : TAUX_PETIT,
+        taux: qte > 0 ? Math.round(sommeTaux / qte * 100) / 100 : TAUX_FIXE,
     };
 }
 

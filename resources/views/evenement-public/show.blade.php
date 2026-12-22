@@ -39,10 +39,8 @@
     $fmtPrix = fn ($prix) => (float) $prix <= 0 ? __('Gratuit') : number_format((float) $prix, 0, ',', ' ').' F';
     $organisateur = $evenement->user;
     $organisateurVerifie = (bool) ($organisateur?->profilVerifie() ?? false);
-    $orgPrenom = trim((string) ($organisateur?->prenom ?? ''));
-    $orgNom = trim((string) ($organisateur?->nom ?? ''));
-    $orgInitiales = mb_strtoupper(mb_substr($orgPrenom, 0, 1).mb_substr($orgNom, 0, 1));
-    if ($orgInitiales === '') $orgInitiales = 'PAX';
+    $orgNom = $organisateur?->nomPublic() ?: __('Organisateur');
+    $orgInitiales = $organisateur?->initialesPubliques() ?: 'PAX';
     $orgRole = $organisateur?->type_libelle ?: ($organisateur?->organisation ?: __('Organisateur'));
 
     // Lignes du formulaire d'achat : un tarif par jour (multijours) ou les
@@ -81,7 +79,7 @@
         ->where('date_event', '>=', now())
         ->where('id', '!=', $evenement->id)
         ->orderBy('date_event', 'asc')
-        ->limit(3)
+        ->limit(2)
         ->get();
 @endphp
 
@@ -89,7 +87,19 @@
     {{-- En-tête : même carte que le récapitulatif d'achat (titre et infos sur l'image), tout le contenu est dans la carte --}}
     <div class="container">
         <div class="show-entete">
-            <div class="show-entete-image" @if($evenement->image) style="background-image:linear-gradient(90deg,rgba(33,28,49,.75) 0%,rgba(33,28,49,.3) 40%,rgba(33,28,49,0) 70%),linear-gradient(180deg,rgba(33,28,49,.1) 0%,rgba(33,28,49,.45) 45%,rgba(33,28,49,.96) 100%),url('{{ asset('storage/' . $evenement->image) }}');" @endif>
+            <div class="show-entete-image">
+                <div class="show-entete-fond" @if($evenement->image) style="background-image:linear-gradient(90deg,rgba(33,28,49,.75) 0%,rgba(33,28,49,.3) 40%,rgba(33,28,49,0) 70%),linear-gradient(180deg,rgba(33,28,49,.1) 0%,rgba(33,28,49,.45) 45%,rgba(33,28,49,.96) 100%),url('{{ asset('storage/' . $evenement->image) }}');" @endif aria-hidden="true"></div>
+                <div class="show-coin">
+                @if($organisateurVerifie)
+                    {{-- Mobile : badge tout en haut à droite, à côté de la date --}}
+                    <span class="show-verified-badge show-verified-coin d-lg-none" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
+                        <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
+                    </span>
+                @endif
+                @if($evenement->image)
+                    {{-- Affiche encadrée, par-dessus le fond --}}
+                    <img class="show-affiche" src="{{ asset('storage/' . $evenement->image) }}" alt="{{ $evenement->titre }}" onerror="this.remove()">
+                @endif
                 @if($vignette)
                     <div class="show-date">
                         <span class="show-date-jour">{{ $vignette['jour'] }}</span>
@@ -99,8 +109,9 @@
                         @endif
                     </div>
                 @endif
+                </div>
                 @if($organisateurVerifie)
-                    <span class="show-verified-badge" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
+                    <span class="show-verified-badge d-none d-lg-inline-flex" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
                         <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
                     </span>
                 @endif
@@ -125,6 +136,13 @@
                     @endif
                 </div>
             </div>
+
+            @if($evenement->image)
+                {{-- Mobile : affiche entière sous l'en-tête (ancien design modernisé) --}}
+                <div class="show-affiche-mobile d-lg-none">
+                    <img src="{{ asset('storage/' . $evenement->image) }}" alt="{{ $evenement->titre }}" loading="eager" onerror="this.parentElement.remove()">
+                </div>
+            @endif
 
             {{-- Emplacement de la barre d'achat mobile, juste après l'image --}}
             <div class="achat-emplacement d-lg-none" id="barreEmplacement"></div>
@@ -450,7 +468,7 @@
                         <div class="show-org-avatar" aria-hidden="true">{{ $orgInitiales }}</div>
                         <div class="show-org-info">
                             <div class="show-org-nom">
-                                <span>{{ $orgNom !== '' ? $orgNom : __('Organisateur') }}</span>
+                                <span>{{ $orgNom }}</span>
                                 @if($organisateurVerifie)
                                     <span class="show-org-verifie" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
                                         <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
@@ -464,11 +482,10 @@
                         <i class="bi bi-envelope me-2" aria-hidden="true"></i> {{ __("Contacter l'organisateur") }}
                     </button>
                 </div>
-            </div>
 
                 <!-- Autres événements -->
                 @if($autresEvenements->isNotEmpty())
-                    <div class="col-12 show-autres">
+                    <div class="show-card show-card-left show-autres">
                         <h5 class="show-card-title">{{ __("Autres événements") }}</h5>
                         <div class="show-autres-grille">
                             @foreach($autresEvenements as $autre)
@@ -488,6 +505,7 @@
                         </div>
                     </div>
                 @endif
+            </div>
         </div>
             </div>
         </div>
@@ -592,7 +610,7 @@
             </div>
             <div class="modal-body">
                 <p style="color:#6c757d; font-size:0.85rem; margin-bottom:1rem;">
-                    {{ __('Votre message sera envoyé à') }} <strong>{{ $evenement->user->nom }}</strong> ({{ __('organisateur de') }} <strong>{{ $evenement->titre }}</strong>).
+                    {{ __('Votre message sera envoyé à') }} <strong>{{ $orgNom }}</strong> ({{ __('organisateur de') }} <strong>{{ $evenement->titre }}</strong>).
                 </p>
                 <form action="{{ route('evenements.contacter-organisateur', $evenement) }}" method="POST">
                     @csrf
@@ -640,13 +658,48 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 1.5rem;
-    background: linear-gradient(135deg, #542680, #9972B0) center 30% / cover;
     color: #fff;
+    overflow: hidden;
+    border-radius: 18px 18px 0 0;
+    isolation: isolate;
 }
-.show-date {
+.show-entete-fond {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, #542680, #9972B0) center 30% / cover;
+}
+/* Coin haut droit : affiche encadrée (ordinateur) puis vignette de date */
+.show-coin {
     position: absolute;
     top: 1.5rem;
     right: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+.show-affiche {
+    display: none;
+    /* Taille fixe quelle que soit l'image importée : ce qui dépasse est rogné */
+    width: min(460px, 44%);
+    height: 280px;
+    object-fit: cover;
+    border: 6px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+@media (min-width: 992px) {
+    .show-coin { bottom: 1.5rem; }
+    .show-affiche { display: block; align-self: center; width: min(460px, 44vw); }
+    .show-entete-image:has(.show-affiche) :is(.show-title, .show-meta) { max-width: 50%; }
+    /* L'affiche étant montrée en entier, le fond devient un simple décor */
+    .show-entete-image:has(.show-affiche) .show-entete-fond { inset: -24px; filter: blur(10px); }
+}
+.show-affiche-mobile { background: #211C31; padding: 0 .5rem .5rem; }
+.show-affiche-mobile img { border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.show-verified-coin { margin: 0; align-self: flex-start; margin-right: auto; }
+.show-affiche-mobile img { display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain; }
+.show-date {
     min-width: 64px;
     padding: .55rem .8rem;
     border-radius: 14px;
@@ -1016,8 +1069,7 @@
 }
 
 /* ===== AUTRES ÉVÉNEMENTS ===== */
-.show-autres { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #ece8f0; }
-.show-autres-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+.show-autres-grille { display: grid; gap: 0.75rem; }
 .show-other-card {
     display: flex;
     align-items: center;
@@ -1150,10 +1202,14 @@
     body.achat-barre-ouverte:not(.achat-barre-en-ligne) .pax-whatsapp { bottom: 98px; }
 }
 @media (max-width: 767px) {
-    .show-date { top: 1.25rem; right: 1.25rem; min-width: 56px; padding: .45rem .65rem; }
+    /* Badge vérifié collé à gauche, date à droite, sur la même ligne */
+    .show-coin { top: 1.25rem; right: 1.25rem; left: 1.25rem; justify-content: space-between; }
+    .show-date { min-width: 56px; padding: .45rem .65rem; }
     .show-date-jour { font-size: 1.3rem; }
     .show-event { padding-top: 1rem; }
-    .show-entete-image { min-height: 380px; padding: 1.25rem; }
+    .show-entete-image { min-height: 0; padding: 4.75rem 1.25rem 1.25rem; }
+    /* Mobile : fond uni violet sombre, l'affiche est montrée entière juste en dessous */
+    .show-entete-fond { background: radial-gradient(120% 90% at 100% 0%, #542680 0%, #2b2140 55%, #211C31 100%) !important; }
     .show-entete-corps { padding: 1.25rem; }
     .show-title { font-size: 1.6rem; }
     .show-infos { gap: 0.5rem; }

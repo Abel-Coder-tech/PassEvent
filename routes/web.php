@@ -73,6 +73,7 @@ Route::get('/ticket/{ticket}/telecharger', [TicketController::class, 'downloadTi
 Route::get('/ticket/{ticket}/telecharger-tous', [TicketController::class, 'downloadAll'])->name('tickets.telecharger-tous')->middleware('signed');
 
 Route::get('/aide', [SitePublicController::class, 'aide'])->name('aide');
+Route::get('/demo', [SitePublicController::class, 'demo'])->name('demo');
 Route::get('/contact', [SitePublicController::class, 'contact'])->name('contact');
 Route::post('/contact', [SitePublicController::class, 'contactStore'])->name('contact.store')->middleware('throttle:3,10');
 Route::get('/confidentialite', [SitePublicController::class, 'confidentialite'])->name('confidentialite');

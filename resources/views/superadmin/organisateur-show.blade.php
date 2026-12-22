@@ -27,6 +27,15 @@
                 <span class="sa-badge sa-badge-{{ $badgeMap[$user->statut] ?? 'secondary' }} mb-2">
                     {{ $labelMap[$user->statut] ?? ucfirst($user->statut) }}
                 </span>
+                @php
+                    $premierRappel = $user->premier_rappel_envoye_le
+                        ?? ($user->rappel_profil_envoye_le ? \Illuminate\Support\Carbon::parse($user->rappel_profil_envoye_le) : null);
+                @endphp
+                @if($premierRappel)
+                    <div class="small text-muted mt-1" title="Premier rappel automatique envoyé 10 minutes après l'inscription">
+                        <i class="bi bi-bell me-1"></i> Rappelé le {{ $premierRappel->format('d/m/Y') }} à {{ $premierRappel->format('H:i') }}
+                    </div>
+                @endif
                 @if($user->cree_par_paxevent)
                     <div class="small text-muted mt-1"><i class="bi bi-person-plus"></i> Compte créé par PaxEvent</div>
                 @endif
@@ -409,7 +418,7 @@
                 @csrf
                 <div class="d-flex flex-nowrap gap-3 align-items-center overflow-auto">
                     <label for="commission_physique" class="form-label small fw-semibold mb-0 flex-shrink-0" style="white-space:nowrap;">Commission des tickets physiques (%)</label>
-                    <input type="number" id="commission_physique" name="commission_physique" class="sa-form-control" style="width:180px; min-width:180px; flex:0 0 180px;" min="0" max="100" step="0.01" value="{{ old('commission_physique', $user->commission_physique) }}" placeholder="Défaut : grille 3 % / 2 %">
+                    <input type="number" id="commission_physique" name="commission_physique" class="sa-form-control" style="width:180px; min-width:180px; flex:0 0 180px;" min="0" max="100" step="0.01" value="{{ old('commission_physique', $user->commission_physique) }}" placeholder="Défaut : 3 % fixe">
                     <button type="submit" class="sa-btn sa-btn-primary flex-shrink-0"><i class="bi bi-check-lg"></i> Mettre à jour</button>
                 </div>
             </form>
@@ -765,22 +774,23 @@
     </div>
 </div>
 
-{{-- Interventions de l equipe sur ce compte --}}
+{{-- Historique des messages et actions vers ce compte --}}
 <div class="sa-card mb-4">
     <div class="sa-card-header">
-        <span><i class="bi bi-people me-2" style="color: var(--sa-primary);"></i>Interventions sur ce compte</span>
-        <small class="text-muted">Qui a validé, rejeté ou suspendu ce compte</small>
+        <span><i class="bi bi-clock-history me-2" style="color: var(--sa-primary);"></i>Rappels, messages et actions</span>
+        <small class="text-muted">Tout ce qui a été envoyé ou décidé pour cet organisateur</small>
     </div>
     <div class="sa-card-body p-0">
         <table class="sa-table mb-0">
             <thead>
-                <tr><th>Date</th><th>Action</th><th>Par</th><th>Détail</th></tr>
+                <tr><th>Action</th><th>Par</th><th>Détail</th></tr>
             </thead>
             <tbody>
                 @forelse($interventions as $log)
                     @php
+                        $dateAction = \Carbon\Carbon::parse($log->created_at)->locale('fr')->format('d/m/Y');
+                        $heureAction = \Carbon\Carbon::parse($log->created_at)->locale('fr')->format('H:i');
                         $detailsLog = $log->details ?? [];
-                        $acteur = $detailsLog['par_membre_nom'] ?? 'Propriétaire';
                         $libellesActions = [
                             'organisateur_approuve' => ['Validé', 'success'],
                             'organisateur_rejete' => ['Rejeté', 'danger'],
@@ -788,12 +798,19 @@
                             'organisateur_reactive' => ['Réactivé', 'info'],
                             'organisateur_corrections' => ['Corrections demandées', 'warning'],
                             'organisateur_supprime' => ['Supprimé', 'danger'],
+                            'organisateur_restaure' => ['Restauré', 'success'],
+                            'rappel_profil_incomplet' => ['Rappelé', 'info'],
+                            'email_organisateur' => ['Email envoyé', 'info'],
                         ];
                         $action = $libellesActions[$log->type_operation] ?? [ucfirst(str_replace('_', ' ', $log->type_operation)), 'secondary'];
+                        $acteur = ($detailsLog['source'] ?? null) === 'automatique'
+                            ? 'Automatique'
+                            : ($detailsLog['par_membre_nom'] ?? ($detailsLog['envoye_par'] ?? 'Propriétaire'));
                     @endphp
                     <tr>
-                        <td style="font-size:0.78rem;">{{ \Carbon\Carbon::parse($log->created_at)->isoFormat('D MMM YYYY HH:mm') }}</td>
-                        <td><span class="sa-badge sa-badge-{{ $action[1] }}">{{ $action[0] }}</span></td>
+                        <td style="font-size:0.8rem;">
+                            <span class="sa-badge sa-badge-{{ $action[1] }}">{{ $action[0] }} le {{ $dateAction }} à {{ $heureAction }}</span>
+                        </td>
                         <td style="font-size:0.78rem;">
                             {{ $acteur }}
                             @if(isset($detailsLog['par_membre_id']))
@@ -801,11 +818,11 @@
                             @endif
                         </td>
                         <td class="text-muted" style="font-size:0.75rem;">
-                            {{ $detailsLog['motif'] ?? ($detailsLog['email'] ?? '-') }}
+                            {{ $detailsLog['sujet'] ?? ($detailsLog['motif'] ?? ($detailsLog['email'] ?? '-')) }}
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="text-center text-muted py-3">Aucune intervention enregistrée</td></tr>
+                    <tr><td colspan="3" class="text-center text-muted py-3">Aucune action enregistrée</td></tr>
                 @endforelse
             </tbody>
         </table>

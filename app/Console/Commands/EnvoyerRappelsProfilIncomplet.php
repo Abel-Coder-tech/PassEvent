@@ -31,7 +31,10 @@ class EnvoyerRappelsProfilIncomplet extends Command
             ->each(function (User $user) use (&$envoyes) {
                 try {
                     Mail::to($user->email)->send(new RappelProfilIncomplet($user));
-                    $user->forceFill(['rappel_profil_envoye_le' => now()])->save();
+                    $user->forceFill([
+                        'rappel_profil_envoye_le' => now(),
+                        'premier_rappel_envoye_le' => $user->premier_rappel_envoye_le ?? now(),
+                    ])->save();
                     $envoyes++;
                 } catch (Throwable $e) {
                     Log::warning('Rappel profil incomplet non envoyé', ['user' => $user->id, 'erreur' => $e->getMessage()]);

@@ -260,7 +260,7 @@
     <div class="container position-relative" style="z-index:2;">
         <div class="row justify-content-center text-center">
             <div class="col-lg-8">
-                <span class="aide-faq-chip" style="background:rgba(178,224,214,0.12);border-color:rgba(178,224,214,0.2);color:#9972B0;">GUIDE ORGANISATEUR</span>
+                <span class="aide-faq-chip pax-pastille-sombre">GUIDE ORGANISATEUR</span>
                 <h1 class="aide-hero-title">Comment ça marche ?</h1>
                 <p class="aide-hero-sub" style="color:var(--accent);">03 étapes simples pour devenir organisateur</p>
             </div>
@@ -461,7 +461,7 @@
                                     <li>Le jour J, scannez le QR code de chaque ticket à l'entrée comme un ticket en ligne.</li>
                                 </ol>
                                 <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:0.6rem 0.75rem;font-size:0.82rem;color:#856404;">
-                                    <i class="bi bi-exclamation-triangle me-1"></i> Les tickets physiques ne comptent pas dans la capacité de votre événement. Un ticket annulé (erreur d'impression) est bloqué au scan. La commission y afférente est suivie séparément : 3 % du prix du billet pour les événements de moins de 500 personnes, 2 % à partir de 500 (taux provisoire révisé à 3 % si moins de 500 billets sont réellement générés).
+                                    <i class="bi bi-exclamation-triangle me-1"></i> Les tickets physiques ne comptent pas dans la capacité de votre événement. Un ticket annulé (erreur d'impression) est bloqué au scan. La commission y afférente est suivie séparément : 3 % du prix du billet, quelle que soit la quantité.
                                 </div>
                             </div>
                         </div>
@@ -866,7 +866,7 @@
 /* Grands titres de la page : même police et même taille partout ;
    « Comment ça marche ? » tient sur une ligne, même sur téléphone */
 .aide-hero-title, .aide-faq-title {
-    font-family: 'Neometric', 'Poppins', sans-serif !important;
+    font-family: 'Neometric', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
     font-weight: 800 !important;
     letter-spacing: -0.03em;
     font-size: clamp(1.35rem, 7vw, 2.4rem) !important;

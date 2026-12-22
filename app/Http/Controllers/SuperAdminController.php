@@ -2433,7 +2433,10 @@ class SuperAdminController extends Controller
         }
 
         Mail::to($user->email)->send(new \App\Mail\RappelProfilIncomplet($user));
-        $user->forceFill(['rappel_profil_envoye_le' => now()])->save();
+        $user->forceFill([
+            'rappel_profil_envoye_le' => now(),
+            'premier_rappel_envoye_le' => $user->premier_rappel_envoye_le ?? now(),
+        ])->save();
 
         Log::create([
             'type_operation' => 'rappel_profil_incomplet',
@@ -2561,12 +2564,39 @@ class SuperAdminController extends Controller
             'commission', 'recettesNettes', 'retirable',
             'physiqueRecettes', 'commissionPhysiqueTotale', 'physiqueQuantite',
             'historique', 'bilan', 'solde', 'retraitsHistorique'
-        ) + ['interventions' => Log::where('details', 'like', '%"user_id":'.$user->id.'%')
+        ) + ['interventions' => $this->historiqueActionsOrganisateur($user)]);
+    }
+
+    /**
+     * Historique des rappels, messages et décisions envoyés à un organisateur.
+     * Les rappels automatiques ne sont pas journalisés : on les reconstruit
+     * depuis la date du premier rappel lorsqu'aucun rappel manuel plus ancien
+     * n'existe (le cas échéant, cette date est celle d'une relance manuelle).
+     */
+    private function historiqueActionsOrganisateur(User $user)
+    {
+        $actions = Log::where('details', 'like', '%"user_id":'.$user->id.'%')
             ->whereIn('type_operation', [
                 'organisateur_approuve', 'organisateur_rejete', 'organisateur_suspendu',
                 'organisateur_reactive', 'organisateur_corrections', 'organisateur_supprime',
-                'organisateur_restaure',
-            ])->orderBy('created_at', 'desc')->limit(12)->get()]);
+                'organisateur_restaure', 'rappel_profil_incomplet', 'email_organisateur',
+            ])
+            ->orderBy('created_at', 'desc')
+            ->limit(30)
+            ->get();
+
+        $premier = $user->premier_rappel_envoye_le;
+        if ($premier && $actions->where('type_operation', 'rappel_profil_incomplet')
+            ->every(fn ($log) => \Carbon\Carbon::parse($log->created_at)->greaterThan($premier))) {
+            $actions->push((object) [
+                'type_operation' => 'rappel_profil_incomplet',
+                'created_at' => $premier,
+                'details' => ['source' => 'automatique'],
+            ]);
+            $actions = $actions->sortByDesc('created_at')->take(30)->values();
+        }
+
+        return $actions;
     }
 
     // Fiche Excel de l'organisateur : historique de ses retraits, bilan par

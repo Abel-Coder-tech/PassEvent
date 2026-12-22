@@ -20,8 +20,11 @@
     <script>window.dataLayer = window.dataLayer || [];</script>
     @endonce
     @endif
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tarteaucitronjs/1.34.0/tarteaucitron.min.js"></script>
+    {{-- Chargé sans bloquer l'affichage : un CDN lent ne doit plus figer la page --}}
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/tarteaucitronjs/1.34.0/tarteaucitron.min.js"></script>
     <script>
+    document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.tarteaucitron === 'undefined') { return; }
     tarteaucitron.init({
         "privacyUrl": @js(route('confidentialite')),
         "hashtag": "#tarteaucitron",
@@ -41,6 +44,7 @@
     tarteaucitron.user.googletagmanagerId = @js($paxSuivi['gtm_id']);
     (tarteaucitron.job = tarteaucitron.job || []).push('googletagmanager');
     @endif
+    });
     </script>
     <script>
     (function () {
@@ -121,11 +125,9 @@
     <meta name="twitter:image:alt" content="@yield('og_image_alt', 'PaxEvent')">
 
     @stack('meta')
-    {{-- Poppins extra-gras : police du « Pax » de PaxAgent, utilisée pour les titres des héros --}}
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
     <style>
         .hero-title, .ev-hero-title, .aide-hero-title, .contact-hero-title, .aff-tete h1 {
-            font-family: 'Neometric', 'Poppins', sans-serif !important;
+            font-family: 'Neometric', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
             font-weight: 800 !important;
             font-style: normal;
             letter-spacing: -0.03em;
@@ -1019,8 +1021,63 @@
     </style>
     @yield('styles')
     @include('partials.accordeon-plus-moins')
+    {{-- Charte commune du site public : un seul bouton principal (violet plein),
+         un seul bouton secondaire (contour violet), une seule pastille de section --}}
+    <style>
+        :is(.btn-hero-primary, .btn-cta, .btn-search, .ev-btn, .ev-card-btn, .ev-cta-btn-primary,
+            .aide-btn-primary, .contact-submit, .share-native, .pax-btn-principal) {
+            background: #542680 !important;
+            background-image: none !important;
+            color: #fff !important;
+            border: 0 !important;
+            box-shadow: 0 6px 16px rgba(84, 38, 128, .22) !important;
+            transition: background-color .2s, transform .2s, box-shadow .2s !important;
+        }
+        :is(.btn-hero-primary, .btn-cta, .btn-search, .ev-btn, .ev-card-btn, .ev-cta-btn-primary,
+            .aide-btn-primary, .contact-submit, .share-native, .pax-btn-principal):hover {
+            background: #3d1a5c !important;
+            color: #fff !important;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(84, 38, 128, .3) !important;
+        }
+        :is(.btn-hero-primary, .btn-cta, .btn-search, .ev-btn, .ev-card-btn, .ev-cta-btn-primary,
+            .aide-btn-primary, .contact-submit, .pax-btn-principal)::before,
+        :is(.btn-hero-primary, .btn-cta, .ev-btn, .ev-card-btn, .aide-btn-primary, .contact-submit)::after { display: none !important; }
+        :is(.btn-hero-outline, .aide-btn-outline:not(.aide-org-btn-clair)) {
+            background: transparent !important;
+            color: #542680 !important;
+            border: 1.5px solid #542680 !important;
+            box-shadow: none !important;
+        }
+        :is(.btn-hero-outline, .aide-btn-outline:not(.aide-org-btn-clair)):hover {
+            background: rgba(84, 38, 128, .06) !important;
+            color: #3d1a5c !important;
+        }
+        /* Pastille au-dessus des titres de section : même forme partout */
+        :is(.pax-pastille, .hero-chip, .aide-faq-chip, .section-tag, .affil-chip, .aff-chip, .ev-section-chip, .aff-tag,
+            .aide-hero-chip, .contact-hero-chip, .section-tag-light) {
+            display: inline-flex !important; align-items: center; gap: .4rem;
+            padding: .3rem .85rem !important; border-radius: 999px !important;
+            background: rgba(84, 38, 128, .08) !important; border: 1px solid rgba(84, 38, 128, .18) !important;
+            color: #542680 !important; font-size: .72rem !important; font-weight: 700 !important;
+            letter-spacing: .08em !important; text-transform: uppercase !important; line-height: 1.4 !important;
+            box-shadow: none !important;
+        }
+        :is(.pax-pastille-sombre, .aide-hero-chip, .contact-hero-chip, .section-tag-light) {
+            background: rgba(255, 255, 255, .1) !important; border-color: rgba(255, 255, 255, .22) !important; color: #fff !important;
+        }
+        .pax-pastille {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .3rem .85rem; border-radius: 999px;
+            background: rgba(84, 38, 128, .08); border: 1px solid rgba(84, 38, 128, .18);
+            color: #542680; font-size: .72rem; font-weight: 700;
+            letter-spacing: .08em; text-transform: uppercase; line-height: 1.4;
+        }
+        .pax-pastille-sombre { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); color: #fff; }
+    </style>
 </head>
 <body>
+    @include('partials.chargement-logo')
     @if(!empty($paxSuivi['gtm_id']) && $paxGtmConsenti)
     @once
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $paxSuivi['gtm_id'] }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -1154,6 +1211,7 @@
                     <ul class="footer-links">
                         <li><a href="{{ route('evenements.public') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Événements") }}</a></li>
                         <li><a href="{{ route('aide') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Comment ça marche") }}</a></li>
+                        <li><a href="{{ route('demo') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Démo organisateur") }}</a></li>
                         <li><a href="{{ route('contact') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Contact") }}</a></li>
                         <li><a href="{{ route('tickets.recuperer') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Mon ticket") }}</a></li>
                         <li><a href="{{ route('inscriptions.organisateur') }}"><i class="bi bi-chevron-right me-1" style="font-size:0.65rem;"></i>{{ __("Devenir organisateur") }}</a></li>
@@ -1450,6 +1508,5 @@
         @media (max-width: 575.98px) { .pax-whatsapp { right: 14px; bottom: 14px; width: 52px; height: 52px; font-size: 1.6rem; } }
     </style>
     @include('partials.loading-boutons')
-    @include('partials.chargement-logo')
 </body>
 </html>

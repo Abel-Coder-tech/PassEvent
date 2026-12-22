@@ -4,31 +4,20 @@ namespace App\Services;
 
 use App\Models\Evenement;
 use App\Models\LotPhysique;
-use App\Models\Ticket;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Grille des tickets physiques (papier / bracelets).
+ * Commission des tickets physiques (papier / bracelets).
  *
- *  - capacité déclarée < 500  -> 3 % par ticket généré ;
- *  - capacité déclarée >= 500 -> 2 % (taux provisoire) ;
- *  - à la clôture, si moins de 500 billets ont réellement été générés,
- *    les lots provisoires passent à 3 % et l'écart est régularisé sur le
- *    solde retirable de l'organisateur ;
+ *  - 3 % fixe par ticket généré, quelle que soit la quantité ;
  *  - impression : 265 F par feuille A4 (selon le format), 150 F par bracelet
  *    Tyvek, dès une unité ; NFC sur devis (non facturé automatiquement).
  */
 class CommissionPhysique
 {
-    /**
-     * Taux applicable au nième billet généré de l'événement :
-     * 3 % pour les 500 premiers, 2 % au-delà.
-     */
+    /** Taux applicable à chaque billet généré : 3 % fixe. */
     public static function tauxPourRang(int $rang): float
     {
-        return $rang <= LotPhysique::SEUIL_GRAND_EVENEMENT
-            ? LotPhysique::TAUX_PETIT_EVENEMENT
-            : LotPhysique::TAUX_GRAND_EVENEMENT;
+        return LotPhysique::TAUX_FIXE;
     }
 
     /**
@@ -76,17 +65,16 @@ class CommissionPhysique
             ->count();
     }
 
-    /** Taux initial déduit de la capacité déclarée. */
+    /** Taux initial : 3 % fixe, quelle que soit la capacité. */
     public static function tauxInitial(Evenement $evenement): float
     {
-        return (int) $evenement->capacite >= LotPhysique::SEUIL_GRAND_EVENEMENT
-            ? LotPhysique::TAUX_GRAND_EVENEMENT
-            : LotPhysique::TAUX_PETIT_EVENEMENT;
+        return LotPhysique::TAUX_FIXE;
     }
 
+    /** Plus aucun taux provisoire : le taux est fixe dès la génération. */
     public static function estProvisoire(Evenement $evenement): bool
     {
-        return self::tauxInitial($evenement) === LotPhysique::TAUX_GRAND_EVENEMENT;
+        return false;
     }
 
     /** Nombre de billets tenus sur une feuille selon le format configuré. */
@@ -140,49 +128,5 @@ class CommissionPhysique
         }
 
         return round($total, 2);
-    }
-
-    /**
-     * Révision à la clôture de l'événement. Idempotente.
-     * Les lots dont le taux a été forcé manuellement ne sont pas révisés.
-     */
-    public static function appliquerRevision(Evenement $evenement): void
-    {
-        $lots = LotPhysique::where('evenement_id', $evenement->id)
-            ->where('commission_provisoire', true)
-            ->whereNull('commission_revisee_le')
-            ->get();
-
-        if ($lots->isEmpty()) {
-            return;
-        }
-
-        $reel = (int) Ticket::where('evenement_id', $evenement->id)
-            ->whereNotNull('lot_physique_id')
-            ->where(fn ($q) => $q->whereNull('annule')->orWhere('annule', false))
-            ->count();
-
-        DB::transaction(function () use ($lots, $reel) {
-            foreach ($lots as $lot) {
-                $ajustement = 0.0;
-                if ($reel < LotPhysique::SEUIL_GRAND_EVENEMENT) {
-                    $valeur = (float) Ticket::where('lot_physique_id', $lot->id)
-                        ->where(fn ($q) => $q->whereNull('annule')->orWhere('annule', false))
-                        ->sum('montant');
-                    $ajustement = round($valeur * (
-                        LotPhysique::TAUX_PETIT_EVENEMENT - LotPhysique::TAUX_GRAND_EVENEMENT
-                    ) / 100, 2);
-                }
-
-                $lot->update([
-                    'commission_pourcentage' => $reel < LotPhysique::SEUIL_GRAND_EVENEMENT
-                        ? LotPhysique::TAUX_PETIT_EVENEMENT
-                        : LotPhysique::TAUX_GRAND_EVENEMENT,
-                    'commission_ajustee' => $ajustement,
-                    'commission_provisoire' => false,
-                    'commission_revisee_le' => now(),
-                ]);
-            }
-        });
     }
 }

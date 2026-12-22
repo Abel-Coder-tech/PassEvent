@@ -225,7 +225,7 @@
                                 <div class="p-3 d-flex flex-column flex-grow-1">
                                     <a href="{{ route('affiliate.evenements.show', $ev) }}" class="fw-semibold text-decoration-none small text-truncate d-block" style="color:inherit;">{{ $ev->titre }}</a>
                                     <div class="text-muted mb-2" style="font-size:0.75rem;">
-                                        {{ $ev->user?->nom ?? 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
+                                        {{ $ev->user?->nomPublic() ?: 'Organisateur' }}@if($ev->date_event) · {{ $ev->date_event->format('d/m/Y') }}@endif
                                     </div>
                                     <div class="mb-2">
                                         <span class="badge bg-success-subtle text-success-emphasis" style="font-size:0.7rem;">{{ rtrim(rtrim(number_format($ev->tauxNetAffilie(), 2, ',', ' '), '0'), ',') }} % / billet</span>

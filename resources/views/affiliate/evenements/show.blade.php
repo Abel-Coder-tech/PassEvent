@@ -171,13 +171,13 @@
                     @if($organisateur)
                         <div class="d-flex flex-column flex-sm-row gap-3">
                             @if($organisateur->avatar)
-                                <img src="{{ asset('storage/' . $organisateur->avatar) }}" alt="{{ $organisateur->nom }}" class="aff-organizer-avatar">
+                                <img src="{{ asset('storage/' . $organisateur->avatar) }}" alt="{{ $organisateur->nomPublic() }}" class="aff-organizer-avatar">
                             @else
-                                <div class="aff-organizer-avatar">{{ strtoupper(substr($organisateur->prenom ?: $organisateur->nom, 0, 1)) }}</div>
+                                <div class="aff-organizer-avatar">{{ mb_substr($organisateur->initialesPubliques(), 0, 1) }}</div>
                             @endif
                             <div class="flex-grow-1 min-w-0">
-                                <div class="fw-semibold">{{ trim(($organisateur->prenom ?? '') . ' ' . ($organisateur->nom ?? '')) }}</div>
-                                @if($organisateur->organisation)
+                                <div class="fw-semibold">{{ $organisateur->estEntreprise() && $organisateur->organisation ? $organisateur->nomPublic() : trim($organisateur->prenom . ' ' . $organisateur->nom) }}</div>
+                                @if($organisateur->organisation && ! $organisateur->estEntreprise())
                                     <div class="text-muted small">{{ $organisateur->organisation }}</div>
                                 @endif
                                 @if($organisateur->description)
