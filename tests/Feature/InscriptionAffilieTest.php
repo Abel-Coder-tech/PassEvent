@@ -81,8 +81,8 @@ class InscriptionAffilieTest extends TestCase
 
     public function test_les_pages_de_connexion_et_d_inscription_s_affichent(): void
     {
-        $this->get(route('affiliate.login'))->assertOk()->assertSee('Accédez à votre espace affilié');
-        $this->get(route('affiliate.register'))->assertOk()->assertSee('Devenez affilié')->assertSee('Recevoir mon code');
+        $this->get(route('affiliate.login'))->assertOk()->assertSee('Connexion</h1>', false);
+        $this->get(route('affiliate.register'))->assertOk()->assertSee('Inscription</h1>', false)->assertSee('Recevoir mon code');
     }
 
     public function test_parcours_email_code_puis_identite_cree_le_compte(): void

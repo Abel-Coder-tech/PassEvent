@@ -37,6 +37,7 @@ class InscriptionOrganisateurTest extends TestCase
                 $table->string('telephone')->nullable();
                 $table->string('avatar')->nullable();
                 $table->string('mot_de_passe')->nullable();
+                $table->boolean('google_only')->default(false);
                 $table->string('role')->default('admin');
                 $table->string('statut')->default('incomplet');
                 $table->string('type')->nullable();

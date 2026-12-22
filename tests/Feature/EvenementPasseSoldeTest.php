@@ -40,7 +40,7 @@ class EvenementPasseSoldeTest extends TestCase
 
     public function test_un_evenement_passe_quitte_le_tableau_de_bord_une_fois_son_argent_retire(): void
     {
-        $passe = $this->evenement('Gala passé', now()->subDays(3), 10000);   // net retirable : 9 000
+        $passe = $this->evenement('Gala passé', now()->subDays(3), 10000);   // net retirable : 9 600 (4 % à la charge de l'organisateur)
         $avenir = $this->evenement('Concert à venir', now()->addWeek(), 5000);
         $service = app(SoldeParEvenement::class);
 
@@ -51,8 +51,8 @@ class EvenementPasseSoldeTest extends TestCase
         Withdrawal::create(['user_id' => $this->org->id, 'montant' => 5000, 'nom' => 'O', 'mobile' => '01', 'reseau' => 'mtn', 'status' => 'payé']);
         $this->assertContains($passe->id, $service->idsTableauDeBord($this->org)->all());
 
-        // Le reste (4 000) retiré : l'événement passé est soldé
-        Withdrawal::create(['user_id' => $this->org->id, 'montant' => 4000, 'nom' => 'O', 'mobile' => '01', 'reseau' => 'mtn', 'status' => 'payé']);
+        // Le reste (4 600) retiré : l'événement passé est soldé
+        Withdrawal::create(['user_id' => $this->org->id, 'montant' => 4600, 'nom' => 'O', 'mobile' => '01', 'reseau' => 'mtn', 'status' => 'payé']);
         $this->assertSame([$avenir->id], $service->idsTableauDeBord($this->org)->values()->all());
 
         // Un retrait en attente ne compte pas comme versé

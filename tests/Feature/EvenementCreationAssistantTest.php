@@ -25,6 +25,19 @@ class EvenementCreationAssistantTest extends TestCase
         $this->organisateur = $this->creerOrganisateur();
     }
 
+    public function test_l_image_de_couverture_est_obligatoire_a_la_creation(): void
+    {
+        $donnees = [
+            'duree' => 'un',
+            'date_event' => $this->date(5, '20:00'),
+            'capacite' => 300,
+            'tarifs' => [['nom' => 'Standard', 'prix' => 5000, 'qte' => 200]],
+        ];
+
+        $this->envoyer($donnees + ['image' => ''])->assertSessionHasErrors('image');
+        $this->assertSame(0, Evenement::count());
+    }
+
     public function test_un_evenement_payant_d_un_jour_avec_vip_automatique(): void
     {
         $this->envoyer([
@@ -538,6 +551,47 @@ class EvenementCreationAssistantTest extends TestCase
             ->assertSee('au-delà de la capacité du jour');
     }
 
+    public function test_l_organisateur_choisit_qui_paie_la_commission(): void
+    {
+        $billets = ['duree' => 'un', 'date_event' => $this->date(5, '20:00'), 'capacite' => 300,
+            'tarifs' => [['nom' => 'Standard', 'prix' => 5000, 'qte' => 200]]];
+        $partCreee = function (array $choix) use ($billets) {
+            $this->envoyer($billets + $choix)->assertRedirect(route('admin.evenements.index'));
+
+            return (float) Evenement::latest('id')->first()->commission_part_acheteur;
+        };
+
+        $this->assertSame(0.0, $partCreee([])); // à la charge de l'organisateur par défaut
+        $this->assertSame(0.0, $partCreee(['commission_payeur' => 'organisateur', 'commission_part_acheteur' => 2]));
+        $this->assertSame(4.0, $partCreee(['commission_payeur' => 'acheteur', 'commission_part_acheteur' => 2]));
+        $this->assertSame(1.0, $partCreee(['commission_payeur' => 'partage', 'commission_part_acheteur' => 1]));
+        $this->assertSame(3.0, $partCreee(['commission_payeur' => 'partage', 'commission_part_acheteur' => 3]));
+
+        // Part saisie librement, décimales comprises ; ignorée si le partage n'est pas choisi
+        $this->assertSame(1.25, $partCreee(['commission_payeur' => 'partage', 'commission_part_acheteur' => 1.25]));
+        $this->assertSame(0.0, $partCreee(['commission_payeur' => 'organisateur', 'commission_part_acheteur' => '']));
+
+        // Valeurs refusées
+        foreach ([['commission_payeur' => 'autre'], ['commission_payeur' => 'partage'],
+            ['commission_payeur' => 'partage', 'commission_part_acheteur' => 4], ['commission_payeur' => 'partage', 'commission_part_acheteur' => 0],
+            ['commission_payeur' => 'partage', 'commission_part_acheteur' => 1.255],
+            ['commission_payeur' => 'partage', 'commission_part_acheteur' => -1]] as $choix) {
+            $this->envoyer($billets + $choix)->assertSessionHasErrors();
+        }
+        $this->envoyer($billets + ['commission_payeur' => 'partage', 'commission_part_acheteur' => 9])
+            ->assertSessionHasErrors(['commission_part_acheteur' => 'Partage des frais : chaque part doit être comprise entre 0 et 4 % (2 décimales maximum).']);
+    }
+
+    public function test_l_affiliation_est_plafonnee_au_reste_apres_la_commission(): void
+    {
+        $donnees = ['duree' => 'un', 'date_event' => $this->date(5, '20:00'), 'capacite' => 300,
+            'tarifs' => [['nom' => 'Standard', 'prix' => 5000, 'qte' => 200]],
+            'co_parrainage_actif' => 1, 'co_parrainage_pourcentage' => 98];
+
+        $this->envoyer($donnees)->assertSessionHasErrors('co_parrainage_pourcentage');
+        $this->envoyer($donnees + ['commission_payeur' => 'partage', 'commission_part_acheteur' => 2])->assertSessionHasNoErrors();
+    }
+
     private function envoyer(array $donnees)
     {
         return $this->actingAs($this->organisateur)->post(route('admin.evenements.store'), array_merge([
@@ -545,6 +599,7 @@ class EvenementCreationAssistantTest extends TestCase
             'categorie' => 'Festival',
             'titre' => 'Festival test',
             'description' => 'Description',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('affiche.jpg'),
             'gratuit' => 0,
             'lieu' => 'Cotonou',
             'statut' => 'publié',
@@ -569,6 +624,13 @@ class EvenementCreationAssistantTest extends TestCase
         ]);
 
         return User::findOrFail($id);
+    }
+
+    public function test_le_wizard_propose_le_cashback_acheteur(): void
+    {
+        $source = file_get_contents(resource_path('views/evenements/create.blade.php'));
+
+        $this->assertStringContainsString('75 %', $source);
     }
 
     private function createTables(): void
@@ -607,6 +669,9 @@ class EvenementCreationAssistantTest extends TestCase
             $table->dateTime('billetterie_ouvre_le')->nullable();
             $table->boolean('co_parrainage_actif')->default(false);
             $table->decimal('co_parrainage_pourcentage', 5, 2)->nullable();
+            $table->decimal('cashback_pourcentage', 5, 2)->default(0);
+            $table->boolean('commission_nouvelle_regle')->default(true);
+            $table->decimal('commission_part_acheteur', 5, 2)->nullable()->default(0);
             $table->timestamps();
         });
 
@@ -637,6 +702,14 @@ class EvenementCreationAssistantTest extends TestCase
             $table->timestamp('expire_at')->nullable();
             $table->unsignedBigInteger('evenement_id');
             $table->unsignedBigInteger('evenement_date_id')->nullable();
+            $table->unsignedBigInteger('tarif_id')->nullable();
+            $table->unsignedBigInteger('lot_physique_id')->nullable();
+            $table->string('source')->nullable();
+            $table->string('statut_paiement')->default('en_attente');
+            $table->boolean('annule')->nullable();
+            $table->unsignedInteger('quantite')->default(1);
+            $table->decimal('montant', 10, 2)->default(0);
+            $table->dateTime('reservation_expire_le')->nullable();
             $table->timestamps();
         });
     }

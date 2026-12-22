@@ -45,6 +45,7 @@ class EventVisibilityTest extends TestCase
                 $table->boolean('gratuit')->default(false);
                 $table->boolean('co_parrainage_actif')->default(false);
                 $table->decimal('co_parrainage_pourcentage', 5, 2)->nullable();
+            $table->decimal('cashback_pourcentage', 5, 2)->default(0);
                 $table->timestamps();
             });
         }

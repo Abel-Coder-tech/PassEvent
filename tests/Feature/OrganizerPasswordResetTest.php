@@ -26,6 +26,7 @@ class OrganizerPasswordResetTest extends TestCase
                 $table->string('nom');
                 $table->string('email')->unique();
                 $table->string('mot_de_passe');
+                $table->boolean('google_only')->default(false);
                 $table->string('role')->default('admin');
                 $table->string('statut')->default('actif');
                 $table->timestamps();

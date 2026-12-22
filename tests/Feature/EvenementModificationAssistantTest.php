@@ -329,6 +329,7 @@ class EvenementModificationAssistantTest extends TestCase
             'categorie' => 'Festival',
             'titre' => 'Festival test',
             'description' => 'Description',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('affiche.jpg'),
             'gratuit' => 0,
             'lieu' => 'Cotonou',
             'statut' => 'publié',
@@ -391,6 +392,9 @@ class EvenementModificationAssistantTest extends TestCase
             $table->dateTime('billetterie_ouvre_le')->nullable();
             $table->boolean('co_parrainage_actif')->default(false);
             $table->decimal('co_parrainage_pourcentage', 5, 2)->nullable();
+            $table->decimal('cashback_pourcentage', 5, 2)->default(0);
+            $table->boolean('commission_nouvelle_regle')->default(true);
+            $table->decimal('commission_part_acheteur', 5, 2)->nullable()->default(0);
             $table->timestamps();
         });
 
@@ -426,6 +430,8 @@ class EvenementModificationAssistantTest extends TestCase
             $table->string('email_acheteur')->nullable();
             $table->boolean('annule')->nullable();
             $table->dateTime('expire_at')->nullable();
+            $table->decimal('montant', 10, 2)->default(0);
+            $table->unsignedBigInteger('lot_physique_id')->nullable();
             $table->dateTime('reservation_expire_le')->nullable();
             $table->timestamps();
         });
@@ -439,4 +445,11 @@ class EvenementModificationAssistantTest extends TestCase
         });
 
     }
+    public function test_la_modification_propose_le_cashback_acheteur(): void
+    {
+        $source = file_get_contents(resource_path('views/evenements/show.blade.php'));
+
+        $this->assertStringContainsString('75 %', $source);
+    }
+
 }

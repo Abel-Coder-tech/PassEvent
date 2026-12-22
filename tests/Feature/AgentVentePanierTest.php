@@ -335,6 +335,7 @@ class AgentVentePanierTest extends TestCase
             $table->string('nom_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->decimal('montant_reduction', 10, 2)->default(0);
             $table->string('code_promo_utilise')->nullable();
             $table->unsignedInteger('quantite')->default(1);

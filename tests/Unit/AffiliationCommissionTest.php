@@ -56,6 +56,7 @@ class AffiliationCommissionTest extends TestCase
             $table->float('commission_pourcentage')->nullable();
             $table->boolean('co_parrainage_actif')->default(false);
             $table->float('co_parrainage_pourcentage')->nullable();
+            $table->decimal('cashback_pourcentage', 5, 2)->default(0);
             $table->timestamps();
         });
 
@@ -72,6 +73,7 @@ class AffiliationCommissionTest extends TestCase
             $table->string('email_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->integer('quantite')->default(1);
             $table->enum('statut_paiement', ['en_attente', 'payé', 'annulé', 'remboursé'])->default('en_attente');
             $table->boolean('annule')->default(false);
@@ -146,6 +148,7 @@ class AffiliationCommissionTest extends TestCase
             $table->decimal('base_montant', 12, 2)->default(0);
             $table->decimal('pourcentage', 5, 2)->default(0);
             $table->decimal('montant', 12, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->enum('statut', ['en_attente', 'disponible', 'paye', 'annule'])->default('en_attente');
             $table->timestamp('disponible_le')->nullable();
             $table->timestamp('paye_le')->nullable();
@@ -197,7 +200,8 @@ class AffiliationCommissionTest extends TestCase
             'evenement_id' => $evenement->id,
             'code_unique' => 'T1',
             'nom_tarif' => 'Standard',
-            'montant' => 10000,
+            'montant' => 9625, // 10 000 F moins le cashback accordé à l'achat
+            'cashback_montant' => 375,
             'statut_paiement' => 'payé',
             'affiliate_event_link_id' => $lien->id,
         ]);
@@ -206,12 +210,14 @@ class AffiliationCommissionTest extends TestCase
             'ticket_id' => $ticket->id,
             'affiliate_id' => $affiliate->id,
             'type' => AffiliateCommission::TYPE_CO_PARRAINAGE,
-            'montant' => 1500,
+            'montant' => 1125, // 15 % - 25 % de cashback = 11,25 %
+            'cashback_montant' => 375,
+            'pourcentage' => 11.25,
             'statut' => 'en_attente',
         ]);
 
         $affiliate->refresh();
-        $this->assertEquals(1500, (float) $affiliate->solde_en_attente);
+        $this->assertEquals(1125, (float) $affiliate->solde_en_attente);
     }
 
     public function test_parrainage_direct_historique_ne_cree_pas_de_nouvelle_commission(): void

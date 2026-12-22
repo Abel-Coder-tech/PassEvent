@@ -76,7 +76,7 @@ class AgentVenteCapacityReservationTest extends TestCase
             ->andReturn([
                 'id' => 9001,
                 'status' => 'approved',
-                'amount' => 5000,
+                'amount' => 5200,
                 'mode' => 'mtn_open',
                 'custom_metadata' => [
                     'ticket_id' => (string) $ticket->id,
@@ -408,6 +408,7 @@ class AgentVenteCapacityReservationTest extends TestCase
             $table->string('nom_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->decimal('montant_reduction', 10, 2)->default(0);
             $table->string('code_promo_utilise')->nullable();
             $table->unsignedInteger('quantite')->default(1);

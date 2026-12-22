@@ -68,7 +68,7 @@ class RapprochementFedapayTest extends TestCase
         $ticket = $this->creerTicket('échoué', null, null);
 
         $this->simulerTransactionsApprouvees([
-            $this->transactionApprouvee('114238512', $ticket, 1000),
+            $this->transactionApprouvee('114238512', $ticket, 1040),
         ]);
 
         $this->artisan('paiements:rapprocher-fedapay')->assertSuccessful();
@@ -89,7 +89,7 @@ class RapprochementFedapayTest extends TestCase
         $ticket = $this->creerTicket('échoué', null, null, 'acheteur@example.com');
 
         $this->simulerTransactionsApprouvees([
-            $this->transactionApprouvee('114238512', $ticket, 1000),
+            $this->transactionApprouvee('114238512', $ticket, 1040),
         ]);
 
         $this->artisan('paiements:rapprocher-fedapay')->assertSuccessful();
@@ -133,7 +133,7 @@ class RapprochementFedapayTest extends TestCase
         $ticket = $this->creerTicket('échoué', null, null);
 
         $this->simulerTransactionsApprouvees([
-            $this->transactionApprouvee('114238512', $ticket, 1000),
+            $this->transactionApprouvee('114238512', $ticket, 1040),
         ]);
 
         $this->artisan('paiements:rapprocher-fedapay', ['--dry-run' => true])->assertSuccessful();
@@ -151,7 +151,7 @@ class RapprochementFedapayTest extends TestCase
             [
                 'id' => '99887766',
                 'status' => 'approved',
-                'amount' => 15000,
+                'amount' => 15600,
                 'external_id' => 'INCONNU',
                 'custom_metadata' => [],
                 'mode' => 'mtn_open',
@@ -173,7 +173,7 @@ class RapprochementFedapayTest extends TestCase
         $ticket = $this->creerTicket('en_attente', null, now()->subMinute());
 
         $this->simulerTransactionsApprouvees([
-            $this->transactionApprouvee('114238512', $ticket, 1000),
+            $this->transactionApprouvee('114238512', $ticket, 1040),
         ]);
 
         $promotion = Mockery::mock(WaitlistPromotionService::class);
@@ -199,7 +199,7 @@ class RapprochementFedapayTest extends TestCase
             [
                 'id' => '55443322',
                 'status' => 'approved',
-                'amount' => 5000,
+                'amount' => 5200,
                 'external_id' => 'LOTAUTO-ABC123',
                 'custom_metadata' => ['type' => 'lot_physique', 'reference' => 'LOTAUTO-ABC123'],
                 'mode' => 'bank_card',
@@ -259,7 +259,7 @@ class RapprochementFedapayTest extends TestCase
             ->andReturn([
                 'id' => '114238512',
                 'status' => 'approved',
-                'amount' => 1000,
+                'amount' => 1040,
                 'currency' => ['iso' => 'XOF'],
                 'mode' => 'mtn_open',
                 'custom_metadata' => [
@@ -275,7 +275,7 @@ class RapprochementFedapayTest extends TestCase
                 'transaction' => [
                     'id' => '114238512',
                     'status' => 'approved',
-                    'amount' => 1000,
+                    'amount' => 1040,
                     'external_id' => (string) $ticket->id,
                     'mode' => 'mtn_open',
                     'custom_metadata' => [
@@ -402,6 +402,7 @@ class RapprochementFedapayTest extends TestCase
             $table->string('type')->nullable();
             $table->decimal('base_montant', 10, 2)->default(0);
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->decimal('pourcentage', 5, 2)->default(0);
             $table->string('statut')->default('en_attente');
             $table->dateTime('disponible_le')->nullable();
@@ -426,6 +427,7 @@ class RapprochementFedapayTest extends TestCase
             $table->string('nom_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->decimal('montant_reduction', 10, 2)->default(0);
             $table->unsignedInteger('quantite')->default(1);
             $table->string('statut_paiement')->default('en_attente');

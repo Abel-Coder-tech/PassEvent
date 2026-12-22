@@ -441,6 +441,7 @@ class TicketScanServiceTest extends TestCase
             $table->string('nom_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->unsignedInteger('quantite')->default(1);
             $table->string('statut_paiement')->default('payé');
             $table->string('transaction_id')->nullable();

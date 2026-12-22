@@ -28,6 +28,8 @@ class StatisticsAggregationTest extends TestCase
             $table->unsignedBigInteger('user_id');
             $table->string('statut');
             $table->unsignedInteger('quota_vendu')->default(0);
+            $table->boolean('co_parrainage_actif')->default(false);
+            $table->boolean('liens_affiliation_maintenus')->default(false);
         });
 
         Schema::create('tarifs', function (Blueprint $table) {
@@ -50,6 +52,7 @@ class StatisticsAggregationTest extends TestCase
             $table->string('nom_tarif')->nullable();
             $table->string('transaction_id')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
+            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->dateTime('date_achat')->nullable();
             $table->string('methode_paiement')->nullable();
             $table->string('type_paiement')->nullable();
@@ -67,6 +70,7 @@ class StatisticsAggregationTest extends TestCase
         Schema::create('affiliate_event_links', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('affiliate_id');
+            $table->unsignedBigInteger('evenement_id')->nullable();
             $table->boolean('actif')->default(true);
             $table->unsignedInteger('clics')->default(0);
         });
@@ -481,9 +485,15 @@ class StatisticsAggregationTest extends TestCase
     public function test_affiliate_link_and_commission_metrics_are_aggregated(): void
     {
         DB::table('affiliate_event_links')->insert([
-            ['affiliate_id' => 4, 'actif' => true, 'clics' => 10],
-            ['affiliate_id' => 4, 'actif' => false, 'clics' => 3],
-            ['affiliate_id' => 5, 'actif' => true, 'clics' => 100],
+            ['affiliate_id' => 4, 'evenement_id' => 30, 'actif' => true, 'clics' => 10],
+            ['affiliate_id' => 4, 'evenement_id' => 30, 'actif' => false, 'clics' => 3],
+            // Co-parrainage désactivé par l'organisateur : lien non compté comme actif
+            ['affiliate_id' => 4, 'evenement_id' => 31, 'actif' => true, 'clics' => 0],
+            ['affiliate_id' => 5, 'evenement_id' => 30, 'actif' => true, 'clics' => 100],
+        ]);
+        DB::table('evenement')->insert([
+            ['id' => 30, 'user_id' => 1, 'statut' => 'publié', 'co_parrainage_actif' => true],
+            ['id' => 31, 'user_id' => 1, 'statut' => 'publié', 'co_parrainage_actif' => false],
         ]);
         DB::table('affiliate_commissions')->insert([
             ['affiliate_id' => 4, 'evenement_id' => 30, 'statut' => 'en_attente', 'montant' => 5],
@@ -500,7 +510,7 @@ class StatisticsAggregationTest extends TestCase
         DB::enableQueryLog();
         DB::flushQueryLog();
         $this->assertSame([
-            'liens' => 2,
+            'liens' => 3,
             'liens_actifs' => 1,
             'clics' => 13,
         ], $service->links($affiliate));
