@@ -83,7 +83,7 @@ class AgentVentePaymentRetryTest extends TestCase
             ->andReturn([
                 'id' => 4343,
                 'status' => 'pending',
-                'amount' => 5200,
+                'amount' => 5000,
                 'merchant_reference' => (string) $ticket->id,
                 'custom_metadata' => [
                     'ticket_id' => (string) $ticket->id,
@@ -119,7 +119,7 @@ class AgentVentePaymentRetryTest extends TestCase
             ->andReturn([
                 'id' => 4444,
                 'status' => 'pending',
-                'amount' => 5200,
+                'amount' => 5000,
                 'merchant_reference' => (string) $ticket->id,
             ]);
 
@@ -146,7 +146,7 @@ class AgentVentePaymentRetryTest extends TestCase
             ->andReturn([
                 'id' => 4545,
                 'status' => 'approved',
-                'amount' => 5200,
+                'amount' => 5000,
                 'mode' => 'mtn_open',
                 'merchant_reference' => (string) $ticket->id,
                 'custom_metadata' => [
@@ -178,7 +178,7 @@ class AgentVentePaymentRetryTest extends TestCase
             ->andReturn([
                 'id' => 4646,
                 'status' => 'declined',
-                'amount' => 5200,
+                'amount' => 5000,
                 'merchant_reference' => (string) $ticket->id,
             ]);
 
@@ -372,7 +372,6 @@ class AgentVentePaymentRetryTest extends TestCase
             $table->string('nom_acheteur')->nullable();
             $table->string('nom_tarif')->nullable();
             $table->decimal('montant', 10, 2)->default(0);
-            $table->decimal('cashback_montant', 10, 2)->default(0);
             $table->decimal('montant_reduction', 10, 2)->default(0);
             $table->string('code_promo_utilise')->nullable();
             $table->unsignedInteger('quantite')->default(1);

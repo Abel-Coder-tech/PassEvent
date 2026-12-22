@@ -54,7 +54,7 @@ class SoldeRetirableAffiliationTest extends TestCase
             'password' => bcrypt('secret-123'),
         ]);
 
-        // 5 % de co-parrainage sur chaque billet (250 F), dont 50 F de cashback acheteur et une commission annulée
+        // 5 % de co-parrainage sur chaque billet (250 F), dont une commission annulée
         foreach ($tickets as $i => $ticket) {
             AffiliateCommission::forceCreate([
                 'affiliate_id' => $affilie->id,
@@ -64,7 +64,6 @@ class SoldeRetirableAffiliationTest extends TestCase
                 'base_montant' => 5000,
                 'pourcentage' => 5,
                 'montant' => 250,
-                'cashback_montant' => 50, // prélevé sur la commission, pas en plus
                 'statut' => $i === 0 ? 'annule' : 'en_attente',
             ]);
         }
@@ -72,11 +71,11 @@ class SoldeRetirableAffiliationTest extends TestCase
         $stats = $organisateur->fresh()->statsFinancieres();
         $this->assertSame(2250.0, $stats['commissionAffiliation']); // 9 × 250, l'annulée exclue
 
-        // 50 000 − 2 250 (affiliés) − 2 000 (4 % PaxEvent, à la charge de l'organisateur par défaut) = 45 750
+        // 50 000 − 5 000 (PaxEvent) − 2 250 (affiliés) = 42 750
         $this->actingAs($organisateur)
             ->get(route('admin.retraits.index'))
             ->assertOk()
-            ->assertViewHas('soldeDisponible', 45750.0)
+            ->assertViewHas('soldeDisponible', 42750.0)
             ->assertViewHas('commissionAffiliation', 2250.0);
     }
 }

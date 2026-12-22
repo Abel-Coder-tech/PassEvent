@@ -293,7 +293,6 @@ class AccessControlSecurityTest extends TestCase
                 $table->string('email_acheteur')->nullable();
                 $table->string('telephone_acheteur')->nullable();
                 $table->decimal('montant', 10, 2)->default(0);
-            $table->decimal('cashback_montant', 10, 2)->default(0);
                 $table->string('statut_paiement')->default('payé');
                 $table->dateTime('date_achat')->nullable();
                 $table->timestamps();

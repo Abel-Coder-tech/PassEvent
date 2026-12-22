@@ -37,7 +37,7 @@ class MailIncidentPaiementTest extends TestCase
 
         $org = User::factory()->create(['role' => 'admin', 'statut' => 'actif']);
         $evenement = Evenement::create(['user_id' => $org->id, 'titre' => 'Abomey Vibes', 'date_event' => now()->addWeek(),
-            'lieu' => 'Abomey', 'capacite' => 100, 'statut' => 'publié', 'gratuit' => false, 'commission_part_acheteur' => 4]);
+            'lieu' => 'Abomey', 'capacite' => 100, 'statut' => 'publié', 'gratuit' => false]);
 
         $this->ticket = Ticket::create([
             'evenement_id' => $evenement->id, 'code_unique' => 'RES-TEST01', 'qr_signature' => 'sig',
@@ -51,7 +51,7 @@ class MailIncidentPaiementTest extends TestCase
 
     private function transaction(string $statut): array
     {
-        return ['id' => 114698433, 'status' => $statut, 'amount' => 5200, 'mode' => 'mtn_open',
+        return ['id' => 114698433, 'status' => $statut, 'amount' => 5000, 'mode' => 'mtn_open',
             'custom_metadata' => ['ticket_id' => (string) $this->ticket->id, 'group_transaction_id' => 'GRP-TEST0001']];
     }
 

@@ -21,14 +21,13 @@ class ContratServiceTest extends TestCase
 
         $data = app(ContratService::class)->viewData($user);
 
-        $this->assertSame(4.0, $data['commission_eticket']); // payée par l'acheteur
+        $this->assertSame(7.5, $data['commission_eticket']);
         $this->assertSame(8.5, $data['commission_physique']);
 
         $html = app(ContratService::class)->render($user);
 
-        $this->assertStringContainsString('4,0 %', $html);
-        $this->assertStringContainsString('3 %', $html);
-        $this->assertStringContainsString('quelle que soit la quantité', $html);
+        $this->assertStringContainsString('7,5 %', $html);
+        $this->assertStringContainsString('8,5 %', $html);
         $this->assertStringNotContainsString('5% à 10%', $html);
     }
 
@@ -44,9 +43,8 @@ class ContratServiceTest extends TestCase
 
         $html = app(ContratService::class)->render($user);
 
-        $this->assertStringContainsString('3 %', $html);
-        $this->assertStringContainsString('quelle que soit la quantité', $html);
-        $this->assertStringNotContainsString('6,5 %', $html);
+        $this->assertStringContainsString('6,5 %', $html);
+        $this->assertStringNotContainsString('5% à 10%', $html);
     }
 
     public function test_contract_uses_default_commission_when_no_dashboard_rate_is_set(): void
@@ -60,7 +58,7 @@ class ContratServiceTest extends TestCase
 
         $data = app(ContratService::class)->viewData($user);
 
-        $this->assertSame(4.0, $data['commission_eticket']);
+        $this->assertSame(5.0, $data['commission_eticket']);
     }
 
     public function test_event_specific_commission_does_not_change_the_contract_rate(): void
@@ -81,17 +79,7 @@ class ContratServiceTest extends TestCase
 
         $data = app(ContratService::class)->viewData($user);
 
-        $this->assertSame(4.0, $data['commission_eticket']);
+        $this->assertSame(8.0, $data['commission_eticket']);
         $this->assertSame(8.0, $user->commissionPourcentage());
-    }
-
-    public function test_le_contrat_explique_qui_paie_la_commission(): void
-    {
-        $source = file_get_contents(resource_path('views/site/contrat-prestation.blade.php'));
-
-        $this->assertStringContainsString("L'Organisateur choisit, pour chaque événement, qui la supporte", $source);
-        $this->assertStringContainsString("la part à la charge de l'Organisateur reste donc due par lui", $source);
-        $this->assertStringNotContainsString("intégralement supportés par l'acheteur", $source);
-        $this->assertStringNotContainsString("payée par l'acheteur", $source);
     }
 }

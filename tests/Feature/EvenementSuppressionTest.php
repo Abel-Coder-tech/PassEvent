@@ -99,7 +99,7 @@ class EvenementSuppressionTest extends TestCase
         $this->actingAs($user)
             ->delete(route('admin.evenements.destroy', $evenement))
             ->assertRedirect(route('admin.evenements.index'))
-            ->assertSessionHas('evenement_suppression_bloquee', ['id' => $evenement->id, 'titre' => $evenement->titre]);
+            ->assertSessionHas('evenement_suppression_bloquee', true);
 
         $this->assertDatabaseHas('evenement', ['id' => $evenement->id]);
     }
@@ -112,7 +112,7 @@ class EvenementSuppressionTest extends TestCase
         $this->actingAs($user)
             ->delete(route('admin.evenements.destroy', $evenement))
             ->assertRedirect(route('admin.evenements.index'))
-            ->assertSessionHas('evenement_suppression_bloquee', ['id' => $evenement->id, 'titre' => $evenement->titre]);
+            ->assertSessionHas('evenement_suppression_bloquee', true);
 
         $this->assertDatabaseHas('evenement', ['id' => $evenement->id]);
     }
@@ -170,7 +170,7 @@ class EvenementSuppressionTest extends TestCase
         $this->actingAs($user)
             ->delete(route('admin.evenements.destroy', $evenement))
             ->assertRedirect(route('admin.evenements.index'))
-            ->assertSessionHas('evenement_suppression_bloquee', ['id' => $evenement->id, 'titre' => $evenement->titre]);
+            ->assertSessionHas('evenement_suppression_bloquee', true);
 
         $this->assertDatabaseHas('evenement', ['id' => $evenement->id]);
     }
