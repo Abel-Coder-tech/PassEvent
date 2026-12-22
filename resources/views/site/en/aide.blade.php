@@ -461,7 +461,7 @@
                                     <li>On the day, scan each ticket's QR code at the entrance just like an online ticket.</li>
                                 </ol>
                                 <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:0.6rem 0.75rem;font-size:0.82rem;color:#856404;">
-                                    <i class="bi bi-exclamation-triangle me-1"></i> Physical tickets don't count toward your event's capacity. A cancelled ticket (printing error) is blocked at scan. The related commission is tracked separately.
+                                    <i class="bi bi-exclamation-triangle me-1"></i> Physical tickets don't count toward your event's capacity. A cancelled ticket (printing error) is blocked at scan. The related commission is tracked separately: 3% of the ticket price, whatever the quantity.
                                 </div>
                             </div>
                         </div>

@@ -64,7 +64,7 @@ class ImpressionOptionTest extends TestCase
         $lot = $this->commander();
 
         $this->assertSame(0.0, (float) $lot->montant_impression);
-        $this->assertSame(2400.0, (float) $lot->montant_commission); // 3 % de 80 000 F (moins de 500 billets)
+        $this->assertSame(2400.0, (float) $lot->montant_commission); // 3 % de 80 000 F (taux fixe)
     }
 
     public function test_la_generation_en_autonomie_ne_facture_jamais_l_impression(): void
@@ -74,6 +74,6 @@ class ImpressionOptionTest extends TestCase
         $lot = $this->commander(['avec_impression' => 1]);
 
         $this->assertSame(0.0, (float) $lot->montant_impression);
-        $this->assertSame(2400.0, (float) $lot->montant_commission); // 3 % (moins de 500 billets)
+        $this->assertSame(2400.0, (float) $lot->montant_commission); // 3 % (taux fixe)
     }
 }
