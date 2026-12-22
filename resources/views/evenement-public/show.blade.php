@@ -110,6 +110,8 @@
                     </div>
                 @endif
                 </div>
+                {{-- Texte de l'en-tête : colonne à part, l'affiche ne peut plus le recouvrir --}}
+                <div class="show-entete-texte">
                 @if($organisateurVerifie)
                     <span class="show-verified-badge d-none d-lg-inline-flex" title="{{ __('Profil et pièces justificatives validés par PaxEvent') }}">
                         <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Organisateur vérifié') }}
@@ -126,7 +128,7 @@
                     @if($heure = $evenement->heureTexte())
                         <span><i class="bi bi-clock"></i> {{ $heure }}</span>
                     @endif
-                    <span><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
+                    <span title="{{ $evenement->lieu }}"><i class="bi bi-geo-alt"></i> {{ $evenement->lieu }}</span>
                     @if($evenementPasse ?? false)
                         @if($bilan = $evenement->bilanVentes())
                             <span><i class="bi bi-people"></i> {{ $bilan }}</span>
@@ -134,6 +136,7 @@
                     @elseif(!$estComplet)
                         <span><i class="bi bi-people"></i> {{ $evenement->libellePlaces() }}</span>
                     @endif
+                </div>
                 </div>
             </div>
 
@@ -691,7 +694,18 @@
 @media (min-width: 992px) {
     .show-coin { bottom: 1.5rem; }
     .show-affiche { display: block; align-self: center; width: min(460px, 44vw); }
-    .show-entete-image:has(.show-affiche) :is(.show-title, .show-meta) { max-width: 50%; }
+    /* Ordinateur : texte à gauche, affiche + date à droite, côte à côte (jamais l'un sur l'autre) */
+    .show-entete-image { flex-direction: row; align-items: stretch; gap: 2rem; }
+    .show-entete-texte { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .show-entete-image .show-coin { position: static; order: 2; flex: 0 0 auto; align-self: stretch; }
+    .show-coin .show-date { align-self: flex-start; }
+    .show-entete-image .show-affiche { flex: 0 0 300px; width: 300px; max-width: 300px; }
+    /* Titre : 2 lignes au plus, coupé proprement */
+    .show-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+    /* Infos du bas : toujours sur une seule ligne, le lieu se raccourcit si besoin */
+    .show-entete-image .show-meta { flex-wrap: nowrap; min-width: 0; }
+    .show-entete-image .show-meta > span { white-space: nowrap; flex-shrink: 0; }
+    .show-entete-image .show-meta > span:has(.bi-geo-alt) { flex-shrink: 1; min-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
     /* L'affiche étant montrée en entier, le fond devient un simple décor */
     .show-entete-image:has(.show-affiche) .show-entete-fond { inset: -24px; filter: blur(10px); }
 }
