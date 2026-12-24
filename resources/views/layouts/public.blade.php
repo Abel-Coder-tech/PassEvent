@@ -180,6 +180,33 @@
             z-index: 1050;
         }
 
+        /* Bandeau démo (accueil) : il défile avec la page, l'en-tête reste collé en haut */
+        /* !important : les fenêtres (cookies…) posent overflow:hidden sur body, ce qui décollerait l'en-tête */
+        body.avec-bandeau-demo { padding-top: 0; overflow-x: clip !important; overflow-y: visible !important; }
+        .avec-bandeau-demo .public-header { position: sticky; }
+        .bandeau-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem .9rem;
+            min-height: 44px;
+            padding: .5rem 1rem;
+            background: #fff;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            color: var(--sombre);
+            font-size: .9rem;
+            line-height: 1.3;
+            text-decoration: none;
+        }
+        .bandeau-demo strong { color: var(--violet); white-space: nowrap; }
+        .bandeau-demo:hover { color: var(--sombre); }
+        .bandeau-demo:hover strong { text-decoration: underline; }
+        .bandeau-demo:focus-visible { outline: 3px solid var(--violet); outline-offset: -3px; }
+        @media (max-width: 575.98px) {
+            .bandeau-demo { gap: .5rem; }
+            .bandeau-demo-suite { display: none; }
+        }
+
         .header-inner {
             display: flex;
             align-items: center;
@@ -1076,13 +1103,20 @@
         .pax-pastille-sombre { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); color: #fff; }
     </style>
 </head>
-<body>
+<body @class(['avec-bandeau-demo' => request()->routeIs('accueil')])>
     @include('partials.chargement-logo')
     @if(!empty($paxSuivi['gtm_id']) && $paxGtmConsenti)
     @once
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $paxSuivi['gtm_id'] }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @endonce
     @endif
+    @if(request()->routeIs('accueil'))
+    <a href="{{ route('demo') }}" class="bandeau-demo">
+        <span>{{ __("Organisateur ?") }} <span class="bandeau-demo-suite">{{ __("Testez PaxEvent sans créer de compte.") }}</span></span>
+        <strong>{{ __("Essayer la démo") }} <i class="bi bi-arrow-right" aria-hidden="true"></i></strong>
+    </a>
+    @endif
+
     <!-- Sticky Header -->
     <header class="public-header">
         <div class="container header-inner position-relative">
