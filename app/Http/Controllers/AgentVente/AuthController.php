@@ -50,14 +50,15 @@ class AuthController extends Controller
 
         // Session unique : refus de la seconde connexion avant même d'ouvrir
         // une session, pour ne pas déconnecter le premier appareil.
-        $agent = AgentVente::where('email', $credentials['email'])->first();
+        // Email libéré après un événement passé : on vise le compte en cours
+        $agent = \App\Services\EmailAgent::pourConnexion(AgentVente::class, $credentials['email']);
         if ($agent && $agent->sessionEstActive()) {
             return back()->with('error', 'Ce compte est déjà connecté sur un autre appareil. Déconnectez-vous d’abord, ou si ce téléphone s’est éteint, réessayez dans 3 minutes.')
                 ->onlyInput('email');
         }
 
-        if (Auth::guard('agent_vente')->attempt($credentials)) {
-            $agent = Auth::guard('agent_vente')->user();
+        if ($agent && \Illuminate\Support\Facades\Hash::check($credentials['password'], $agent->password)) {
+            Auth::guard('agent_vente')->login($agent, $request->boolean('remember'));
 
             if (! $agent->actif) {
                 Auth::guard('agent_vente')->logout();

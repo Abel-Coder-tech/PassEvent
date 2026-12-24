@@ -1840,23 +1840,28 @@ class SuperAdminController extends Controller
         ));
     }
 
-    // Met à jour les contrôles spécifiques d'un événement (ventes espèces + commission + agents de vente)
+    // Met à jour les contrôles spécifiques d'un événement (ventes espèces + commission + agents de vente et de scan)
     public function updateControlesEvenement(Request $request, Evenement $evenement)
     {
         $validated = $request->validate([
             'ventes_especes' => 'nullable|in:toujours,jamais',
             'commission_pourcentage' => 'nullable|numeric|min:0|max:5',
             'max_agents_vente' => 'nullable|integer|in:0,5,10',
+            'max_agents_scan' => 'nullable|integer|in:0,5,10',
         ]);
 
         $nouveau = $this->normaliserControles($validated);
         $nouveau['max_agents_vente'] = (isset($validated['max_agents_vente']) && $validated['max_agents_vente'] !== '')
             ? (int) $validated['max_agents_vente']
             : null;
+        $nouveau['max_agents_scan'] = (isset($validated['max_agents_scan']) && $validated['max_agents_scan'] !== '')
+            ? (int) $validated['max_agents_scan']
+            : null;
         $ancien = [
             'ventes_especes' => $evenement->ventes_especes,
             'commission_pourcentage' => $evenement->commission_pourcentage,
             'max_agents_vente' => $evenement->max_agents_vente,
+            'max_agents_scan' => $evenement->max_agents_scan,
         ];
 
         $evenement->update($nouveau);

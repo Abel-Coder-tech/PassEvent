@@ -50,7 +50,7 @@ class AgentVenteController extends Controller
         try {
             $validated = $request->validate([
                 'nom' => 'required|string|max:255',
-                'email' => 'required|email|max:255|unique:agents_vente,email',
+                'email' => 'required|email|max:255',
                 'evenement_id' => 'required|exists:evenement,id',
             ]);
         } catch (ValidationException $e) {
@@ -59,6 +59,10 @@ class AgentVenteController extends Controller
                 'email' => $request->input('email'),
             ], $request);
             throw $e;
+        }
+
+        if (\App\Services\EmailAgent::occupeVente($validated['email'])) {
+            throw ValidationException::withMessages(['email' => 'Cet email est déjà utilisé par un autre agent de vente.']);
         }
 
         $evenement = Evenement::where('user_id', auth()->id())
@@ -77,7 +81,7 @@ class AgentVenteController extends Controller
             return back()->with('error', "Maximum de {$limite} agents de vente atteint pour cet événement. Désactivez d'abord un agent existant avant d'en créer un nouveau.");
         }
 
-        $emailExiste = \App\Models\Agent::where('email', $validated['email'])->exists();
+        $emailExiste = \App\Services\EmailAgent::occupeScan($validated['email']);
         if ($emailExiste) { // Un email ne peut pas servir pour scan et vente à la fois
             ActivityLogger::failure('agent_vente.create', 'Email déjà utilisé par un agent de scan', $evenement, ['email' => $validated['email']], $request);
             return back()->with('error', 'Cet email est déjà utilisé par un agent de scan. Un agent ne peut pas être à la fois scan et vente.');
@@ -160,11 +164,15 @@ class AgentVenteController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique('agents_vente', 'email')->ignore($agentVente->id)],
+            'email' => ['required', 'email', 'max:255'],
             'evenement_id' => ['required', \Illuminate\Validation\Rule::exists('evenement', 'id')->where(function ($q) {
                 $q->where('user_id', auth()->id());
             })],
         ]);
+
+        if (\App\Services\EmailAgent::occupeVente($validated['email'], $agentVente->id)) {
+            return back()->withErrors(['email' => 'Cet email est déjà utilisé par un autre agent de vente.']);
+        }
 
         $changementEvenement = (int) $validated['evenement_id'] !== (int) $agentVente->evenement_id;
 
@@ -192,7 +200,7 @@ class AgentVenteController extends Controller
             }
         }
 
-        $emailScan = \App\Models\Agent::where('email', $validated['email'])->exists();
+        $emailScan = \App\Services\EmailAgent::occupeScan($validated['email']);
         if ($emailScan) { // Un email ne peut pas servir pour scan et vente à la fois
             return back()->withErrors(['email' => 'Cet email est déjà utilisé par un agent de scan. Un agent ne peut pas être à la fois scan et vente.']);
         }

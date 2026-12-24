@@ -71,6 +71,7 @@ class Evenement extends Model
         'co_parrainage_pourcentage',
         'cashback_pourcentage',
         'max_agents_vente',
+        'max_agents_scan',
         'a_la_une',
         'a_la_une_ordre',
     ];
@@ -92,6 +93,7 @@ class Evenement extends Model
             'cashback_pourcentage' => 'float',
             'liens_affiliation_maintenus' => 'boolean',
             'max_agents_vente' => 'integer',
+            'max_agents_scan' => 'integer',
             'a_la_une' => 'boolean',
             'a_la_une_ordre' => 'integer',
         ];
@@ -1282,7 +1284,7 @@ class Evenement extends Model
         return $this->max_agents_vente ?? 2;
     }
 
-    // Limite d'agents de scan : attribution superadmin (0 = illimité) > défaut 2
+    // Limite d'agents de scan : attribution superadmin > valeur de l'événement (vide = 2, 0 = illimité)
     public function limiteAgentsScan(): ?int
     {
         $attribution = $this->attributionAgents();
@@ -1290,7 +1292,11 @@ class Evenement extends Model
             return $attribution->nbAgentsScan();
         }
 
-        return 2;
+        if ($this->max_agents_scan === 0) {
+            return null; // illimité
+        }
+
+        return $this->max_agents_scan ?? 2;
     }
 
     // Attribution superadmin (spécifique à l'événement sinon globale au dashboard de l'organisateur)

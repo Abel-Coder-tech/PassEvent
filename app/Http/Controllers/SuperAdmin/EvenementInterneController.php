@@ -215,8 +215,8 @@ class EvenementInterneController extends Controller
             'email.email' => 'L\'email de l\'agent est invalide.',
         ]);
 
-        // Un email ne sert qu'à un seul agent, scan ou vente
-        if (Agent::where('email', $validated['email'])->exists() || AgentVente::where('email', $validated['email'])->exists()) {
+        // Un email ne sert qu'à un seul agent, scan ou vente, tant que son événement n'est pas passé
+        if (\App\Services\EmailAgent::occupeScan($validated['email']) || \App\Services\EmailAgent::occupeVente($validated['email'])) {
             return back()->withInput()->with('error', 'Cet email est déjà utilisé par un autre agent.');
         }
 

@@ -28,7 +28,7 @@ class AuthController extends Controller
             'password.required' => 'Le mot de passe est obligatoire.',
         ]);
 
-        $agent = Agent::where('email', $request->email)->first();
+        $agent = \App\Services\EmailAgent::pourConnexion(Agent::class, (string) $request->email);
 
         if (!$agent || !Hash::check($request->password, $agent->password)) {
             return back()->withErrors(['email' => 'Ces identifiants ne correspondent pas.'])->onlyInput('email');

@@ -101,6 +101,8 @@
     $labelCommissionEffectif = $commissionPct;
     $limiteAgents = $evenement->limiteAgentsVente();
     $labelAgentsEffectif = $limiteAgents === null ? 'illimité' : ($limiteAgents . ' agents');
+    $limiteScan = $evenement->limiteAgentsScan();
+    $labelScanEffectif = $limiteScan === null ? 'illimité' : ($limiteScan . ' agents');
 @endphp
 
 <div class="row g-2 mb-3">
@@ -235,10 +237,22 @@
                                 <option value="10" @selected($evenement->max_agents_vente === 10)>10 agents</option>
                                 <option value="0" @selected($evenement->max_agents_vente === 0)>Illimité</option>
                             </select>
-                            <small class="sa-detail-aide">Effectif : {{ $labelAgentsEffectif }}</small>
+                            <small class="sa-detail-aide">Effectif : {{ $labelAgentsEffectif }} · Créés : {{ $agentsVente }}</small>
                         </div>
-                        <div class="col-md-6 d-flex align-items-end">
-                            <button type="submit" class="sa-btn sa-btn-primary w-100 justify-content-center">
+                        <div class="col-md-6">
+                            <label class="sa-detail-champ-label" for="max_agents_scan">
+                                <i class="bi bi-qr-code-scan" aria-hidden="true"></i> Agents de scan (max)
+                            </label>
+                            <select id="max_agents_scan" name="max_agents_scan" class="sa-form-control">
+                                <option value="">Défaut (2 agents)</option>
+                                <option value="5" @selected($evenement->max_agents_scan === 5)>5 agents</option>
+                                <option value="10" @selected($evenement->max_agents_scan === 10)>10 agents</option>
+                                <option value="0" @selected($evenement->max_agents_scan === 0)>Illimité</option>
+                            </select>
+                            <small class="sa-detail-aide">Effectif : {{ $labelScanEffectif }} · Créés : {{ $agentsScan }}</small>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="sa-btn sa-btn-primary justify-content-center">
                                 <i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer les contrôles
                             </button>
                         </div>

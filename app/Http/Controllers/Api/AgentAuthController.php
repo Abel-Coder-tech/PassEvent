@@ -29,7 +29,7 @@ class AgentAuthController extends Controller
             throw $e;
         }
 
-        $agent = Agent::where('email', $request->input('email'))->first();
+        $agent = \App\Services\EmailAgent::pourConnexion(Agent::class, (string) $request->input('email'));
 
         if (!$agent || !Hash::check($request->input('password'), $agent->password)) {
             return response()->json(['message' => 'invalid_credentials'], 401);
