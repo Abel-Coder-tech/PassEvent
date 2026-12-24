@@ -98,10 +98,12 @@
             </form>
             @else
             @php $estVente = ($type ?? '') === 'vente'; @endphp
-            <div class="step-indicator">
-                <span class="step-dot done"><i class="bi bi-check-lg"></i></span>
-                <span class="step-line done"></span>
-                <span class="step-dot active">2</span>
+            <div class="text-center mb-4">
+                <div class="step-indicator d-inline-flex">
+                    <span class="step-dot done"><i class="bi bi-check-lg"></i></span>
+                    <span class="step-line done"></span>
+                    <span class="step-dot active">2</span>
+                </div>
             </div>
             <div class="mb-3">
                 <a href="{{ route('admin.agents.create') }}" class="text-decoration-none small text-muted">
