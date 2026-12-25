@@ -82,7 +82,8 @@ class ReconciliationService
                     $evenement->update(['quota_vendu' => $nouveauQuota]);
                 }
 
-                $this->log('liberation_ticket', $locked, ['motif' => $motif, 'par' => $this->acteur()]);
+                // Paiement non abouti : suite normale d'un achat, pas une réconciliation.
+                $this->log('liberation_ticket', $locked, ['motif' => $motif, 'par' => $this->acteur()], 'achat');
 
                 $locked->update([
                     'statut_paiement' => 'échoué',
@@ -536,11 +537,11 @@ class ReconciliationService
     /**
      * Journalise chaque action de support pour audit.
      */
-    protected function log(string $action, Ticket $ticket, array $details = []): void
+    protected function log(string $action, Ticket $ticket, array $details = [], string $type = 'reconciliation'): void
     {
         LogModel::create([
             'ticket_id' => $ticket->id,
-            'type_operation' => 'reconciliation',
+            'type_operation' => $type,
             'details' => array_merge(['action' => $action], $details),
             'ip' => request()->ip(),
             'user_agent' => request()->userAgent(),

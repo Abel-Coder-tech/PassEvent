@@ -269,6 +269,9 @@ class Ticket extends Model
         return $query
             ->where('statut_paiement', 'en_attente')
             ->whereNotNull('fedapay_transaction_id')
+            // Vente annulée par l'agent ou expirée : close, même si elle reste « en attente ».
+            ->whereNull('expire_at')
+            ->where(fn (Builder $q) => $q->whereNull('annule')->orWhere('annule', false))
             ->where(function (Builder $q) {
                 $q->where('reservation_expire_le', '<', now()->subMinutes(20))
                     // Vente manuelle : sans réservation, vérifiée par la purge après 2 heures.
