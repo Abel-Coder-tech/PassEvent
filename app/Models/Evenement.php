@@ -531,7 +531,8 @@ class Evenement extends Model
         });
     }
 
-    // Fin de la vente des packs : 20 h après le début du premier jour payant (repli sur le
+    // Fin de la vente des packs simples (un pack VIP se vend jusqu'au dernier jour, voir
+    // Tarif::estEncoreVendable) : 20 h après le début du premier jour payant (repli sur le
     // dernier jour si tous les jours sont gratuits). `null` = pas de limite
     // propre aux packs (événement mono-jour ou gratuit).
     public function finVentePacks(): ?\Carbon\CarbonInterface

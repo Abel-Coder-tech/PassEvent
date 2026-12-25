@@ -96,9 +96,11 @@ class Tarif extends Model
         return $this->evenement_date_id === null;
     }
 
-    // Billet à la journée : vendable jusqu'à minuit de son jour.
-    // Pack : vendable jusqu'à minuit du premier jour payant de l'événement
+    // Billet à la journée : vendable jusqu'à la fin de vente de son jour.
+    // Pack simple : vendable jusqu'à la fin de vente du premier jour payant
     // (un premier jour gratuit ne ferme donc pas la vente des packs).
+    // Pack VIP : vendable jusqu'au dernier jour, car il n'existe pas de billet
+    // VIP à la journée pour le remplacer.
     public function estEncoreVendable(): bool
     {
         if ($this->evenement_date_id !== null) {
@@ -107,7 +109,9 @@ class Tarif extends Model
             return $jour !== null && ! $jour->estTermine();
         }
 
-        $fin = $this->evenement?->finVentePacks();
+        $fin = Evenement::estPackVip($this)
+            ? $this->evenement?->finVente()
+            : $this->evenement?->finVentePacks();
 
         return $fin === null || now()->lte($fin);
     }
