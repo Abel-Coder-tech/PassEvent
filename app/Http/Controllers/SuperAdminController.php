@@ -292,11 +292,9 @@ class SuperAdminController extends Controller
         }
 
         if ($user->peut('support.consulter')) {
-            $donnees['incidentsTechniques'] = Ticket::horsEvenementsInternes()->where('statut_paiement', 'en_attente')
-                ->whereNotNull('fedapay_transaction_id')
+            $donnees['incidentsTechniques'] = Ticket::horsEvenementsInternes()->incidentsPaiement()
                 ->orderBy('created_at', 'desc')->limit(6)->get();
-            $donnees['nbIncidentsTechniques'] = Ticket::horsEvenementsInternes()->where('statut_paiement', 'en_attente')
-                ->whereNotNull('fedapay_transaction_id')->count();
+            $donnees['nbIncidentsTechniques'] = Ticket::horsEvenementsInternes()->incidentsPaiement()->count();
         }
 
         return view('superadmin.dashboard-equipe', $donnees);
@@ -1212,8 +1210,7 @@ class SuperAdminController extends Controller
             $stats['messages_non_lus'] = Message::where('lu', false)->whereNull('user_id')->count();
         }
         if ($membre->peut('support.consulter')) {
-            $stats['tickets_incidents'] = Ticket::where('statut_paiement', 'en_attente')
-                ->whereNotNull('fedapay_transaction_id')->count();
+            $stats['tickets_incidents'] = Ticket::incidentsPaiement()->count();
         }
 
         return $stats;
@@ -1819,8 +1816,7 @@ class SuperAdminController extends Controller
 
         $ticketsEnAttente = Ticket::where('evenement_id', $evenement->id)->where('statut_paiement', 'en_attente')->count();
         $incidentsSupport = Ticket::where('evenement_id', $evenement->id)
-            ->where('statut_paiement', 'en_attente')
-            ->whereNotNull('fedapay_transaction_id')
+            ->incidentsPaiement()
             ->count();
 
         $historique = $this->historiqueAjustements('evenement', $evenement->id);
@@ -3238,8 +3234,7 @@ class SuperAdminController extends Controller
             );
         }
 
-        $incidents = Ticket::where('statut_paiement', 'en_attente')
-            ->whereNotNull('fedapay_transaction_id')
+        $incidents = Ticket::incidentsPaiement()
             ->with('evenement')
             ->orderByDesc('date_achat')
             ->limit(30)
@@ -3247,7 +3242,7 @@ class SuperAdminController extends Controller
 
         $stats = [
             'en_attente' => Ticket::where('statut_paiement', 'en_attente')->count(),
-            'incidents' => Ticket::where('statut_paiement', 'en_attente')->whereNotNull('fedapay_transaction_id')->count(),
+            'incidents' => Ticket::incidentsPaiement()->count(),
             'rembourses_support' => DemandeRemboursement::where('origine', 'support_superadmin')->where('statut', 'rembourse')->sum('montant_total'),
         ];
 

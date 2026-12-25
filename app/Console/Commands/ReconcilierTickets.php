@@ -57,6 +57,11 @@ class ReconcilierTickets extends Command
                     $this->reconciliation->libererGroupe($groupe, 'Paiement non abouti (réconciliation automatique)');
                 }
                 $supprimes += $groupe->count();
+            } elseif ($verification['ok'] && $verification['statut'] === 'pending'
+                && $groupe->first()->reservation_expire_le?->isFuture()) {
+                // Paiement en cours ou fenêtre fermée, réservation encore valable :
+                // situation normale, rien à signaler au support.
+                $conserves += $groupe->count();
             } else {
                 // Statut indéterminé : conservé pour le support
                 $this->paymentMonitoring->record(

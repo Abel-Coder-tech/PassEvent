@@ -673,7 +673,7 @@
             @if($saUser->peut('support.consulter'))
             <a href="{{ route($saPref.'support') }}" class="sa-nav-link {{ request()->routeIs($saPref.'support*') ? 'active' : '' }}">
                 <i class="bi bi-tools"></i> Support technique
-                @php $incidentsSupport = \App\Models\Ticket::where('statut_paiement','en_attente')->whereNotNull('fedapay_transaction_id')->count(); @endphp
+                @php $incidentsSupport = \App\Models\Ticket::incidentsPaiement()->count(); @endphp
                 @if($incidentsSupport > 0)<span class="sa-nav-badge" style="background:#e74c3c;">{{ $incidentsSupport }}</span>@endif
             </a>
             @endif

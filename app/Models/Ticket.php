@@ -256,6 +256,28 @@ class Ticket extends Model
 
     // Exclut les billets des événements internes du super admin (QR imprimés pour un tiers) :
     // ils ne doivent apparaître dans aucune liste, statistique ni transaction.
+    /**
+     * Paiements qui demandent une action du support.
+     *
+     * Un acheteur qui annule ou ferme la fenêtre FedaPay laisse un billet en
+     * attente le temps de sa réservation : ce n'est pas un incident. La purge
+     * (toutes les 15 minutes) vérifie ces billets auprès de FedaPay puis les
+     * libère ou les confirme. Seuls ceux qu'elle n'a pas pu trancher restent.
+     */
+    public function scopeIncidentsPaiement(Builder $query): Builder
+    {
+        return $query
+            ->where('statut_paiement', 'en_attente')
+            ->whereNotNull('fedapay_transaction_id')
+            ->where(function (Builder $q) {
+                $q->where('reservation_expire_le', '<', now()->subMinutes(20))
+                    // Vente manuelle : sans réservation, vérifiée par la purge après 2 heures.
+                    ->orWhere(fn (Builder $q2) => $q2
+                        ->whereNull('reservation_expire_le')
+                        ->where('date_achat', '<', now()->subMinutes(140)));
+            });
+    }
+
     public function scopeHorsEvenementsInternes($query)
     {
         return $query->whereNotIn('evenement_id', Evenement::where('interne', true)->select('id'));
