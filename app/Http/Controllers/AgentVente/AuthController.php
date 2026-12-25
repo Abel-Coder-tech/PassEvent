@@ -10,6 +10,7 @@ use App\Models\Tarif;
 use App\Models\Ticket;
 use App\Services\AgentVenteSaleService;
 use App\Services\AgentVenteStatisticsService;
+use App\Services\CommissionAcheteur;
 use App\Services\FedapayService;
 use App\Services\PaiementMapper;
 use App\Services\QrCodeService;
@@ -395,7 +396,12 @@ class AuthController extends Controller
         $publicKey = $fedapay->getPublicKey();
         $sandbox = $fedapay->isSandbox();
 
-        return view('agent-vente.paiement', compact('agent', 'ticket', 'publicKey', 'sandbox'));
+        // Même montant que celui vérifié à la confirmation : prix du billet + part
+        // de la commission à la charge de l'acheteur (0 si l'organisateur paie tout).
+        $commissionAcheteur = CommissionAcheteur::surAcheteur($ticket);
+        $montantTotal = CommissionAcheteur::totalCollection(collect([$ticket]));
+
+        return view('agent-vente.paiement', compact('agent', 'ticket', 'publicKey', 'sandbox', 'commissionAcheteur', 'montantTotal'));
     }
 
     // Télécharge le PDF du ticket avec QR code (max 3 téléchargements)

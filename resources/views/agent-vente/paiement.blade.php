@@ -27,9 +27,19 @@
                         <span>Client</span>
                         <strong>{{ $ticket->nom_acheteur }}</strong>
                     </div>
+                    @if ($commissionAcheteur > 0)
+                        <div class="av-recap-ligne">
+                            <span>Prix du billet</span>
+                            <strong>{{ number_format($ticket->montant, 0, ',', ' ') }} FCFA</strong>
+                        </div>
+                        <div class="av-recap-ligne">
+                            <span>Frais de service ({{ rtrim(rtrim(number_format(\App\Services\CommissionAcheteur::partAcheteur($ticket->evenement), 2, ',', ''), '0'), ',') }} %)</span>
+                            <strong>{{ number_format($commissionAcheteur, 0, ',', ' ') }} FCFA</strong>
+                        </div>
+                    @endif
                     <div class="av-recap-ligne av-recap-ligne--montant">
-                        <span>Montant</span>
-                        <strong>{{ number_format($ticket->montant, 0, ',', ' ') }} FCFA</strong>
+                        <span>{{ $commissionAcheteur > 0 ? 'Total à payer' : 'Montant' }}</span>
+                        <strong>{{ number_format($montantTotal, 0, ',', ' ') }} FCFA</strong>
                     </div>
                     <div class="av-recap-ligne">
                         <span>Email</span>
@@ -44,7 +54,7 @@
                 @if ($publicKey)
                     <button type="button" id="btnFedaPay" class="av-action">
                         <i class="bi bi-shield-lock" aria-hidden="true"></i>
-                        Payer {{ number_format($ticket->montant, 0, ',', ' ') }} FCFA
+                        Payer {{ number_format($montantTotal, 0, ',', ' ') }} FCFA
                     </button>
                     <p class="av-secure">Paiement sécurisé par <strong>FedaPay</strong></p>
                 @else
@@ -101,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
         public_key: @json($publicKey),
         environment: @json($sandbox ? 'sandbox' : 'live'),
         transaction: {
-            amount: {{ (int) $ticket->montant }},
+            amount: {{ (int) round($montantTotal) }},
             description: @json('Ticket - '.$ticket->evenement->titre),
             external_id: @json((string) $ticket->id),
             custom_metadata: {
