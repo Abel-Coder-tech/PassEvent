@@ -77,7 +77,7 @@ class DemandeSuperAdminController extends Controller
             $evenement = Evenement::where('user_id', $user->id)->findOrFail($validated['evenement_id']);
 
             // Règle métier : demandes possibles tant que l'événement n'est pas
-            // terminé (20 h après le début de sa dernière session)
+            // terminé (22 h après le début de sa dernière session)
             if ($evenement->evenementPasse()) {
                 return back()->withInput($request->input())
                     ->withErrors(['evenement_id' => 'Cet événement est déjà passé : les demandes le concernant ne sont plus possibles.']);

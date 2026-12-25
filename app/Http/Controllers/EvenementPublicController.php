@@ -168,7 +168,7 @@ class EvenementPublicController extends Controller
         $estComplet = $evenement->estComplet() || (! $evenement->gratuit && $tarifs->isEmpty());
         $venteCloturee = $evenement->etatVitrine() === 'cloturee'; // Billetterie fermée après des ventes
         $derniereDate = $evenement->derniereDate();
-        $evenementPasse = $evenement->evenementPasse(); // 20 h après le début de la dernière session
+        $evenementPasse = $evenement->evenementPasse(); // 22 h après le début de la dernière session
 
         // Événement publié à l'avance : la billetterie n'a pas encore ouvert.
         $billetteriePasOuverte = $evenement->etatVitrine() === 'bientot' && ! $evenementPasse;
@@ -191,7 +191,7 @@ class EvenementPublicController extends Controller
             return back()->with('error', __('La billetterie de cet événement n\'est pas encore ouverte.'));
         }
 
-        // Vente ouverte jusqu'à 20 h après le début de la dernière session
+        // Vente ouverte jusqu'à 22 h après le début de la dernière session
         if ($evenement->evenementPasse()) {
             return back()->with('error', __('La vente est clôturée pour cet événement.')); // Vente expirée
         }

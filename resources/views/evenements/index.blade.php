@@ -80,7 +80,7 @@
         @forelse($evenements as $evenement)
             @php
                 $now = now();
-                $isPast = $evenement->evenementPasse(); // 20 h après le début de la dernière session
+                $isPast = $evenement->evenementPasse(); // 22 h après le début de la dernière session
                 $isToday = ! $isPast && ($evenement->date_event->isToday() || $evenement->date_event <= $now); // en cours
                 $suppressionBloquee = $evenement->suppressionOrganisateurBloquee();
 

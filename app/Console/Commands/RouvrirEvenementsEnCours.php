@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 /**
  * Remet en « publié » les événements marqués « terminé » trop tôt (ancienne
  * règle : clôture dès l'heure de début / 6 h après), alors qu'ils sont encore
- * dans leur fenêtre de vente et de scan (20 h après le début de la dernière
+ * dans leur fenêtre de vente et de scan (22 h après le début de la dernière
  * session). Un événement réellement terminé n'est jamais rouvert.
  */
 class RouvrirEvenementsEnCours extends Command
@@ -16,7 +16,7 @@ class RouvrirEvenementsEnCours extends Command
     protected $signature = 'evenements:rouvrir
         {--essai : Affiche les événements concernés sans rien modifier}';
 
-    protected $description = 'Rouvre (publié) les événements marqués terminés encore dans leur fenêtre de 20 h';
+    protected $description = 'Rouvre (publié) les événements marqués terminés encore dans leur fenêtre de 22 h';
 
     public function handle(): int
     {

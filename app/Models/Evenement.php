@@ -30,14 +30,14 @@ class Evenement extends Model
 
     // Intervalle (en heures) après l'heure de début pendant lequel le scan reste
     // valide : aligné sur la vente (un billet acheté le jour même doit passer).
-    public const DUREE_SCAN_HEURES = 20;
+    public const DUREE_SCAN_HEURES = 22;
 
-    // La billetterie reste ouverte le jour même : elle ne se ferme que 20 h
+    // La billetterie reste ouverte le jour même : elle ne se ferme que 22 h
     // après l'heure de début de la (dernière) session.
-    public const DUREE_VENTE_APRES_DEBUT_HEURES = 20;
+    public const DUREE_VENTE_APRES_DEBUT_HEURES = 22;
 
     // Seuil « encore en vente » pour les requêtes : une session qui a commencé
-    // il y a moins de 20 h est toujours achetable.
+    // il y a moins de 22 h est toujours achetable.
     public static function seuilDebutEnVente(): \Illuminate\Support\Carbon
     {
         return now()->subHours(self::DUREE_VENTE_APRES_DEBUT_HEURES);
@@ -181,7 +181,7 @@ class Evenement extends Model
     }
 
     // Événements sur lesquels on peut encore agir (créer un agent, un code
-    // promo, vendre, générer des billets…) : à venir ou en cours (jusqu'à 20 h
+    // promo, vendre, générer des billets…) : à venir ou en cours (jusqu'à 22 h
     // après le début de la dernière session), ni annulés. Un événement terminé
     // reste consultable mais n'est plus proposé dans ces listes.
     public function scopeOuvertsAuxActions(Builder $query): Builder
@@ -190,7 +190,7 @@ class Evenement extends Model
     }
 
     // Événements passés montrés au public (« Ils ont déjà eu lieu ») :
-    // publiés ou terminés, dont toutes les sessions sont finies (20 h après le début).
+    // publiés ou terminés, dont toutes les sessions sont finies (22 h après le début).
     public function scopePassesPublics(Builder $query): Builder
     {
         $seuil = static::seuilDebutEnVente();
@@ -208,7 +208,7 @@ class Evenement extends Model
 
     public function scopeWithUpcomingDate(Builder $query): Builder
     {
-        // Une session commencée il y a moins de 20 h est encore en vente.
+        // Une session commencée il y a moins de 22 h est encore en vente.
         $now = static::seuilDebutEnVente();
 
         return $query->where(function (Builder $upcoming) use ($now) {
@@ -532,7 +532,7 @@ class Evenement extends Model
     }
 
     // Fin de la vente des packs simples (un pack VIP se vend jusqu'au dernier jour, voir
-    // Tarif::estEncoreVendable) : 20 h après le début du premier jour payant (repli sur le
+    // Tarif::estEncoreVendable) : 22 h après le début du premier jour payant (repli sur le
     // dernier jour si tous les jours sont gratuits). `null` = pas de limite
     // propre aux packs (événement mono-jour ou gratuit).
     public function finVentePacks(): ?\Carbon\CarbonInterface
@@ -1074,13 +1074,13 @@ class Evenement extends Model
         return $this->raisonBlocageVente() === null;
     }
 
-    // Fin de la billetterie : 20 h après le début de la dernière session.
+    // Fin de la billetterie : 22 h après le début de la dernière session.
     public function finVente(): ?\Illuminate\Support\Carbon
     {
         return $this->derniereDateVente()?->copy()->addHours(self::DUREE_VENTE_APRES_DEBUT_HEURES);
     }
 
-    // Événement passé pour la vente (et l'accès des agents) : 20 h après le
+    // Événement passé pour la vente (et l'accès des agents) : 22 h après le
     // début de la dernière session, pas dès son heure de début.
     public function evenementPasse(): bool
     {
@@ -1101,7 +1101,7 @@ class Evenement extends Model
         $enCours = $this->dates()
             ->where('date_debut', '<=', $maintenant)
             ->where('date_debut', '>=', $maintenant->copy()->subHours(self::DUREE_SCAN_HEURES))
-            // Fenêtres de 20 h : deux sessions rapprochées peuvent se chevaucher,
+            // Fenêtres de 22 h : deux sessions rapprochées peuvent se chevaucher,
             // on retient la plus récente déjà commencée.
             ->reorder('date_debut', 'desc')
             ->first();
@@ -1260,7 +1260,7 @@ class Evenement extends Model
     }
 
     // Statut effectif pour l'affichage superadmin : événement passé (même règle
-    // que la vente : 20 h après le début de la dernière session), sauf annulé
+    // que la vente : 22 h après le début de la dernière session), sauf annulé
     public function statutEffectif(): string
     {
         if ($this->evenementPasse() && $this->statut !== 'annulé') {
