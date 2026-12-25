@@ -107,10 +107,10 @@ class SitePublicController extends Controller
 
         $rules = [
             'nom_complet' => 'required|string|min:3|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
             'motif' => 'nullable|string|in:'.implode(',', array_keys($motifs)),
             'telephone' => 'nullable|string|max:30',
-            'email_achat' => $isIncident ? 'required|email|max:255' : 'nullable|email|max:255',
+            'email_achat' => $isIncident ? 'required|email:filter|max:255' : 'nullable|email:filter|max:255',
             'transaction_id' => 'nullable|string|max:100',
             'message' => 'required|string|min:10|max:2000',
         ];

@@ -133,10 +133,10 @@ class LotPhysiqueController extends Controller
             'evenement_id' => 'required|integer',
             'quantites' => 'required|array|min:1',
             'quantites.*' => 'integer|min:0|max:2000',
-            'email_reception' => 'nullable|email|max:191',
+            'email_reception' => 'nullable|email:filter|max:191',
             'avec_impression' => 'nullable|boolean',
         ], [
-            'email_reception.email' => 'L\'email de réception doit être une adresse valide.',
+            'email_reception.email' => 'L\'email de réception doit être une adresse valide, sans accent ni espace.',
             'quantites.*.max' => 'Maximum 2000 tickets par tarif.',
             'quantites.*.min' => 'Quantité invalide.',
             'quantites.*.required' => 'La quantité est obligatoire.',

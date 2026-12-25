@@ -13,7 +13,7 @@ class NewsletterController extends Controller
     public function subscribe(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
         ]);
 
         $existing = Newsletter::where('email', $validated['email'])->first();
@@ -41,7 +41,7 @@ class NewsletterController extends Controller
     public function unsubscribe(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
         ]);
 
         $subscriber = Newsletter::where('email', $validated['email'])->first();

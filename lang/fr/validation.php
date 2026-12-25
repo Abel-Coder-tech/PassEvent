@@ -48,7 +48,7 @@ return [
     'distinct' => 'Le champ :attribute a une valeur en double.',
     'doesnt_end_with' => 'Le champ :attribute ne doit pas se terminer par une des valeurs suivantes : :values.',
     'doesnt_start_with' => 'Le champ :attribute ne doit pas commencer par une des valeurs suivantes : :values.',
-    'email' => 'Le champ :attribute doit être une adresse e-mail valide.',
+    'email' => 'Le champ :attribute doit être une adresse e-mail valide, sans accent ni espace (ex. : nom@gmail.com).',
     'ends_with' => 'Le champ :attribute doit se terminer par une des valeurs suivantes : :values.',
     'enum' => 'Le champ :attribute sélectionné est invalide.',
     'exists' => 'Le champ :attribute sélectionné est invalide.',

@@ -69,7 +69,7 @@ class InscriptionController extends Controller
     // Envoie un code OTP par email pour vérification
     public function sendOtp(Request $request)
     {
-        $request->validate(['email' => 'required|email|max:255']);
+        $request->validate(['email' => 'required|email:filter|max:255']);
 
         $exists = User::where('email', $request->email)->exists();
         if ($exists) {

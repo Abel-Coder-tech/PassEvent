@@ -50,7 +50,7 @@ class AgentVenteController extends Controller
         try {
             $validated = $request->validate([
                 'nom' => 'required|string|max:255',
-                'email' => 'required|email|max:255',
+                'email' => 'required|email:filter|max:255',
                 'evenement_id' => 'required|exists:evenement,id',
             ]);
         } catch (ValidationException $e) {
@@ -164,7 +164,7 @@ class AgentVenteController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'email:filter', 'max:255'],
             'evenement_id' => ['required', \Illuminate\Validation\Rule::exists('evenement', 'id')->where(function ($q) {
                 $q->where('user_id', auth()->id());
             })],

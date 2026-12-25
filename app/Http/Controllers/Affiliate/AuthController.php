@@ -236,9 +236,9 @@ class AuthController extends Controller
     // Envoie le code de vérification par email
     public function sendRegisterCode(Request $request, OtpService $otp)
     {
-        $request->validate(['email' => 'required|email|max:150'], [
+        $request->validate(['email' => 'required|email:filter|max:150'], [
             'email.required' => 'Veuillez saisir votre adresse email.',
-            'email.email' => 'Veuillez saisir une adresse email valide.',
+            'email.email' => 'Veuillez saisir une adresse email valide, sans accent ni espace.',
         ]);
         $email = Str::lower(trim($request->email));
 

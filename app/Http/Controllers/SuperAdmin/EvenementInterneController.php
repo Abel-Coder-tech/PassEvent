@@ -208,11 +208,11 @@ class EvenementInterneController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
         ], [
             'nom.required' => 'Le nom de l\'agent est obligatoire.',
             'email.required' => 'L\'email de l\'agent est obligatoire.',
-            'email.email' => 'L\'email de l\'agent est invalide.',
+            'email.email' => 'L\'email de l\'agent est invalide (pas d\'accent ni d\'espace).',
         ]);
 
         // Un email ne sert qu'à un seul agent, scan ou vente, tant que son événement n'est pas passé

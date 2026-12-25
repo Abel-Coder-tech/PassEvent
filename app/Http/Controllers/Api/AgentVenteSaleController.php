@@ -34,7 +34,7 @@ class AgentVenteSaleController extends Controller
 
         $validated = $request->validate([
             'nom_acheteur' => ['required', 'string', 'max:255'],
-            'email_acheteur' => ['required', 'email', 'max:255'],
+            'email_acheteur' => ['required', 'email:filter', 'max:255'],
             'whatsapp_acheteur' => ['nullable', 'string', 'max:30'],
             'tarif_id' => ['nullable', 'integer', 'exists:tarifs,id'],
             'methode_paiement' => ['nullable', 'string', 'in:cash,mobile_money,especes,mobile'],

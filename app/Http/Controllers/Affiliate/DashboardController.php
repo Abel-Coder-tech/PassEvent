@@ -353,7 +353,7 @@ class DashboardController extends Controller
         $data = $request->validate([
             'nom' => 'required|string|max:100',
             'prenom' => 'required|string|max:100',
-            'email' => ['required', 'email', 'max:150', Rule::unique('affiliates', 'email')->ignore($affiliate->id)],
+            'email' => ['required', 'email:filter', 'max:150', Rule::unique('affiliates', 'email')->ignore($affiliate->id)],
             'telephone' => 'nullable|string|max:30',
             'operateur_paiement' => ['nullable', Rule::in(['MTN MoMo', 'Moov Money', 'Celtiis Cash'])],
             'numero_paiement' => 'nullable|string|max:50',

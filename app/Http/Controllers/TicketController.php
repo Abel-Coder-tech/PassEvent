@@ -347,7 +347,7 @@ class TicketController extends Controller
         $request->validate([
             'transaction_id' => 'required|string|max:255',
             'telephone' => 'required|string|max:30',
-            'email' => 'required|email',
+            'email' => 'required|email:filter',
         ], [
             'transaction_id.required' => __('L\'ID de transaction est requis.'),
             'transaction_id.string' => __('L\'ID de transaction doit être une chaîne de caractères.'),

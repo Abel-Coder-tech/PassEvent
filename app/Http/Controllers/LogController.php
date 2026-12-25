@@ -98,7 +98,7 @@ class LogController extends Controller
     {
         $validated = $request->validate([
             'telephone' => 'required|string|min:6',
-            'email' => 'required|email',
+            'email' => 'required|email:filter',
         ]);
 
         $ticketQuery = Ticket::where(function ($q) use ($validated) {

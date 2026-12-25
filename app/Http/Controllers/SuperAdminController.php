@@ -1026,7 +1026,7 @@ class SuperAdminController extends Controller
         $donnees = $request->validate([
             'nom' => 'required|string|max:100',
             'prenom' => 'required|string|max:100',
-            'email' => 'required|email|max:191|unique:users,email',
+            'email' => 'required|email:filter|max:191|unique:users,email',
             'pseudo' => 'required|string|min:3|max:50|unique:users,pseudo|regex:/^[a-zA-Z0-9_.-]+$/',
             'mot_de_passe' => 'required|string|min:8|max:255',
         ], [
@@ -1313,12 +1313,12 @@ class SuperAdminController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'email' => 'required|email:filter|max:255|unique:users,email,'.$user->id,
             'telephone' => 'nullable|string|max:20',
         ], [
             'nom.required' => 'Le nom est obligatoire.',
             'email.required' => 'L\'email est obligatoire.',
-            'email.email' => 'Le format de l\'email est invalide.',
+            'email.email' => 'Le format de l\'email est invalide (pas d\'accent ni d\'espace).',
             'email.unique' => 'Cet email est déjà utilisé par un autre compte.',
         ]);
 
@@ -2238,7 +2238,7 @@ class SuperAdminController extends Controller
     {
         $data = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
+            'email' => 'required|email:filter|unique:users',
             'mot_de_passe' => 'required|string|min:8|max:255',
             'telephone' => 'nullable|string|max:20',
         ]);
@@ -3366,7 +3366,7 @@ class SuperAdminController extends Controller
             'evenement_id' => 'required|exists:evenement,id',
             'tarif_id' => 'nullable|exists:tarifs,id',
             'nom_acheteur' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
             'telephone' => 'nullable|string|max:30',
             'montant' => 'nullable|numeric|min:0',
             'quantite' => 'required|integer|min:1|max:20',

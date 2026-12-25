@@ -27,7 +27,7 @@ class ParametresController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|min:3|max:255',
             'organisation' => 'nullable|string|max:255',
-            'email' => 'required|email|unique:users,email,' . Auth::id(),
+            'email' => 'required|email:filter|unique:users,email,' . Auth::id(),
             'description' => 'nullable|string|max:500',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png|max:512',
         ],
@@ -37,7 +37,7 @@ class ParametresController extends Controller
             'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
             'organisation.max' => 'Le nom de l\'organisation ne doit pas dépasser 255 caractères.',
             'email.required' => 'L\'email est obligatoire.',
-            'email.email' => 'L\'email doit être une adresse email valide.',
+            'email.email' => 'L\'email doit être une adresse email valide, sans accent ni espace.',
             'email.unique' => 'Cet email est déjà utilisé par un autre compte.',
             'description.max' => 'La description ne doit pas dépasser 500 caractères.',
             'avatar.image' => 'Le fichier doit être une image.',

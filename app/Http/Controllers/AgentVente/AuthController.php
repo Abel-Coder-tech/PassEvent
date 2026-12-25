@@ -214,7 +214,7 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'nom_acheteur' => 'required|string|max:255',
-            'email_acheteur' => 'required|email|max:255',
+            'email_acheteur' => 'required|email:filter|max:255',
             'whatsapp_acheteur' => 'nullable|string|max:20',
             'tarif_id' => 'required|exists:tarifs,id',
             'methode_paiement' => 'required|in:cash,mobile_money',
@@ -223,7 +223,7 @@ class AuthController extends Controller
         [
             'nom_acheteur.required' => 'Veuillez saisir le nom de l\'acheteur.',
             'email_acheteur.required' => 'Veuillez saisir l\'adresse e-mail de l\'acheteur.',
-            'email_acheteur.email' => 'Veuillez saisir une adresse e-mail valide.',
+            'email_acheteur.email' => 'Veuillez saisir une adresse e-mail valide, sans accent ni espace.',
             'tarif_id.required' => 'Veuillez sélectionner un tarif.',
             'tarif_id.exists' => 'Le tarif sélectionné est invalide.',
             'methode_paiement.required' => 'Veuillez sélectionner une méthode de paiement.',
