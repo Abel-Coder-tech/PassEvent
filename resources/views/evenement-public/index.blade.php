@@ -93,7 +93,7 @@
                         $remplissage = (int) round($evenement->tauxRemplissage());
                         $prixDernier = $evenement->prixAPartirDe();
                         $venteCloturee = $evenement->etatVitrine() === 'cloturee';
-                        $estPasse = $evenement->evenementPasse(); // 12 h après le début de la dernière session
+                        $estPasse = $evenement->evenementPasse(); // 20 h après le début de la dernière session
                         $textes = $evenement->getTextes();
                     @endphp
                     <div class="ev-grid-col">

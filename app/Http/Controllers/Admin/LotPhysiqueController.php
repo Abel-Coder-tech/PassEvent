@@ -92,7 +92,7 @@ class LotPhysiqueController extends Controller
     // Événements éligibles à l'auto-génération (à venir, avec au moins un tarif actif)
     private function evenementsAuto($user)
     {
-        // À venir ou en cours (même règle que la vente : 12 h après le début de la dernière session)
+        // À venir ou en cours (même règle que la vente : 20 h après le début de la dernière session)
         return $user->evenements()
             ->ouvertsAuxActions()
             ->orderBy('date_event')

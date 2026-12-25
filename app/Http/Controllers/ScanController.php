@@ -24,7 +24,7 @@ class ScanController extends Controller
 
         if (!$accessEvenement) {
             // Pas d'accès : sélection d'événement. Seuls les événements encore
-            // scannables (à venir ou en cours, 12 h après le début) sont proposés.
+            // scannables (à venir ou en cours, 20 h après le début) sont proposés.
             $evenements = Evenement::where('user_id', '=', Auth::id())
                 ->ouvertsAuxActions()
                 ->orderByRaw("CASE statut
