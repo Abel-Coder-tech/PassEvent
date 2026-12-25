@@ -9,6 +9,7 @@ use App\Services\MarketingService;
 use App\Services\PaiementMapper;
 use App\Services\PaymentMonitoringService;
 use App\Services\ReconciliationService;
+use App\Services\SurveillanceFedapay;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -36,6 +37,7 @@ class RapprocherFedapay extends Command
         protected FedapayService $fedapay,
         protected ReconciliationService $reconciliation,
         protected PaymentMonitoringService $paymentMonitoring,
+        protected SurveillanceFedapay $surveillance,
     ) {
         parent::__construct();
     }
@@ -47,6 +49,12 @@ class RapprocherFedapay extends Command
         $dryRun = (bool) $this->option('dry-run');
 
         $transactions = $this->fedapay->transactionsApprouvees(now()->subHours($heures), $pages);
+
+        // Sans clé secrète, l'API n'est pas interrogée : rien à surveiller.
+        if (! $dryRun && filled(config('services.fedapay.secret_key'))) {
+            $indisponible = $this->fedapay->rechercheIndisponible();
+            $this->surveillance->enregistrer(! $indisponible, $indisponible ? $this->fedapay->erreurRecherche() : null);
+        }
 
         $this->info(count($transactions).' transaction(s) FedaPay approuvée(s) sur les '.$heures.' dernières heures.');
 

@@ -26,6 +26,8 @@ class FedapayService
     // doivent alors s'abstenir de conclure « aucun paiement ».
     private bool $rechercheIndisponible = false;
 
+    private ?string $erreurRecherche = null;
+
     public function derniereErreur(): ?string
     {
         return $this->derniereErreur;
@@ -34,6 +36,12 @@ class FedapayService
     public function rechercheIndisponible(): bool
     {
         return $this->rechercheIndisponible;
+    }
+
+    // Cause lisible du dernier échec de recherche, null si elle a abouti.
+    public function erreurRecherche(): ?string
+    {
+        return $this->erreurRecherche;
     }
 
     public function getPublicKey(): ?string
@@ -354,6 +362,7 @@ class FedapayService
     {
         $secretKey = $this->secretKey();
         $this->rechercheIndisponible = false;
+        $this->erreurRecherche = null;
 
         if (! $secretKey) {
             $this->rechercheIndisponible = true;
@@ -378,6 +387,7 @@ class FedapayService
 
                 if (! $response->successful()) {
                     $this->rechercheIndisponible = true;
+                    $this->erreurRecherche = 'HTTP '.$response->status();
                     Log::warning('FedapayService::transactionsRecentes - Échec HTTP', [
                         'page' => $page,
                         'status' => $response->status(),
@@ -415,6 +425,7 @@ class FedapayService
                 }
             } catch (\Throwable $e) {
                 $this->rechercheIndisponible = true;
+                $this->erreurRecherche = 'Pas de réponse (délai dépassé ou connexion impossible)';
                 Log::error('FedapayService::transactionsRecentes - Exception', [
                     'page' => $page,
                     'message' => $e->getMessage(),
