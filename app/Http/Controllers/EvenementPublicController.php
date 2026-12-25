@@ -198,7 +198,7 @@ class EvenementPublicController extends Controller
 
         $validated = $request->validate([
             'nom_acheteur' => 'required|string|max:255',
-            'email_acheteur' => 'required|email|max:255',
+            'email_acheteur' => 'required|email:filter|max:255',
             'whatsapp_acheteur' => 'required|string|min:10|max:20',
             'code_promo' => 'nullable|string|max:50',
             'quantite' => 'nullable|integer|min:1|max:50',
@@ -461,7 +461,7 @@ class EvenementPublicController extends Controller
         abort_if($evenement->statut !== 'publié', 404);
 
         $validated = $request->validate([
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
         ], [
             'email.required' => __('Indiquez votre email.'),
             'email.email' => __('Le format de l\'email est invalide.'),
@@ -497,7 +497,7 @@ class EvenementPublicController extends Controller
         $validated = $request->validate([
             'tarif_id' => 'required|integer',
             'nom' => 'nullable|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
             'whatsapp' => 'nullable|string|max:30',
             'quantite' => 'required|integer|min:1|max:100000',
         ], [
@@ -599,7 +599,7 @@ class EvenementPublicController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
             'message' => 'required|string|min:10|max:2000',
         ]);
 

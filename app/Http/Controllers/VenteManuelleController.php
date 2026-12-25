@@ -89,7 +89,7 @@ class VenteManuelleController extends Controller
             'evenement_id' => 'required|exists:evenement,id',
             'nom_acheteur' => 'required|string|max:255',
             'whatsapp' => 'nullable|string|max:30',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email:filter|max:255',
             'quantite' => ($evenement->gratuit ? 'required' : 'nullable').'|integer|min:1|max:20',
             'code_promo' => 'nullable|string|max:50',
         ];
